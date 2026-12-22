@@ -45,6 +45,7 @@ Leave out `--no-render` to also render the leg in Cycles (slow on CPU).
 
 ## Docs
 
+- [Project definition](docs/project.md): the goal, the first version, the limits and the biggest risks.
 - [Design notes](docs/design-notes.md): measured servo data, tolerances, what each part does, and what we tried that did not work.
 - [Electronics](docs/electronics.md): power, PCA9685s, leg board, connectors.
 - [Assembly](docs/assembly.md): print settings and assembly order of one leg.
