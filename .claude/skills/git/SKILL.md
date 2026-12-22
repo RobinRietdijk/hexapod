@@ -51,10 +51,10 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 - **Trivial** means it only fixes spelling, wording, formatting or broken links in documentation, and changes no number,
   part name, instruction or decision. Code, generated files, BOMs, ordering notes and skills are never trivial.
   When in doubt, it is not trivial.
-- Use "Rebase and merge". The ruleset on `main` requires a linear history, which rules out merge commits, and squashing
-  would lose the small commits. Every commit lands on `main` separately, with a new hash.
+- Use "Create a merge commit". Never squash or rebase, so every small commit is kept as it was made and each pull request
+  shows up as one group in the history.
 - Before merging, bring the branch up to date with `main` and resolve every review conversation.
-- If the ruleset blocks a merge or push, stop and tell the owner what blocks it. Never use the admin bypass.
+- If the ruleset blocks a merge or push, stop and tell the owner what blocks it. Never work around it.
 - Delete the branch after the merge.
 
 ## Version tags
