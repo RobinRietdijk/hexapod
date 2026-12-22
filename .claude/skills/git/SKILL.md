@@ -37,6 +37,15 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 - In the commit body, say why, with the measurement or test print behind the change when there is one.
 - Commit a generator script together with the files it generates, so the two never disagree.
 
+## Finish: update the docs
+
+Before opening the pull request, and again when it changes:
+
+- Correct every doc the change made untrue, in the same pull request.
+- Update `ROADMAP.md` when the change finishes something in it, starts the next item, or changes a decision or the parts
+  we have. Keep it to one page.
+- Put details, progress and plans that end in the issue, not in a new document.
+
 ## Pull request
 
 - GitHub does not link `CAD-43` to the issue. Write `Closes #43` when the issue is finished, `Part of #43` when it is not.
