@@ -2,7 +2,7 @@ import sys, io, cairosvg
 from PIL import Image
 from gerbonara import GerberFile, ExcellonFile
 from gerbonara.utils import MM
-d = sys.argv[1]; name = sys.argv[2] if len(sys.argv) > 2 else "hexleg_leg_board_v1"
+d = sys.argv[1]; name = sys.argv[2] if len(sys.argv) > 2 else "hexleg_leg_board_v2"
 def png(path, color, drill=False, W=1500, bg="none"):
     f = (ExcellonFile if drill else GerberFile).open(f"{d}/{name}.{path}")
     bounds = ((-1, -1), (31, 21))

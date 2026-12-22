@@ -35,13 +35,10 @@ Orientation used everywhere: shaft on top, cable at the bottom.
 - **Two-sided joints.** Each joint is a U-bracket: one side bolts to the servo horn, the other side sits on a bearing
   on the opposite side of the servo pod. The servo then only drives the joint and does not carry the leg on its shaft alone.
 - **Servo flipped in its pod** so the shaft is at the outer end of each pod. That keeps the pods shorter.
-- **Bearings:** 608 (22x8x7) now. The final version will use F623 (10x3x4 flanged), which is why the script
-  keeps both (`BEARING=608|F623`).
+- **Bearings:** 608 (22x8x7).
 - **608 axle:** a separate printed axle pin. Flange on the outside, 8.15 sleeve through the inner ring and 1.5 into a
   counterbore in the pod, then a D-shaped 5 mm shank pressed into the pod (the flat stops it turning).
   The hole goes through to the servo pocket so you can push the pin out. Print it standing on its flange, 100 % infill.
-  `AXLE=bolt` gives the older version with an M3 bolt through the axle instead.
-- **F623:** always bolted (an M3 through the 3 mm bore). A printed 3 mm axle is too weak.
 - **Horn attachment:** the bracket bolts to the stock horn, 4 bolts at 7 from the axis. See issue #1: the screws that
   came with the servo are too long.
 - **Mechanical free range** (clearance sweep in the script, v26): coxa -110..110°, femur -115..125°, tibia -135..120°.
@@ -61,6 +58,9 @@ Orientation used everywhere: shaft on top, cable at the bottom.
   dovetails (0.3 clearance) and is locked with 2 M3 bolts.
 - One cable per leg: the leg board's Mini-Fit Jr header faces a window in the back wall of the shoulder,
   so the body cable plugs straight in. No wire hangs out of the leg.
+
+  ![Connector window in the shoulder](images/shoulder_connector_window.png)
+
 - `body_slot_test.stl` is a piece of body with one slot, to test the fit before the body exists.
 
 ## Cable routing
@@ -74,6 +74,8 @@ Orientation used everywhere: shaft on top, cable at the bottom.
 
 ![Cable corner](images/cable_corner.png)
 
+![Cables along the leg](images/leg_wiring.png)
+
 ## What we tried and dropped
 
 | Idea | Why it was dropped |
@@ -86,4 +88,6 @@ Orientation used everywhere: shaft on top, cable at the bottom.
 | Axle printed onto the pod, bracket with a C-shaped seat that slides on sideways (v21) | Worked in CAD, but a separate axle is easier to print and replace. |
 | Driving the joint directly on the servo spline (no horn) | A printed spline is too fine for FDM. A plain 5.75 bore that the shaft cuts its own grooves into worked best, but PLA creeps. |
 | Slit clamp hub around the shaft | Cracked where the slit meets the plate (the halves must bend, the root can't). |
+| 608 bearing with an M3 bolt and nut through the axle | Replaced by the press-fit pin, which needs no bolt. |
+| F623 bearing (10x3x4, flanged) | Only one version is kept. It always needs an M3 bolt as axle, because a printed 3 mm axle is too weak. |
 | Two-piece clamp hub with a bolted cap | Never tested in the leg. The stock horn turned out more stable, so we went back to it. |

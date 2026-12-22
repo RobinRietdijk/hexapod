@@ -5,9 +5,10 @@ Generates Gerber RS-274X + Excellon drill + BOM, ready to upload to PCBWay. Coor
 seen from the top (component) side.
 
 Nets
-  +6V  : J4 pins 1+2, servo header middle pins, C1+, R1
-  GND  : J4 pins 3+4, servo header pins nearest the left of each group, C1-, D1 cathode (bottom pour)
-  SIG1..3 : J4 pins 5..7 -> coxa / femur / tibia header signal pins (bottom layer)
+  +6V  : J4 upper left, servo header middle pins, C1+, R1
+  GND  : J4 lower middle, servo header pins nearest the left of each group, C1-, D1 cathode (bottom pour)
+  SIG1..3 : J4 upper middle, upper right, lower right -> coxa / femur / tibia header signal pins (bottom layer)
+  J4 lower left is spare
 """
 import os, math, zipfile, csv
 from shapely.geometry import Point, LineString, box as sbox, Polygon

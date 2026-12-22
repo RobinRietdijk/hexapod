@@ -2,12 +2,10 @@
 Hexapod leg (one of six), parametric, for 3x MG996R. Builds every printable part, checks it and exports STL.
 
 Run (bpy module, `pip install bpy`):
-    BEARING=608 AXLE=press python3 build_leg.py <output_dir> [--no-render]
+    python3 build_leg.py <output_dir> [--no-render]
 or  blender -b -P build_leg.py -- <output_dir>
 
 Environment
-    BEARING   608 (default, 22x8x7) or F623 (10x3x4 flanged)
-    AXLE      press (default, printed press-fit axle pin) or bolt (M3 + nut). F623 is always bolt.
     AXLE_FIT  oversize of the 608 axle sleeve on diameter, mm (default 0.15 -> 8.15 mm)
 
 Units: mm. Leg points along +X, pitch joints rotate about +Y, coxa joint about +Z.
@@ -46,12 +44,10 @@ SV_HW, SV_H = 20.2 / 2, 37.2
 FL_Z0, FL_Z1 = 28.7, 31.2
 FL_X0, FL_X1 = -37.5, 17.1
 FL_HOLES = [(-34.6, 5.0), (-34.6, -5.0), (14.2, 5.0), (14.2, -5.0)]
-CABLE_Z = (1.0, 13.0)
 # MG996R cable: leaves the short end face on the SHAFT side, low down (measured: centre ~7 mm above the case bottom)
 CABLE_SLOT_HW = 5.5 / 2 + 0.25   # strain relief is 5.5 wide (measured)
 CABLE_STICK = 5.0         # how far the strain relief sticks out of the end face (measured)
 RELIEF_ZC, RELIEF_H = 7.0, 4.5   # centre height above the case bottom (measured), height (assumed)
-CABLE_BEND = 3.5          # extra room for the wire to turn the corner
 
 # 3D-printing tolerance: added to the DIAMETER of every screw hole, head recess and nut trap
 HOLE_COMP = 0.3
@@ -60,37 +56,22 @@ HORN_TOP, HORN_R, HORN_HOLE_R = 46.7, 12.5, 7.0      # measured: case bottom to 
 M3_CLEAR_R = (3.4 + HOLE_COMP) / 2                       # M3 clearance hole
 M3_HEAD_R = (6.0 + HOLE_COMP) / 2                        # M3 socket/button head recess
 M3_NUT_R = (5.5 + HOLE_COMP) / math.sqrt(3)              # hex circumradius of an M3 nut trap (5.5 mm across flats)
-INSERT_R = 2.0                                           # heat-set insert: no extra, the insert melts in
-SELF_TAP_R = 1.1                                         # M2.5 self-tapping screw, cable end of the tab
-# Idler bearing, pressed into the idler plate. Choose with the BEARING environment variable:
-#   BEARING=608   22 x 8 x 7 deep-groove bearing, printed axle sleeve through the inner ring (default)
-#   BEARING=F623  10 x 3 x 4 flanged bearing, the M3 bolt is the axle, printed spacer under the bolt head
-BEARING = os.environ.get("BEARING", "608").upper()
-if BEARING == "F623":
-    BRG_OD, BRG_ID, BRG_W = 10.0, 3.0, 4.0
-    BRG_INNER_RING_R = 2.55
-    BRG_FLANGE = (11.5, 1.0)                         # flange diameter, thickness (sits on the inside of the plate)
-    BRG_LIP = False                                  # flange stops it from moving out, no lip needed
-else:
-    BRG_OD, BRG_ID, BRG_W = 22.0, 8.0, 7.0
-    BRG_INNER_RING_R = 6.0                           # inner ring outer radius (approx.), only this may be clamped
-    BRG_FLANGE = None
-    BRG_LIP = True
+# Idler bearing, pressed into the idler plate: 608 (22 x 8 x 7 deep-groove), printed axle pin through the inner ring
+BRG_OD, BRG_ID, BRG_W = 22.0, 8.0, 7.0
+BRG_INNER_RING_R = 6.0                               # inner ring outer radius (approx.), only this may be clamped
 BRG_POCKET_R = (BRG_OD + HOLE_COMP) / 2
-INTEGRAL_AXLE = False     # v21 experiment (printed stub + sideways bracket), dropped
-# 608: "press" = printed axle pin pressed into the pod (no screw), "bolt" = M3 bolt + nut like before
-AXLE_MODE = os.environ.get("AXLE", "press") if BRG_LIP else "bolt"
+# Printed axle pin, pressed into the pod (no screw)
 AX_CB_D = 1.5                 # 8 mm sleeve continues this far into a counterbore in the pod
 AX_SHANK_R = 2.5              # D-shaped press-fit shank behind it (5 mm, flat at 4.2)
 AX_SHANK_FLAT = 1.7
 BRG_LIP_R = BRG_INNER_RING_R + 0.3                   # retaining lip on the outside, clears the inner ring
 AXLE_FIT = float(os.environ.get("AXLE_FIT", "0.15"))     # oversize on diameter for a snug fit in the inner ring (was -0.1: too loose)
-AXLE_R = (BRG_ID + AXLE_FIT) / 2                     # printed axle sleeve through the inner ring (608 only)
+AXLE_R = (BRG_ID + AXLE_FIT) / 2                     # printed axle sleeve through the inner ring
 AXLE_FLANGE_R = BRG_INNER_RING_R - 0.25
 
 HALF_W   = 13.0     # half thickness of everything (leg is 26 mm "tall")
 PLATE_H  = 3.5      # horn plate
-PLATE_I  = BRG_W + (0.6 if BRG_LIP else 0.5)   # idler plate: bearing + retaining lip
+PLATE_I  = BRG_W + 0.6     # idler plate: bearing + retaining lip
 ARM_GAP, ARM_T, BOSS_T, FRAME_T, CLR = 1.0, 4.0, 0.5, 6.0, 0.45   # 4 mm tray: room for the idler nut
 CHAMFER  = 1.0
 
@@ -120,7 +101,6 @@ COVER_TOP = A_HORN[0] - 4.0 - 0.5     # just under the horn
 # long end of the case pointing back into the segment that holds it (J.X = S.x).
 # M3 nuts for the tab bolts: slid in from inside the servo pocket, held by the servo case
 NUT_AF, NUT_T = 5.5 + HOLE_COMP, 2.5 + HOLE_COMP     # measured nuts: 2.5 thick
-IDLER_NUT_DEPTH = NUT_T + 0.7                          # idler nut sits deeper, M3x12 ends inside the pocket
 NUT_CORNER = NUT_AF / math.sqrt(3)
 NUT_Y = (FL_Z0 - FRAME_T - OFF - 0.6 - NUT_T, FL_Z0 - FRAME_T - OFF - 0.6)   # just under the frame
 CH_X0 = FL_HOLES[2][0] + NUT_CORNER + 0.45           # cable drop channel starts behind the shaft-end nut
@@ -147,8 +127,6 @@ SEG = 64
 # derived lengths
 ROOT_MOUTH = WEB[1] + SOCK_FLOOR + SOCK_L                 # where the link leaves femur/tibia root
 LINK0 = WEB[1] + SOCK_FLOOR                               # link start in root frame
-KNEE_MOUTH = CR_X0 - SOCK_L - SOCK_FLOOR                  # in pod frame
-FEMUR_LINK_L = FEMUR_LEN + CR_X0 - SOCK_FLOOR - LINK0
 # tibia link: straight upper part, an elbow towards the body, then a gently curved lower part
 TIBIA_UPPER = 103.0        # straight, measured from the tibia root end
 ELBOW_R, ELBOW_DEG = 32.0, 16.0
@@ -214,10 +192,6 @@ def dcircle(axis, r, a, flat, seg=64):
 
 def cyl(name, axis, c, r, a0, a1, seg=SEG, rot=0.0):
     return hull(name, circle(axis, c, r, a0, seg, rot) + circle(axis, c, r, a1, seg, rot))
-
-
-def stadium(name, axis, c0, c1, r, a0, a1):
-    return hull(name, circle(axis, c0, r, a0) + circle(axis, c0, r, a1) + circle(axis, c1, r, a0) + circle(axis, c1, r, a1))
 
 
 def apply_mods(ob):
@@ -305,18 +279,8 @@ def yoke_cuts(axis, web, hw):
         cc = P(axis, HORN_HOLE_R * math.cos(t), 0, HORN_HOLE_R * math.sin(t))
         c.append(cyl("hh", axis, cc, M3_CLEAR_R, A_HORN[0] - 1, A_HORN[1] + CAP_T + 1, 24))
         c.append(cyl("hk", axis, cc, M3_HEAD_R, A_HORN[1] - 1.5, A_HORN[1] + CAP_T + 1, 32))
-    if BRG_LIP:
-        c.append(cyl("brg", axis, (0, 0, 0), BRG_POCKET_R, A_IDLER[1] - BRG_W, A_IDLER[1] + 1, 96))
-        c.append(cyl("lip", axis, (0, 0, 0), BRG_LIP_R, A_IDLER[0] - CAP_T - 1, A_IDLER[1] - BRG_W + 0.01, 64))
-        if INTEGRAL_AXLE:
-            # open the seat towards -X so the bracket slides sideways over the bearing; the lip stays on the +X half
-            lo, hi = A_IDLER[1] - BRG_W, A_IDLER[1] + 1
-            c.append(hull("cslot", [P(axis, x, a, w) for x in (-LOBE_R - CAP_R - 2.0, 0.0) for a in (lo, hi) for w in (-BRG_POCKET_R, BRG_POCKET_R)]))
-            lo2 = A_IDLER[0] - CAP_T - 1
-            c.append(hull("lslot", [P(axis, x, a, w) for x in (-LOBE_R - CAP_R - 2.0, 0.0) for a in (lo2, lo + 0.01) for w in (-BRG_LIP_R, BRG_LIP_R)]))
-    else:
-        c.append(cyl("brg", axis, (0, 0, 0), BRG_POCKET_R, A_IDLER[0] - CAP_T - 1, A_IDLER[1] + 1, 64))
-        c.append(cyl("brf", axis, (0, 0, 0), (BRG_FLANGE[0] + HOLE_COMP) / 2 + 0.1, A_IDLER[1] - BRG_FLANGE[1], A_IDLER[1] + 1, 64))
+    c.append(cyl("brg", axis, (0, 0, 0), BRG_POCKET_R, A_IDLER[1] - BRG_W, A_IDLER[1] + 1, 96))
+    c.append(cyl("lip", axis, (0, 0, 0), BRG_LIP_R, A_IDLER[0] - CAP_T - 1, A_IDLER[1] - BRG_W + 0.01, 64))
     # decorative ring groove in each cap
     for face, sg in ((A_HORN[1] + CAP_T, 1), (A_IDLER[0] - CAP_T, -1)):
         lo, hi = sorted((face - sg * 0.7, face + sg * 1.0))
@@ -324,26 +288,6 @@ def yoke_cuts(axis, web, hw):
         boolean(ring, [cyl("rin", axis, (0, 0, 0), 10.0, lo - 1, hi + 1, 6, math.pi / 6)], "DIFFERENCE")
         c.append(ring)
     return c
-    # (old lightening slots removed)
-    # lightening slots in both plates
-    slot_r = min(4.5, hw - 6.0)
-    x_a, x_b = HORN_HOLE_R + M3_HEAD_R + 4 + slot_r, web[0] - 5 - slot_r
-    for a0, a1 in ((A_HORN, A_IDLER) if x_b > x_a + 4 else ()):
-        pts = []
-        for xc in (x_a, x_b):
-            for i_ in range(32):
-                t = 2 * math.pi * i_ / 32
-                for a in (a0 - 1, a1 + 1):
-                    pts.append(P(axis, xc + slot_r * math.cos(t), a, slot_r * math.sin(t)))
-        s = hull("ps", pts)
-        bevel(s, 0.6)
-        c.append(s)
-    return c
-
-
-def socket_solid(x0, x1):
-    s = box("sock", (x0, x1), (-SOCK_HY, SOCK_HY), (-HALF_W, HALF_W))
-    return bevel(s)
 
 
 def socket_cuts(mouth, sign):
@@ -359,44 +303,26 @@ def socket_cuts(mouth, sign):
     return c
 
 
-def pod(with_socket):
+def pod():
     """servo pod in its own joint frame: servo long end towards +X"""
     sol = [capped("podA", BLOCK_X0, CR_X1, A_TRAY[0], A_FRAME[0]),
            capped("podF", CR_X0, CR_X1, A_FRAME[0], A_FRAME[1])]
     for s in sol:
         bevel(s, 1.4, 1)
     sol.append(cyl("boss", "Y", (0, 0, 0), BRG_INNER_RING_R - 0.1, A_BOSS[0], A_BOSS[1] + 0.5, 48))
-    if INTEGRAL_AXLE:
-        # printed axle: the 608 inner ring is pressed on, flush with the outside of the bearing
-        L = BRG_W - 0.2
-        stub = hull("stub", circle("Y", (0, 0, 0), AXLE_R, A_BOSS[0] + 0.5, 64) + circle("Y", (0, 0, 0), AXLE_R, A_BOSS[0] - L + 0.6, 64)
-                    + circle("Y", (0, 0, 0), AXLE_R - 0.5, A_BOSS[0] - L, 64))
-        sol.append(stub)
-    x_sp0 = (KNEE_MOUTH if with_socket else CR_X0)
-    sp = box("spine", (x_sp0, CH_X0), (-SPINE_Y, SPINE_Y), (SPINE_Z[0], SPINE_Z[1] + 0.5))
+    sp = box("spine", (CR_X0, CH_X0), (-SPINE_Y, SPINE_Y), (SPINE_Z[0], SPINE_Z[1] + 0.5))
     sol.append(bevel(sp))
-    if with_socket:
-        sol.append(socket_solid(KNEE_MOUTH, CR_X0 + 0.5))
     cuts = [
         box("cav", CAV_X, (A_TRAY[1], A_FRAME[1] + 1), (-CAV_HW, CAV_HW)),
         # strain relief slot at tab height, then a drop channel behind the bolts down to the duct
         # strain relief slides down this slot with the servo and ends up low; the cable turns into the drop channel
         box("relief", (CAV_X[1] - 0.5, CH_X1), (RELIEF_Y0 - 0.4, A_FRAME[1] + 1), (-CABLE_SLOT_HW, CABLE_SLOT_HW)),
         box("drop", (CH_X0, CH_X1), (min(-GROOVE_Y, RELIEF_Y0 - 0.4), A_FRAME[1] + 1), (SPINE_Z[0] + DUCT_FLOOR, GROOVE_Y)),
-        box("groove", (x_sp0 - 1, CH_X1), (-GROOVE_Y, GROOVE_Y), (SPINE_Z[0] + DUCT_FLOOR, SPINE_Z[1] - 0.6)),
-        # idler bolt: M3 through the bearing and the boss into a nut dropped in from the servo pocket
-    ]
-    if AXLE_MODE == "press":
+        box("groove", (CR_X0 - 1, CH_X1), (-GROOVE_Y, GROOVE_Y), (SPINE_Z[0] + DUCT_FLOOR, SPINE_Z[1] - 0.6)),
         # counterbore for the 8 mm sleeve, then a through D-hole for the press-fit shank (push it out from the servo pocket)
-        cuts += [
-            cyl("axcb", "Y", (0, 0, 0), AXLE_R + 0.2, A_BOSS[0] - 1, A_BOSS[0] + AX_CB_D, 64),
-            hull("axd", dcircle("Y", AX_SHANK_R + HOLE_COMP / 2, A_BOSS[0] + AX_CB_D - 0.01, AX_SHANK_FLAT + HOLE_COMP / 2)
-                 + dcircle("Y", AX_SHANK_R + HOLE_COMP / 2, A_TRAY[1] + 0.01, AX_SHANK_FLAT + HOLE_COMP / 2)),
-        ]
-    else:
-        cuts += [
-            cyl("idh", "Y", (0, 0, 0), M3_CLEAR_R, A_BOSS[0] - 1, A_TRAY[1] + 0.01, 32),
-            cyl("idn", "Y", (0, 0, 0), NUT_CORNER, A_TRAY[1] - IDLER_NUT_DEPTH, A_TRAY[1] + 0.01, 6, math.pi / 6),
+        cyl("axcb", "Y", (0, 0, 0), AXLE_R + 0.2, A_BOSS[0] - 1, A_BOSS[0] + AX_CB_D, 64),
+        hull("axd", dcircle("Y", AX_SHANK_R + HOLE_COMP / 2, A_BOSS[0] + AX_CB_D - 0.01, AX_SHANK_FLAT + HOLE_COMP / 2)
+             + dcircle("Y", AX_SHANK_R + HOLE_COMP / 2, A_TRAY[1] + 0.01, AX_SHANK_FLAT + HOLE_COMP / 2)),
     ]
     for hx, hy in TAB_BOLTS:
         cuts.append(cyl("fh", "Y", (hx, 0, hy), M3_CLEAR_R, NUT_Y[0] - 4.0, A_FRAME[1] + 1, 32))
@@ -406,17 +332,10 @@ def pod(with_socket):
         else:
             # long end: nut drops in from inside the empty servo pocket, the servo case then keeps it there
             cuts.append(box("nut", (hx - NUT_CORNER - 0.1, CAV_X[0] + 0.3), NUT_Y, (hy - NUT_AF / 2, hy + NUT_AF / 2)))
-    # open window under the cable corner: the connector exits the slot straight down and is fed into the duct
-    if with_socket:
-        cuts += socket_cuts(KNEE_MOUTH, -1)
-        cuts.append(box("cvr", (CR_X0 - 0.4, CR_X0 + 1.0), (A_FRAME[1], SOCK_HY + 1), (-HALF_W - 1, HALF_W + 1)))
     return sol, cuts
 
 
-CORNER_WIN_L = 24.0      # length of the open window under the cable corner (connector ~14 mm long + room to tilt)
 COVER_BOSS_R = 3.6
-M25_CLEAR_R = (2.5 + HOLE_COMP) / 2
-M25_HEAD_R = (4.5 + HOLE_COMP) / 2
 
 
 def build_cover():
@@ -429,7 +348,6 @@ def build_cover():
     tab_top = FL_Z1 - OFF
     bosses, holes = [], []
     for hx, hy in TAB_BOLTS:
-        shaft_end = hx > 0
         bosses.append(cyl("cb", "Y", (hx, 0, hy), COVER_BOSS_R, tab_top + 0.1, COVER_TOP - 1.0, 32))
         holes.append(cyl("cbh", "Y", (hx, 0, hy), M3_CLEAR_R, tab_top - 1, COVER_TOP + 1, 24))
         holes.append(cyl("cbk", "Y", (hx, 0, hy), M3_HEAD_R, COVER_TOP - 1.2, COVER_TOP + 1, 32))
@@ -472,19 +390,13 @@ def build_coxa():
     sol.append(hull("beam", pts))
     ob = union("coxa", sol)
     bevel(ob)
-    psol, pcuts = pod(False)
+    psol, pcuts = pod()
     move(psol + pcuts, (COXA_LEN, 0, 0))
     sp = box("spine2", (WEB_COXA[0], x_cr + 1), (-SPINE_Y, SPINE_Y), (SPINE_Z[0], SPINE_Z[1] + 0.5))
     bevel(sp)
     boolean(ob, psol + [sp], "UNION")
     cuts = yoke_cuts("Z", WEB_COXA, HALF_W) + pcuts
     cuts.append(box("g2", (WEB_COXA[0] - 1, x_cr + 2), (-GROOVE_Y, GROOVE_Y), (SPINE_Z[0] + DUCT_FLOOR, SPINE_Z[1] - 0.6)))
-    return boolean(ob, cuts, "DIFFERENCE")
-
-
-def build_knee():
-    sol, cuts = pod(True)
-    ob = union("knee_pod", sol)
     return boolean(ob, cuts, "DIFFERENCE")
 
 
@@ -605,30 +517,8 @@ def cyl_y_at(name, M, r, y0, y1, seg=24, rot=0.0):
     return o
 
 
-LINK_SEC = superellipse(LINK_HY, (LINK_Z[1] - LINK_Z[0]) / 2, 7, 48, (LINK_Z[1] + LINK_Z[0]) / 2)
 NECK_SEC = [(-4.5, LINK_Z[1] - 0.4), (4.5, LINK_Z[1] - 0.4), (4.5, 7.2), (-4.5, 7.2)]
 HEAD_SEC = [(-4.5, 7.2), (4.5, 7.2), (6.35, 8.6), (6.35, 9.5), (5.85, RAIL_TOP), (-5.85, RAIL_TOP), (-6.35, 9.5), (-6.35, 8.6)]
-
-
-def build_link(name, L, path):
-    ss = samples(0, L, 1.2)
-    body = sweep(name, path, [(s, LINK_SEC) for s in ss])
-    neck = sweep("neck", path, [(s, NECK_SEC) for s in samples(0.6, L - 0.6, 1.2)])
-    head = sweep("head", path, [(s, HEAD_SEC) for s in samples(0.6, L - 0.6, 1.2)])
-    boolean(body, [neck, head], "UNION")
-    cuts = []
-    s = 3.0
-    while s + RAIL_SLOT < L - 2.0:
-        cuts.append(box_at("rs", path.matrix(s + RAIL_SLOT / 2), (-RAIL_SLOT / 2, RAIL_SLOT / 2), (-7.5, 7.5), (7.2, RAIL_TOP + 1.5)))
-        s += RAIL_PITCH
-    gsec = [(-GROOVE_Y, LINK_Z[0] + 1.0), (GROOVE_Y, LINK_Z[0] + 1.0), (GROOVE_Y, LINK_Z[0] + 4.5), (-GROOVE_Y, LINK_Z[0] + 4.5)]
-    ssec = [(-1.9, LINK_Z[0] - 0.6), (1.9, LINK_Z[0] - 0.6), (1.9, LINK_Z[0] + 1.05), (-1.9, LINK_Z[0] + 1.05)]
-    cuts.append(sweep("lg", path, [(s, gsec) for s in samples(-1, L + 1, 1.2)]))
-    cuts.append(sweep("ls", path, [(s, ssec) for s in samples(-1, L + 1, 1.2)]))
-    for d in CLAMP_AT:
-        for s in (SOCK_L - d, L - SOCK_L + d):
-            cuts.append(cyl_y_at("lh", path.matrix(s), M3_CLEAR_R, -LINK_HY - 1, LINK_HY + 1))
-    return boolean(body, cuts, "DIFFERENCE")
 
 
 # ------------------------------------------------------------------ armoured tibia link
@@ -713,16 +603,15 @@ def build_tibia_link(name, path):
     s = 3.0
     while s + RAIL_SLOT < L - 2.0:
         cuts.append(box_at("rs", path.matrix(s + RAIL_SLOT / 2), (-RAIL_SLOT / 2, RAIL_SLOT / 2), (-7.5, 7.5), (7.2, RAIL_TOP + 1.5)))
-        s += RAIL_PITCH * 2 if False else RAIL_PITCH
+        s += RAIL_PITCH
     for d in CLAMP_AT:
         for s in (SOCK_L - d, L - SOCK_L + d):
             cuts.append(cyl_y_at("lh", path.matrix(s), M3_CLEAR_R, -LINK_HY - 1, LINK_HY + 1))
-    # heat-set inserts for the armour plates (both sides)
+    # holes for the press-fit pins of the armour plates (both sides)
     for s in armor_screw_s(L):
         M = path.matrix(s) @ Matrix.Translation((0, 0, ARMOR_SCREW_Z))
         cuts.append(cyl_y_at("ai", M, PIN_HOLE_R, T_HALF - PIN_CORE_DEPTH, T_HALF + 1, 32))
         cuts.append(cyl_y_at("ai", M, PIN_HOLE_R, -T_HALF - 1, -T_HALF + PIN_CORE_DEPTH, 32))
-    # lightening/accent slot through the keel
     return boolean(body, cuts, "DIFFERENCE")
 
 
@@ -775,32 +664,6 @@ def build_armor(name, path, side):
 
 
 # ------------------------------------------------------------------ one-piece armoured femur
-def build_carapace(K):
-    """angular dorsal armour on top of the femur, K = femur length"""
-    pts = []
-    for sgn in (1, -1):
-        pts += [(50.0, sgn * 18.0, 12.0), (50.0, sgn * 11.0, 17.5),
-                (60.0, sgn * 21.0, 12.0), (62.0, sgn * 5.5, 25.0),
-                (K - 6.0, sgn * 4.0, 27.0), (K - 6.0, sgn * 21.0, 12.0),
-                (K + 34.0, sgn * 15.0, 12.0), (K + 30.0, sgn * 7.0, 18.5)]
-    shell = hull("carapace", pts)
-    bevel(shell, 0.8)
-    fins = []
-    for i, x in enumerate((64.0, 74.0, 84.0)):
-        h = 33.5 - 1.5 * i
-        f = hull("fin", [(px, y, pz) for y in (-1.4, 1.4) for (px, pz) in ((x, 22.0), (x + 9.0, 22.0), (x + 10.5, h))])
-        bevel(f, 0.4)
-        fins.append(f)
-    boolean(shell, fins, "UNION")
-    # angled gill grooves on both flanks
-    gills = []
-    for sgn in (1, -1):
-        for x in (60.0, 68.0, 76.0):
-            g = hull("gill", [(x + dx, sgn * y, z) for (dx, z) in ((0, 13.5), (3, 13.5), (9, 20.5), (6, 20.5)) for y in (13.0, 23.0)])
-            gills.append(g)
-    return boolean(shell, gills, "DIFFERENCE")
-
-
 def build_femur():
     K = FEMUR_LEN
     sol = yoke("Y", WEB, HALF_W)
@@ -810,14 +673,14 @@ def build_femur():
     sol.append(hull("beam", pts))
     ob = union("femur", sol)
     bevel(ob)
-    psol, pcuts = pod(False)
+    psol, pcuts = pod()
     move(psol + pcuts, (K, 0, 0))
     sp = box("spineb", (WEB[0], x_pod + 1.0), (-SPINE_Y, SPINE_Y), (SPINE_Z[0], SPINE_Z[1] + 0.5))
     bevel(sp)
     boolean(ob, psol + [sp], "UNION")
     cuts = yoke_cuts("Y", WEB, HALF_W) + pcuts
     cuts.append(box("g3", (WEB[0] - 1, x_pod + 2), (-GROOVE_Y, GROOVE_Y), (SPINE_Z[0] + DUCT_FLOOR, SPINE_Z[1] - 0.6)))
-    # room for the snap-on knee cover under the carapace
+    # room for the servo cover at the knee
     cuts.append(box("cvr", (K + CR_X0 - 0.6, K + CR_X1 + 0.6), (A_FRAME[1] + 0.05, COVER_TOP + 0.6), (-HALF_W - 1, HALF_W + 0.4)))
     return boolean(ob, cuts, "DIFFERENCE")
 
@@ -907,7 +770,7 @@ def dovetail(name, side, grow=0.0, x=(0, 1)):
 
 def build_shoulder():
     x0, xf, x1 = cart_x()
-    psol, pcuts = pod(False)
+    psol, pcuts = pod()
     for o in psol + pcuts:
         o.data.transform(M_JC)
     cart = box("shoulder", (x0, xf + 0.5), (-CART_HW, CART_HW), (-CART_HZ, CART_HZ))
@@ -950,33 +813,18 @@ def build_shoulder():
 
 
 def build_joint_axle():
-    """608: flange + 8 mm sleeve through the inner ring. F623: spacer between the bolt head and the inner ring.
-    Either way an M3 bolt clamps it and the inner ring to the pod boss."""
-    if not BRG_LIP:
-        h = (PLATE_I - BRG_W) + CAP_T + 0.6
-        sp = cyl("joint_axle", "Z", (0, 0, 0), BRG_INNER_RING_R - 0.05, 0.0, h, 48)
-        boolean(sp, [cyl("sh", "Z", (0, 0, 0), M3_CLEAR_R, -1, h + 1, 32)], "DIFFERENCE")
-        return sp, h
+    """Flange on the outside, 8 mm sleeve through the inner ring and into the counterbore, D-shank pressed into the pod."""
     fl_t = 1.6
-    if AXLE_MODE == "press":
-        # flange on the outside, 8 mm sleeve through the inner ring and into the counterbore, D-shank pressed into the pod
-        wall = BOSS_T + ARM_T
-        s_end = fl_t + BRG_W + AX_CB_D - 0.2
-        k_end = fl_t + BRG_W + wall - 0.3
-        ax = cyl("joint_axle", "Z", (0, 0, 0), AXLE_FLANGE_R, 0.0, fl_t, 64)
-        sl = hull("sl", circle("Z", (0, 0, 0), AXLE_R, fl_t - 0.1, 64) + circle("Z", (0, 0, 0), AXLE_R, s_end - 0.4, 64)
-                  + circle("Z", (0, 0, 0), AXLE_R - 0.4, s_end, 64))
-        sk = hull("sk", dcircle("Z", AX_SHANK_R, s_end - 0.1, AX_SHANK_FLAT) + dcircle("Z", AX_SHANK_R, k_end - 0.4, AX_SHANK_FLAT)
-                  + dcircle("Z", AX_SHANK_R - 0.4, k_end, AX_SHANK_FLAT - 0.4))
-        union("joint_axle", [ax, sl, sk])
-        return ax, k_end
-    sleeve = BRG_W - 0.3                          # a bit shorter than the bearing so the flange clamps the inner ring
+    wall = BOSS_T + ARM_T
+    s_end = fl_t + BRG_W + AX_CB_D - 0.2
+    k_end = fl_t + BRG_W + wall - 0.3
     ax = cyl("joint_axle", "Z", (0, 0, 0), AXLE_FLANGE_R, 0.0, fl_t, 64)
-    sl = hull("sl", circle("Z", (0, 0, 0), AXLE_R, fl_t - 0.1, 48) + circle("Z", (0, 0, 0), AXLE_R, fl_t + sleeve - 0.5, 48)
-              + circle("Z", (0, 0, 0), AXLE_R - 0.4, fl_t + sleeve, 48))
-    union("joint_axle", [ax, sl])
-    boolean(ax, [cyl("ah", "Z", (0, 0, 0), M3_CLEAR_R, -1, fl_t + sleeve + 1, 32)], "DIFFERENCE")
-    return ax, fl_t + sleeve
+    sl = hull("sl", circle("Z", (0, 0, 0), AXLE_R, fl_t - 0.1, 64) + circle("Z", (0, 0, 0), AXLE_R, s_end - 0.4, 64)
+              + circle("Z", (0, 0, 0), AXLE_R - 0.4, s_end, 64))
+    sk = hull("sk", dcircle("Z", AX_SHANK_R, s_end - 0.1, AX_SHANK_FLAT) + dcircle("Z", AX_SHANK_R, k_end - 0.4, AX_SHANK_FLAT)
+              + dcircle("Z", AX_SHANK_R - 0.4, k_end, AX_SHANK_FLAT - 0.4))
+    union("joint_axle", [ax, sl, sk])
+    return ax, k_end
 
 
 def build_body_slot():
@@ -1028,11 +876,7 @@ _zb = -CART_HZ + 3.0 + BOARD_LIFT
 pcb_dummy = union("leg_board", [box("pcb", (_xg - BOARD_T / 2 + 0.05, _xg + BOARD_T / 2 - 0.05), (-BOARD_W / 2 + 0.2, BOARD_W / 2 - 0.2), (_zb + 0.05, _zb + BOARD_H)),
                                box("mf", (_xg - BOARD_T / 2 - MF_H, _xg - BOARD_T / 2), (-MF_W / 2, MF_W / 2), (_zb + BOARD_J4[1] - MF_D / 2, _zb + BOARD_J4[1] + MF_D / 2))])
 joint_axle, AXLE_LEN = build_joint_axle()
-if INTEGRAL_AXLE:
-    bpy.data.objects.remove(joint_axle, do_unlink=True)
-    joint_axle = None
-if joint_axle:
-    joint_axle.hide_render = True; joint_axle.hide_viewport = True
+joint_axle.hide_render = True; joint_axle.hide_viewport = True
 body_slot = build_body_slot()
 femur = build_femur()
 tibia_root = build_root("tibia_root")
@@ -1050,14 +894,14 @@ tip_cap = build_tip_cap()
 armor_pin = build_pin()
 cover_h = build_cover()
 # quick fit-test print: one bare servo pod (servo pocket, cable slot, tab holes, cover clips)
-_ps, _pc = pod(False)
+_ps, _pc = pod()
 test_pod = union("test_servo_pod", _ps)
 boolean(test_pod, _pc, "DIFFERENCE")
 cover_k = cover_h.copy(); cover_k.data = cover_h.data.copy(); cover_k.name = "servo_cover_knee"; link_ob(cover_k)
 
-PRINTABLE = ([] if INTEGRAL_AXLE else [joint_axle]) + [armor_pin, test_pod, shoulder, body_slot, coxa, femur, tibia_root, tibia_link, armor_r, armor_l, foot, foot_ball, tip_cap, cover_h]
+PRINTABLE = [joint_axle, armor_pin, test_pod, shoulder, body_slot, coxa, femur, tibia_root, tibia_link, armor_r, armor_l, foot, foot_ball, tip_cap, cover_h]
 R = lambda deg, ax: Matrix.Rotation(math.radians(deg), 4, ax)
-PRINT_ROT = {"joint_axle": Matrix.Identity(4), "shoulder": R(180, "X") if INTEGRAL_AXLE else Matrix.Identity(4), "body_slot_test": Matrix.Identity(4), "test_servo_pod": R(90, "X"), "coxa": R(-90, "X") if INTEGRAL_AXLE else R(90, "X"), "femur": Matrix.Identity(4), "tibia_root": Matrix.Identity(4),
+PRINT_ROT = {"joint_axle": Matrix.Identity(4), "shoulder": Matrix.Identity(4), "body_slot_test": Matrix.Identity(4), "test_servo_pod": R(90, "X"), "coxa": R(90, "X"), "femur": Matrix.Identity(4), "tibia_root": Matrix.Identity(4),
              "tibia_link": R(90, "X"),
              "tibia_armor_R": R(90, "X"), "tibia_armor_L": R(-90, "X"),
              "foot_spike": R(-90, "Y"), "foot_pad": R(-90, "Y"), "foot_tip_cap": R(-90, "Y"), "armor_pin": R(-90, "Y"), "servo_cover": R(-90, "X")}
@@ -1202,38 +1046,6 @@ for i, a in enumerate(allp):
             static.append(f"{a.name}/{b.name}")
 
 
-def slide_test():
-    """608 only: slide each bracket on sideways (along its own +X), with a 22 x 7 bearing sitting on the pod axle"""
-    if not INTEGRAL_AXLE:
-        return []
-    pose(0, 0, 0)
-    out = []
-    def brg(name, parent, off, axis):
-        o = cyl(name, axis, (0, 0, 0), BRG_OD / 2 - 0.1, A_IDLER[1] - BRG_W + 0.1, A_IDLER[1] - 0.1, 64)   # sliding contact is fine
-        o.parent = parent; o.location = off
-        return o
-    bc = brg("brg_c", None, (0, 0, 0), "Z")
-    bf = brg("brg_f", j_c, (COXA_LEN, 0, 0), "Y")
-    bt = brg("brg_t", j_f, (FEMUR_LEN, 0, 0), "Y")
-    bpy.context.view_layer.update()
-    for label, mover, fixed in (("coxa", coxa, [shoulder, sv_c, cover_s, bc]),
-                                ("femur", femur, [coxa, sv_f, cover_h, bf]),
-                                ("tibia", tibia_root, [femur, sv_t, cover_k, bt])):
-        hits = []
-        for d in [x * 1.0 for x in range(1, 61)]:
-            mover.location.x = d
-            bpy.context.view_layer.update()
-            tm = bvh(mover)
-            if any(tm.overlap(bvh(f)) for f in fixed):
-                hits.append(d)
-        mover.location.x = 0.0
-        out.append("%s bracket slide-on: %s" % (label, "clear" if not hits else "blocked at %s mm" % hits[:5]))
-    for o in (bc, bf, bt):
-        bpy.data.objects.remove(o, do_unlink=True)
-    bpy.context.view_layer.update()
-    return out
-
-
 def span(g):
     return f"{min(g)}..{max(g)} ({len(g)} steps)" if g else "none"
 
@@ -1241,12 +1053,7 @@ def span(g):
 pose(0, 0, 0)
 lines.append("cable length servo->body entry: femur servo %.0f mm, tibia servo %.0f mm (incl. joint loop)" % (
     polylen(cable_route("femur")) + 30, polylen(cable_route("tibia")) + 30))
-if AXLE_MODE == "press":
-    lines.append("press-fit axle pin, length %.1f mm (no idler bolt)" % AXLE_LEN)
-else:
-    stack = AXLE_LEN + BOSS_T + ARM_T + (0.3 if BRG_LIP else BRG_W)   # 608 sleeve sits inside the bearing
-    lines.append("idler bolt stack %.1f mm, nut pocket %.1f deep: nut face at %.1f, pocket ends at %.1f" % (stack, IDLER_NUT_DEPTH, stack - IDLER_NUT_DEPTH + NUT_T, stack))
-lines += slide_test()
+lines.append("press-fit axle pin, length %.1f mm (no idler bolt)" % AXLE_LEN)
 lines += ["coxa free: " + span(rc), "femur free: " + span(rf), "tibia free: " + span(rt), "touching at rest: " + (", ".join(static) or "none")]
 print("\n".join(lines[-8:]))
 open(os.path.join(OUT, "check.txt"), "w").write("\n".join(lines) + "\n")
@@ -1270,7 +1077,6 @@ M_FRAME = mat("frame_grey", (0.075, 0.08, 0.085), 0.5)
 M_SHELL = mat("armor_tan", (0.43, 0.36, 0.25), 0.62)
 M_LINK = mat("link_graphite", (0.16, 0.165, 0.17), 0.55)
 M_ACC = mat("accent", (0.43, 0.36, 0.25), 0.62)
-M_LINK_ = None
 M_SERVO = mat("servo", (0.02, 0.02, 0.02), 0.35)
 M_ALU = mat("alu", (0.6, 0.62, 0.65), 0.3, 1.0)
 
