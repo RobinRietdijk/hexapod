@@ -1,0 +1,7 @@
+Designator,Qty,Value,Footprint,Example part
+"J1,J2,J3",3,"1x3 male header, right angle",2.54 mm THT,any 2.54 mm right-angle pin header (cut to 3)
+J4,1,"Molex Mini-Fit Jr 2x3 vertical header, no pegs","4.20 mm THT, 1.4 mm holes",Molex 5566-06A (39-28-1063)
+C1,1,330 uF 10 V low-ESR electrolytic,"radial 6.3 mm, 2.5 mm pitch",Panasonic EEU-FR1A331 or similar
+R1,1,1 k,0805,any 0805 1 kOhm
+D1,1,LED green,0805,any 0805 green LED
+(body cable),1,Mini-Fit Jr 2x3 receptacle housing + 5 female crimps,,Molex 5557-06R (39-01-2060) + 5556 terminals

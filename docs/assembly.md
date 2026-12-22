@@ -1,0 +1,32 @@
+# Assembly of one leg
+
+## Print
+
+- PLA or PETG. PETG creeps less where parts are clamped or pressed.
+- Print with the orientation of the STL (parts are exported in their print orientation).
+- Axle pins and armour pins: 100 % infill.
+- Foot tip cap: TPU.
+- Print `test_servo_pod.stl` and `stl/tests/bearing_fit_test_608.stl` first on a new printer to check servo and bearing fit.
+
+## Hardware per leg (608 press-fit version)
+
+- 3x MG996R with horns
+- 3x 608 bearing, one per joint (in the bracket, on the axle pin of the pod)
+- 3x printed axle pin (`joint_axle.stl`)
+- M3 bolts and nuts: 3 per servo for the tabs (the servo cover uses the same bolts), 2 for the shoulder lock,
+  plus the tibia root/link and the feet. The horn screws are a separate issue (#1).
+- Armour pins: printed
+- 1 leg board (see electronics.md)
+
+## Order
+
+1. Press the nuts into their pockets: tab nuts on the long end from inside the servo pocket, the shaft-end nut from the outer face after the servo is in.
+2. Put the servo in its pod with the cable at the bottom, route the cable down the drop channel, out at the open corner, and into the duct.
+3. Bolt the servo tabs (3 bolts per servo; the 4th hole is taken by the cable exit).
+4. Centre the servo before fitting the horn (see issue #3), fit the horn.
+5. Press the 608 into the bracket, set the bracket over the pod, press the axle pin in from outside until the flange clamps the inner ring.
+6. Bolt the bracket to the horn.
+7. Leave a free loop of about 30 mm in each cable at each joint.
+8. Fit the servo covers.
+9. Mount the leg board in the shoulder card guides, plug the 3 servos in.
+10. Slide the shoulder into the body and lock it with the 2 M3 bolts.
