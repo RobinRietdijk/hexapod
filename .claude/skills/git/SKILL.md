@@ -25,6 +25,8 @@ Everything carries a part code and a GitHub issue number, such as `CAD-43` for i
 - **Commit:** `CAD-43: <message>`, such as `CAD-43: Counterbore the horn screw holes`.
 - **Pull request title:** the same form as a commit.
 
+Never name the owner or anyone else in files, commits, issues or pull requests. Write "the owner" where it matters.
+
 No issue for the work yet? Create one first. A trivial change (see Merge) needs none: use `DOCS: <message>` and
 `feature/DOCS-short-name`.
 
@@ -47,13 +49,16 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 - **Trivial** means it only fixes spelling, wording, formatting or broken links in documentation, and changes no number,
   part name, instruction or decision. Code, generated files, BOMs, ordering notes and skills are never trivial.
   When in doubt, it is not trivial.
-- Use a merge commit. Never squash or rebase, so every commit is kept as it was made.
+- Use "Rebase and merge". The ruleset on `main` requires a linear history, which rules out merge commits, and squashing
+  would lose the small commits. Every commit lands on `main` separately, with a new hash.
+- Before merging, bring the branch up to date with `main` and resolve every review conversation.
+- If the ruleset blocks a merge or push, stop and tell the owner what blocks it. Never use the admin bypass.
 - Delete the branch after the merge.
 
 ## Version tags
 
 - Tag only a version that is really printed, ordered or run on the robot. Most merges get no tag.
-- Suggest the tag to the owner and create it on `main` after they agree.
+- Suggest the tag to the owner. After they agree, tag the commit on `main`, not the one on the branch.
 - Each part has its own version, `<part>-v<major>.<minor>.<patch>`, such as `leg-v26.1.0` or `leg-board-v2.0.0`.
   - **major:** no longer fits or works with the parts already made.
   - **minor:** new or changed function that still fits the parts already made.
