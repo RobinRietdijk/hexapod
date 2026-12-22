@@ -35,8 +35,7 @@ Orientation used everywhere: shaft on top, cable at the bottom.
 - **Two-sided joints.** Each joint is a U-bracket: one side bolts to the servo horn, the other side sits on a bearing
   on the opposite side of the servo pod. The servo then only drives the joint and does not carry the leg on its shaft alone.
 - **Servo flipped in its pod** so the shaft is at the outer end of each pod. That keeps the pods shorter.
-- **Bearings:** 608 (22x8x7) now. The final version will use F623 (10x3x4 flanged), which is why the script
-  keeps both (`BEARING=608|F623`).
+- **Bearings:** 608 (22x8x7) in the printed leg. The script can also build for the F623 (10x3x4 flanged) with `BEARING=F623`.
 - **608 axle:** a separate printed axle pin. Flange on the outside, 8.15 sleeve through the inner ring and 1.5 into a
   counterbore in the pod, then a D-shaped 5 mm shank pressed into the pod (the flat stops it turning).
   The hole goes through to the servo pocket so you can push the pin out. Print it standing on its flange, 100 % infill.
@@ -61,6 +60,9 @@ Orientation used everywhere: shaft on top, cable at the bottom.
   dovetails (0.3 clearance) and is locked with 2 M3 bolts.
 - One cable per leg: the leg board's Mini-Fit Jr header faces a window in the back wall of the shoulder,
   so the body cable plugs straight in. No wire hangs out of the leg.
+
+  ![Connector window in the shoulder](images/shoulder_connector_window.png)
+
 - `body_slot_test.stl` is a piece of body with one slot, to test the fit before the body exists.
 
 ## Cable routing
@@ -73,6 +75,8 @@ Orientation used everywhere: shaft on top, cable at the bottom.
   The stock lead is too short for the tibia servo (issue #2).
 
 ![Cable corner](images/cable_corner.png)
+
+![Cables along the leg](images/leg_wiring.png)
 
 ## What we tried and dropped
 
