@@ -6,13 +6,7 @@ A six-legged walking robot with 3D-printed legs, 18 MG996R servos (3 per leg) an
 
 ## Status
 
-| Part | State |
-|---|---|
-| Leg CAD (parametric, Blender/bpy) | v26: printed and assembled, works. Open points in [the issues](https://github.com/RobinRietdijk/hexapod/issues). |
-| Leg board (PCB, Gerbers for PCBWay) | v2: designed, DRC clean, not ordered yet |
-| Body | not started (6 dovetail slots, 2x PCA9685, power, battery) |
-| Simulator | not started, see [sim/](sim/) |
-| Controller | not started, see [controller/](controller/) |
+See the [roadmap](ROADMAP.md) for what is done, what we are working on and what comes next.
 
 ## Repository layout
 
