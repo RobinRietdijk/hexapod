@@ -42,8 +42,6 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 - GitHub does not link `CAD-43` to the issue. Write `Closes #43` when the issue is finished, `Part of #43` when it is not.
 - Keep the issue in step with the pull request. Each time you open the pull request or push to it, edit the issue's
   description: link the pull request, tick the to-dos that are done, and add new findings, decisions or remaining work.
-- Keep `ROADMAP.md` true. When a change finishes something in it, starts the next item, or changes a decision or the parts
-  we have, update it in the same pull request. Keep it to one page and put details in the issue.
 - End the description with `Roadmap: updated` or `Roadmap: no change`, so the owner sees it was checked.
 - Say what changed, why, and what you ran, with the output. For CAD, include the lines of `check.txt` that changed.
 - Say which parts must be reprinted or boards reordered, and what was not tested on the real robot.
