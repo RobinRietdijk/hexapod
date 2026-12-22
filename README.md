@@ -21,11 +21,10 @@ cad/leg/build_leg.py        parametric leg: builds, checks and exports every pri
 cad/tests/                  scripts for small fit-test prints
 stl/leg/608-press/          current STLs: 608 bearing, press-fit axle pin (no idler bolt)
 stl/leg/608-bolt/           same, with an M3 bolt + nut through the axle
-stl/leg/f623-bolt/          F623 bearing variant (planned for the final version)
+stl/leg/f623-bolt/          F623 bearing variant
 stl/tests/                  fit-test prints
 pcb/leg-board/              leg board generator, Gerbers, BOM, ordering notes, previews
 docs/                       design notes, electronics, assembly, images
-sim/  controller/           placeholders for the simulator and the controller code
 ```
 
 STL, ZIP and PNG files are stored with Git LFS. Run `git lfs install` once before cloning.
