@@ -8,7 +8,7 @@
 - Foot tip cap: TPU.
 - Print `test_servo_pod.stl` and `stl/tests/bearing_fit_test_608.stl` first on a new printer to check servo and bearing fit.
 
-## Hardware per leg (608 press-fit version)
+## Hardware per leg
 
 - 3x MG996R with horns
 - 3x 608 bearing, one per joint (in the bracket, on the axle pin of the pod)

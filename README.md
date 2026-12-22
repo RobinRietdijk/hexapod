@@ -19,9 +19,7 @@ A six-legged walking robot with 3D-printed legs, 18 MG996R servos (3 per leg) an
 ```
 cad/leg/build_leg.py        parametric leg: builds, checks and exports every printable part
 cad/tests/                  scripts for small fit-test prints
-stl/leg/608-press/          current STLs: 608 bearing, press-fit axle pin (no idler bolt)
-stl/leg/608-bolt/           same, with an M3 bolt + nut through the axle
-stl/leg/f623-bolt/          F623 bearing variant
+stl/leg/                    STLs of the current leg
 stl/tests/                  fit-test prints
 pcb/leg-board/              leg board generator, Gerbers, BOM, ordering notes, previews
 docs/                       design notes, electronics, assembly, images
@@ -33,12 +31,10 @@ STL, ZIP and PNG files are stored with Git LFS. Run `git lfs install` once befor
 
 ```bash
 pip install bpy          # Blender as a Python module (tested with 5.3)
-BEARING=608  AXLE=press python3 cad/leg/build_leg.py out/608-press --no-render
-BEARING=608  AXLE=bolt  python3 cad/leg/build_leg.py out/608-bolt  --no-render
-BEARING=F623            python3 cad/leg/build_leg.py out/f623-bolt --no-render
+python3 cad/leg/build_leg.py out --no-render
 ```
 
-Each run writes the STLs and a `check.txt` with: non-manifold edge count per part, print sizes,
+It writes the STLs and a `check.txt` with: non-manifold edge count per part, print sizes,
 free range of every joint (clearance sweep), parts touching at rest, and the cable lengths.
 Leave out `--no-render` to also render the leg in Cycles (slow on CPU).
 
