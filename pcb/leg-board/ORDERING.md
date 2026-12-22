@@ -1,6 +1,6 @@
 # HEXLEG leg board v2: ordering at PCBWay
 
-Upload `hexleg_leg_board_v2_gerbers.zip` as-is. Settings:
+Not ordered yet. Upload `gerbers/hexleg_leg_board_v2_gerbers.zip` as-is. Settings:
 
 | Option | Value |
 |---|---|
@@ -12,9 +12,9 @@ Upload `hexleg_leg_board_v2_gerbers.zip` as-is. Settings:
 | Copper | 1 oz |
 | Surface finish | HASL (lead-free if you like) |
 | Solder mask / silkscreen | any colour |
-| Quantity | 10 (6 legs + spares; 5 and 10 cost about the same) |
+| Quantity | not decided: one leg needs 1, six legs need 6 (5 and 10 cost about the same) |
 
-Parts (see `hexleg_leg_board_v2_BOM.csv`): 3 right-angle 3-pin headers, Molex Mini-Fit Jr 5566-06A
+Parts (see `BOM.csv`): 3 right-angle 3-pin headers, Molex Mini-Fit Jr 5566-06A
 (2x3 vertical, no pegs), a 330 uF 10 V electrolytic (6.3 mm, 2.5 mm pitch), a 0805 LED and a 0805 1k resistor.
 All through-hole except the LED and resistor, which are optional (power indicator).
 
