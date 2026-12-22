@@ -1,0 +1,72 @@
+---
+name: git
+description: How this repo uses branches, commits, pull requests, merges and version tags. Use before creating a branch, committing, pushing, opening or updating a pull request, merging, or tagging a version.
+---
+
+# Git in this repo
+
+The owner reviews pull requests in VS Code, so keep each one small enough to read in one sitting.
+
+## Names
+
+Everything carries a part code and a GitHub issue number, such as `CAD-43` for issue #43.
+
+| Code | Part |
+|---|---|
+| `CAD` | printed parts: `cad/`, `stl/` |
+| `PCB` | boards: `pcb/` |
+| `SIM` | simulator: `sim/` |
+| `CTRL` | controller: `controller/` |
+| `DOCS` | documentation only |
+| `REPO` | the repo itself: skills, checks, structure |
+
+- **Branch:** `feature/CAD-43-short-name`, or `bugfix/CAD-43-short-name` when it repairs something that is wrong.
+  Git refuses spaces and colons in branch names.
+- **Commit:** `CAD-43: <message>`, such as `CAD-43: Counterbore the horn screw holes`.
+- **Pull request title:** the same form as a commit.
+
+No issue for the work yet? Create one first. A trivial change (see Merge) needs none: use `DOCS: <message>` and
+`feature/DOCS-short-name`.
+
+## Branch and commit
+
+- Start from the latest `main`. Never commit to `main` directly.
+- One logical change per commit, because every commit stays in the history.
+- In the commit body, say why, with the measurement or test print behind the change when there is one.
+- Commit a generator script together with the files it generates, so the two never disagree.
+
+## Pull request
+
+- GitHub does not link `CAD-43` to the issue. Write `Closes #43` when the issue is finished, `Part of #43` when it is not.
+- Say what changed, why, and what you ran, with the output. For CAD, include the lines of `check.txt` that changed.
+- Say which parts must be reprinted or boards reordered, and what was not tested on the real robot.
+
+## Merge
+
+- The owner merges. Claude may merge its own pull request only when it is trivial.
+- **Trivial** means it only fixes spelling, wording, formatting or broken links in documentation, and changes no number,
+  part name, instruction or decision. Code, generated files, BOMs, ordering notes and skills are never trivial.
+  When in doubt, it is not trivial.
+- Use a merge commit. Never squash or rebase, so every commit is kept as it was made.
+- Delete the branch after the merge.
+
+## Version tags
+
+- Tag only a version that is really printed, ordered or run on the robot. Most merges get no tag.
+- Suggest the tag to the owner and create it on `main` after they agree.
+- Each part has its own version, `<part>-v<major>.<minor>.<patch>`, such as `leg-v26.1.0` or `leg-board-v2.0.0`.
+  - **major:** no longer fits or works with the parts already made.
+  - **minor:** new or changed function that still fits the parts already made.
+  - **patch:** small correction, such as a tolerance.
+- Use an annotated tag that says what was made from it, and add the version to `CHANGELOG.md`.
+
+## Never without the owner's explicit OK
+
+- Force-push, or rewrite history that is already on `main`.
+- Delete unmerged work, or move or delete a tag.
+
+## Pitfalls
+
+- STL, 3MF, STEP, BLEND, ZIP, PNG and JPG files are in Git LFS. If one contains only a few lines of text starting with
+  `version https://git-lfs`, run `git lfs install` and `git lfs pull`.
+- Before committing such files, check with `git lfs status` that they are staged as LFS.
