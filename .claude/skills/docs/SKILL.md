@@ -79,9 +79,9 @@ npm ci --prefix documents/spec/build
 npm run build --prefix documents/spec/build
 ```
 
-The build is in TypeScript and needs Node.js. The first time, also install the browser that makes the PDF: run
-`npx playwright install chromium` in `documents/spec/build/`. Add `-- --separate` to the last command to also get a document per topic, in `out/spec/`. Git ignores that folder. Look at the web page
-and the PDF after changing a style or template.
+The build needs Node.js. The first time, also run `npx playwright install chromium` in `documents/spec/build/`, for the browser that
+makes the PDF. Add `-- --separate` to the last command to also get a document per topic, in `out/spec/`. Git ignores that folder.
+Look at the web page and the PDF after changing a style or template.
 
 ## Check
 
