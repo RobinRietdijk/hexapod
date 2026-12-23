@@ -131,11 +131,11 @@ def check_spec_document(pages):
         if page != index and f"| xref:{page.name}[" not in read_text(index)
     ]
     build = SPECS / "build"
-    sources = pages + [path for path in build.iterdir() if path.suffix in (".rb", ".erb", ".css", ".js")]
+    sources = pages + [path for path in build.iterdir() if path.suffix in (".ts", ".js", ".css", ".json")]
     content = b"".join(path.read_bytes().replace(b"\r\n", b"\n") for path in sorted(sources, key=lambda path: path.name))
     document = SPECS / "specification.html"
     if hashlib.sha256(content).hexdigest() not in document.read_text(encoding="utf-8"):
-        problems.append((document, f"out of date, run: ruby {build / 'build.rb'}"))
+        problems.append((document, f"out of date, run: npm run build --prefix {build}"))
     return problems
 
 

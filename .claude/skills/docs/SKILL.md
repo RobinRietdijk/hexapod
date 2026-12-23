@@ -75,12 +75,12 @@ The text is in the `.adoc` pages in `documents/spec/`. Never edit `specification
 the text. After every change to a page or to `documents/spec/build/`, build them again and commit them with the change:
 
 ```bash
-gem install -g documents/spec/build/Gemfile
-pip install -r documents/spec/build/requirements.txt
-ruby documents/spec/build/build.rb
+npm ci --prefix documents/spec/build
+npm run build --prefix documents/spec/build
 ```
 
-Add `--separate` to also get a document per topic, in `out/spec/`. Git ignores that folder. Look at the web page
+The build is in TypeScript and needs Node.js. The first time, also install the browser that makes the PDF: run
+`npx playwright install chromium` in `documents/spec/build/`. Add `-- --separate` to the last command to also get a document per topic, in `out/spec/`. Git ignores that folder. Look at the web page
 and the PDF after changing a style or template.
 
 ## Check

@@ -1,33 +1,33 @@
 @page {
   size: A4;
   margin: 24mm 22mm 22mm;
-  @bottom-left { content: string(title); font: 9pt Barlow; color: #5a6066; }
+  @bottom-left { font: 9pt Barlow; color: #5a6066; }
   @bottom-right { content: counter(page); font: 600 9pt Barlow; color: #23272b; }
 }
 @page cover { margin: 0; @bottom-left { content: none } @bottom-right { content: none } }
 * { box-sizing: border-box; }
-body { margin: 0; color: #23272b; font: 10.5pt/1.5 Barlow, sans-serif; }
+body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #23272b; font: 10.5pt/1.5 Barlow, sans-serif; }
 p { margin: 0 0 6pt; }
 a { color: inherit; text-decoration: none; }
 
-header { page: cover; position: relative; width: 210mm; height: 297mm; break-after: page; color: #fff; }
-header .wide { display: none; }
-header .tall { position: absolute; top: 0; left: 0; width: 211mm; height: 298mm; }
+header { page: cover; position: relative; height: 297mm; overflow: hidden; break-after: page; background: #33373c; color: #fff; }
 header div { position: absolute; top: 26mm; left: 22mm; }
 header h1 { margin: 0 0 8pt; font-size: 50pt; line-height: 1; font-weight: 700; }
 header p { margin: 0 0 8pt; font-size: 13pt; font-weight: 500; }
 
-nav { string-set: title attr(data-title); break-after: page; }
+nav { break-after: page; }
 nav h2 { margin: 0 0 14pt; font-size: 24pt; }
 nav label, nav input, script, #none, summary { display: none; }
 nav ol, nav ul { list-style: none; margin: 0; padding: 0; }
-nav .top { display: block; margin: 12pt 0 3pt; font-size: 12pt; font-weight: 600; break-after: avoid; }
-nav .sub { display: block; margin: 5pt 0 1pt; font-weight: 600; break-after: avoid; }
-nav .sub b { display: inline-block; width: 24pt; }
-nav ul a { display: block; padding: 2pt 0; }
-nav a::after { content: leader(" . ") target-counter(attr(href), page); font-weight: 400; }
-nav .top b { display: inline-block; width: 16pt; }
-nav ul b { display: inline-block; width: 82pt; margin-left: 16pt; font: 600 10.5pt "Barlow Semi Condensed"; }
+nav .top { margin: 12pt 0 3pt; font-size: 12pt; font-weight: 600; break-after: avoid; }
+nav .sub { margin: 5pt 0 1pt; font-weight: 600; break-after: avoid; }
+nav .sub b { flex: none; width: 24pt; }
+nav ul a { padding: 2pt 0; }
+nav a { display: flex; align-items: baseline; }
+.page { flex: 1; display: flex; align-items: baseline; font-style: normal; font-weight: 400; }
+.page::before { content: ""; flex: 1; margin: 0 6pt; border-bottom: 1pt dotted #8b9096; }
+nav .top b { flex: none; width: 16pt; }
+nav ul b { flex: none; width: 82pt; margin-left: 16pt; font: 600 10.5pt "Barlow Semi Condensed"; }
 
 .part { break-before: page; }
 .intro { margin-bottom: 14pt; }
@@ -61,7 +61,7 @@ td { vertical-align: top; padding-right: 8pt; }
 td p { margin: 0; }
 pre { margin: 0; padding: 10pt; border-radius: 4pt; background: #f3f0eb; font: 9pt/1.5 monospace; white-space: pre-wrap; break-inside: avoid; }
 
-article { margin-bottom: 12pt; border: 1pt solid #c9c6c0; border-radius: 4pt; break-inside: avoid; }
+article { margin: 0 1pt 12pt 0; border: 1pt solid #c9c6c0; border-radius: 4pt; break-inside: avoid; }
 .head { display: flex; justify-content: space-between; align-items: center; padding: 6pt 11pt; background: #f3f0eb; border-radius: 3pt 3pt 0 0; }
 .head h4 { margin: 0; font-size: 12.5pt; line-height: 1.3; }
 .code { margin-right: 5pt; color: #5a6066; }
@@ -72,6 +72,7 @@ article { margin-bottom: 12pt; border: 1pt solid #c9c6c0; border-radius: 4pt; br
 .foot > p { display: inline-block; margin: 0 16pt 0 0; }
 .foot > .children { display: block; }
 .foot dl { margin: 2pt 0 0; }
+details::details-content { display: block; content-visibility: visible; }
 .foot details::before { content: "History"; font-weight: 600; }
 .foot dt { float: left; width: 58pt; }
 .foot dd { margin: 0 0 0 58pt; }
