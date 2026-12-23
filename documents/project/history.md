@@ -8,13 +8,8 @@ This document records the development of each part up to its current version.
 
 ### Document structure
 
-Each part has its own section, with the oldest version first. Each entry states what changed in that version.
-
-### Reading instructions
-
-This document shows when a change was made. The reasons for rejecting an approach are recorded in [lessons](lessons.md). The
-current state of a part is described in its own README. The versions of the leg correspond to those of `build_leg.py`. The
-grouping of v1-v19 is approximate.
+Each part has its own section, with the oldest version first. Each entry states what changed in that
+version. The versions of the leg correspond to those of `build_leg.py`. The grouping of v1-v19 is approximate.
 
 ## Leg
 

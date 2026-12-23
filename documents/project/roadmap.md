@@ -9,14 +9,9 @@ This document records the status of the project, the planned work and the decisi
 ### Document structure
 
 - **Project goal:** the intended result and the purpose of the project.
-- **Done, Now, Next, Later:** the work, in order of execution.
+- **Done, Now, Next, Later:** the work, in order of execution. Details and progress are recorded in the linked issues.
 - **Decisions:** choices that remain in force until the owner changes them.
 - **Available parts:** components that can be used without a purchase.
-
-### Reading instructions
-
-The section *Now* describes the work in progress. Details and progress are recorded in the linked issues. The requirements for
-the robot are defined in the [specification](../spec/README.md).
 
 ## Project goal
 
