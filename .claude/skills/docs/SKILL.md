@@ -50,6 +50,8 @@ A spec changes before the work on it starts.
 2. Ask the owner about anything that is missing. Don't choose a number, limit or behaviour silently.
 3. Look for existing specs that say the same or the opposite, and for specs that link to the one that changes.
 4. Write the change:
+   - Put it with its topic, such as safety, not with a part. A part gets its own topic only for specs that apply to nothing else.
+   - Write about the finished robot. When it applies to the version being built, add its code to the issue of that version.
    - Set the revision to today's date, and add a row at the top of the history with the change and the reason.
    - Set the status, in the spec and in the table at the start of its chapter.
    - To drop a spec, set it to *Dropped* and keep it on the page. Never delete it or reuse its code.
