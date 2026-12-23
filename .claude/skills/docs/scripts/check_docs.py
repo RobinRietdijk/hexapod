@@ -46,8 +46,24 @@ def check_links(path):
 def check_overview(path):
     """Returns a problem when a page has no complete Document Overview."""
     text = read_text(path)
-    parts = ["## Document Overview", "### Goal of this document", "### Document structure", "### Reading instructions"]
+    parts = ["## 1. Document Overview", "### 1.1 Goal of this document", "### 1.2 Document structure"]
     return [f"missing heading: {part}" for part in parts if f"\n{part}\n" not in text]
+
+
+def check_numbers(path):
+    """Returns a problem for every chapter or sub-chapter without the right number. Specs have a code instead."""
+    problems = []
+    chapter = sub_chapter = 0
+    for level, heading in re.findall(r"^(##|###) (?!HEX\.)(.+)$", read_text(path), re.M):
+        if level == "##":
+            chapter, sub_chapter = chapter + 1, 0
+            number = f"{chapter}."
+        else:
+            sub_chapter += 1
+            number = f"{chapter}.{sub_chapter}"
+        if not heading.startswith(f"{number} "):
+            problems.append(f"'{heading}' must have number {number}")
+    return problems
 
 
 def check_tone(path):
@@ -73,7 +89,7 @@ def check_specs(path, known_codes):
             problems.append(f"{code}: unknown status '{status}'")
         row = re.search(rf"^\| \[{re.escape(code)}\]\(.*\| (.+?) \|$", text, re.M)
         if not row:
-            problems.append(f"{code}: not in the table of its section")
+            problems.append(f"{code}: not in the table of its chapter")
         elif row[1] != status:
             problems.append(f"{code}: status is '{status}', but the table says '{row[1]}'")
 
@@ -96,6 +112,7 @@ def main():
             problems += check_tone(path)
             if path != DOCUMENTS / "README.md":
                 problems += check_overview(path)
+                problems += check_numbers(path)
         if SPECS in path.parents:
             problems += check_specs(path, known_codes)
         for problem in problems:

@@ -37,8 +37,10 @@ Write everything in `documents/` as an official document:
 - Formal and impersonal: no "we", "you" or "let's".
 - No contractions, such as "can't" and "doesn't".
 - Simple English, in complete sentences where possible.
-- Every page except `documents/README.md` starts with a Document Overview: the goal, the structure and reading instructions.
-  Copy the headings from an existing page.
+- Every page except `documents/README.md` starts with a Document Overview: the goal and the structure. Copy the headings from an
+  existing page. Only `documents/spec/README.md` also has reading instructions.
+- Number all chapters and sub-chapters: `## 2. Movement`, `### 2.1 Speed`. Specs have a code instead of a number.
+- After renumbering, correct the links to those headings.
 
 ## Adding or changing a spec
 
@@ -58,5 +60,5 @@ Run this from the main folder, and fix what it reports:
 python3 .claude/skills/docs/scripts/check_docs.py
 ```
 
-It finds broken links, missing Document Overviews, incomplete specs, codes that are used twice, statuses that differ
+It finds broken links, missing Document Overviews, wrong chapter numbers, incomplete specs, codes that are used twice, statuses that differ
 between a spec and its table, and informal words. It can't see whether the text is true, so read that yourself.
