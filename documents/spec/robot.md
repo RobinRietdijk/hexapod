@@ -181,7 +181,7 @@ An error in the simulator has no consequences, whereas an error on the robot can
 </td></tr>
 <tr><td>
 
-It **must** be possible to rebuild the software at a later date and to determine the cause of a problem.
+It **must** be possible to rebuild the software at a later date, to verify that it works and to determine the cause of a problem.
 
 </td></tr>
 <tr><td>
