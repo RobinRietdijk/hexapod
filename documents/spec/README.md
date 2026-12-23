@@ -13,13 +13,44 @@ are the source of truth: every feature that is built must be based on a spec.
 - **Status:** the meaning of each status.
 - **Changing a spec:** the procedure for changing or dropping a spec.
 
-The specs are recorded in the other documents in this folder, with one document per topic. The Document Overview of each document
-lists its topic codes and the version of the robot to which it applies: *working leg*, *walking robot* or *later*.
-
 ### Reading instructions
 
-This document must be read before a spec is written or changed. The current state of a part is not described here, but in the
-README of that part. The [main README](../../README.md) lists all parts.
+The specs are recorded in the other documents in this folder:
+
+| Document | Topic | Version |
+|---|---|---|
+| [Robot](robot.md) | The robot as a whole, with the overarching specs | *walking robot* |
+| [Working leg](leg.md) | Movement, control, simulator and safety of one leg | *working leg* |
+| [Software](software.md) | Versions, code, messages and logs | *working leg* |
+
+Every chapter with specs starts with a table that links to them. Each spec is shown as a card:
+
+<table>
+<tr><td width="1000">
+
+**Code: Short description**
+
+🔵 **Status** · Revision: date of the last change · Overarching specs: links to the higher-level specs
+
+</td></tr>
+<tr><td>
+
+The spec itself: what the robot **must** or **must not** do.
+
+</td></tr>
+<tr><td>
+
+The description: the reason for the spec and the meaning of its terms.
+
+<details>
+<summary>History</summary>
+
+The changes to the spec, with the newest at the top.
+
+</details>
+
+</td></tr>
+</table>
 
 ## Format of a spec
 
@@ -74,7 +105,7 @@ The reason for the spec, and the meaning of its terms.
 
 ### Overview table
 
-Every section starts with a table of its specs, so that long documents remain easy to scan:
+Every chapter with specs starts with a table of its specs, so that long documents remain easy to scan:
 
 ```markdown
 | Code | Short description | Status |
@@ -97,6 +128,6 @@ A new spec that changes before it is built keeps the status *New*.
 
 1. The spec is changed first, with the approval of the owner. The code is changed afterwards.
 2. The revision is set to the date of the change, and a row is added to the history with the change and the reason.
-3. The status is updated in the spec and in the table at the start of its section.
+3. The status is updated in the spec and in the table at the start of its chapter.
 
 Dropping a spec counts as a change. A transition to *Active* does not, and leaves the revision unchanged.
