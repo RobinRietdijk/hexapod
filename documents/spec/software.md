@@ -10,9 +10,8 @@ This document defines the requirements for all software in this project: the sim
 
 - [Versions](#2-versions), topic code `SOFT`
 - [Code](#3-code), topic code `SOFT`
-- [Messages and logs](#4-messages-and-logs), topic code `LOG`
 
-All specs in this document apply to the version *working leg*. Their format is defined in [Specification](README.md).
+The format of the specs is defined in [Specification](README.md).
 
 ---
 
@@ -30,7 +29,7 @@ All specs in this document apply to the version *working leg*. Their format is d
 
 ### HEX.SOFT.001: Latest LTS version
 
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software)
 
 </td></tr>
 <tr><td>
@@ -59,7 +58,7 @@ LTS versions receive fixes for a long period. Rust, for example, has no LTS vers
 
 ### HEX.SOFT.002: Pinned versions
 
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software)
 
 </td></tr>
 <tr><td>
@@ -88,7 +87,7 @@ Builds made at different times then use the same software. The exact versions ar
 
 ### HEX.SOFT.003: Separate updates
 
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software)
 
 </td></tr>
 <tr><td>
@@ -117,7 +116,7 @@ The cause of a problem after an update is then easy to find.
 
 ### HEX.SOFT.004: Raspberry Pi OS
 
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software)
 
 </td></tr>
 <tr><td>
@@ -158,7 +157,7 @@ With a fresh install, every setup step is known and can be repeated.
 
 ### HEX.SOFT.005: Rust with shared geometry
 
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software), [HEX.ROB.004](robot.md#hexrob004-simulation-before-execution)
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software), [HEX.ROB.005](robot.md#hexrob005-simulation-before-execution)
 
 </td></tr>
 <tr><td>
@@ -187,7 +186,7 @@ Shared code prevents differences between the two. Learning Rust is one of the pu
 
 ### HEX.SOFT.006: Readable code
 
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software)
 
 </td></tr>
 <tr><td>
@@ -216,7 +215,7 @@ This requires clear names, small functions and one task per function.
 
 ### HEX.SOFT.007: Comment on every function
 
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software)
 
 </td></tr>
 <tr><td>
@@ -245,7 +244,7 @@ The comment states the reason only where it is not obvious.
 
 ### HEX.SOFT.008: Few comments inside functions
 
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software)
 
 </td></tr>
 <tr><td>
@@ -274,7 +273,7 @@ Code that requires a comment to be understood is first made clearer.
 
 ### HEX.SOFT.009: Verification of every spec
 
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software)
 
 </td></tr>
 <tr><td>
@@ -285,163 +284,6 @@ Every spec **must** have an automatic test, or a written check where a test is n
 <tr><td>
 
 Without verification, it is unknown whether a spec is met. The test or check refers to the code of the spec.
-
-<details>
-<summary>History</summary>
-
-| Revision | Change |
-|---|---|
-| 2026-12-23 | First version |
-
-</details>
-
-</td></tr>
-</table>
-
----
-
-## 4. Messages and logs
-
-| Code | Short description | Status |
-|---|---|---|
-| [HEX.LOG.001](#hexlog001-simple-english) | Simple English | 🔵 New |
-| [HEX.LOG.002](#hexlog002-content-of-problem-messages) | Content of problem messages | 🔵 New |
-| [HEX.LOG.003](#hexlog003-units) | Units | 🔵 New |
-| [HEX.LOG.004](#hexlog004-logs-on-the-raspberry-pi) | Logs on the Raspberry Pi | 🔵 New |
-| [HEX.LOG.005](#hexlog005-limited-log-size) | Limited log size | 🔵 New |
-
-<table>
-<tr><td width="1000">
-
-### HEX.LOG.001: Simple English
-
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
-
-</td></tr>
-<tr><td>
-
-All messages, logs, code and documents **must** be in simple English.
-
-</td></tr>
-<tr><td>
-
-A single, simple language keeps all text easy to read and search.
-
-<details>
-<summary>History</summary>
-
-| Revision | Change |
-|---|---|
-| 2026-12-23 | First version |
-
-</details>
-
-</td></tr>
-</table>
-
-<table>
-<tr><td width="1000">
-
-### HEX.LOG.002: Content of problem messages
-
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
-
-</td></tr>
-<tr><td>
-
-A message about a problem **must** state what happened, where it happened and what the user can do about it.
-
-</td></tr>
-<tr><td>
-
-Example: "Femur servo: 140° asked, the maximum is 125°. The leg did not move. Choose a point closer to the leg."
-
-<details>
-<summary>History</summary>
-
-| Revision | Change |
-|---|---|
-| 2026-12-23 | First version |
-
-</details>
-
-</td></tr>
-</table>
-
-<table>
-<tr><td width="1000">
-
-### HEX.LOG.003: Units
-
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
-
-</td></tr>
-<tr><td>
-
-Lengths **must** be in millimetres, angles in degrees and times in seconds, always with the unit shown.
-
-</td></tr>
-<tr><td>
-
-A number without a unit is easily misread.
-
-<details>
-<summary>History</summary>
-
-| Revision | Change |
-|---|---|
-| 2026-12-23 | First version |
-
-</details>
-
-</td></tr>
-</table>
-
-<table>
-<tr><td width="1000">
-
-### HEX.LOG.004: Logs on the Raspberry Pi
-
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
-
-</td></tr>
-<tr><td>
-
-Logs **must** be kept on the Raspberry Pi, with the date and time on every line.
-
-</td></tr>
-<tr><td>
-
-The logs show what happened, and in which order.
-
-<details>
-<summary>History</summary>
-
-| Revision | Change |
-|---|---|
-| 2026-12-23 | First version |
-
-</details>
-
-</td></tr>
-</table>
-
-<table>
-<tr><td width="1000">
-
-### HEX.LOG.005: Limited log size
-
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.005](robot.md#hexrob005-maintainable-software)
-
-</td></tr>
-<tr><td>
-
-The oldest logs **must** be deleted automatically, so that the logs never use more than 100 MB.
-
-</td></tr>
-<tr><td>
-
-This prevents the memory card from filling up.
 
 <details>
 <summary>History</summary>

@@ -9,9 +9,9 @@ other specification documents.
 
 ### 1.2 Document structure
 
-The document has one section, which contains the overarching specs. The topic code is `ROB`.
+- [Overarching specs](#2-overarching-specs), topic code `ROB`
 
-All specs in this document apply to the version *walking robot*. Their format is defined in [Specification](README.md).
+The format of the specs is defined in [Specification](README.md).
 
 ---
 
@@ -21,9 +21,10 @@ All specs in this document apply to the version *walking robot*. Their format is
 |---|---|---|
 | [HEX.ROB.001](#hexrob001-walk-around-the-house) | Walk around the house | 🔵 New |
 | [HEX.ROB.002](#hexrob002-controlled-by-the-user) | Controlled by the user | 🔵 New |
-| [HEX.ROB.003](#hexrob003-safe-to-use-at-home) | Safe to use at home | 🔵 New |
-| [HEX.ROB.004](#hexrob004-simulation-before-execution) | Simulation before execution | 🔵 New |
-| [HEX.ROB.005](#hexrob005-maintainable-software) | Maintainable software | 🔵 New |
+| [HEX.ROB.003](#hexrob003-safe-use-at-home) | Safe use at home | 🔵 New |
+| [HEX.ROB.004](#hexrob004-protection-against-unauthorised-access) | Protection against unauthorised access | 🔵 New |
+| [HEX.ROB.005](#hexrob005-simulation-before-execution) | Simulation before execution | 🔵 New |
+| [HEX.ROB.006](#hexrob006-maintainable-software) | Maintainable software | 🔵 New |
 
 <table>
 <tr><td width="1000">
@@ -86,7 +87,7 @@ Autonomous behaviour is planned for a later version. Remote control is therefore
 <table>
 <tr><td width="1000">
 
-### HEX.ROB.003: Safe to use at home
+### HEX.ROB.003: Safe use at home
 
 🔵 **New** · Revision 2026-12-23 · Overarching specs: *None*
 
@@ -115,7 +116,36 @@ The robot operates in a home, with powerful servos and high currents.
 <table>
 <tr><td width="1000">
 
-### HEX.ROB.004: Simulation before execution
+### HEX.ROB.004: Protection against unauthorised access
+
+🔵 **New** · Revision 2026-12-23 · Overarching specs: *None*
+
+</td></tr>
+<tr><td>
+
+The robot **must** only accept commands from people who have been authorised by the owner.
+
+</td></tr>
+<tr><td>
+
+The robot is connected to a network. Other people must not be able to take control of it.
+
+<details>
+<summary>History</summary>
+
+| Revision | Change |
+|---|---|
+| 2026-12-23 | First version |
+
+</details>
+
+</td></tr>
+</table>
+
+<table>
+<tr><td width="1000">
+
+### HEX.ROB.005: Simulation before execution
 
 🔵 **New** · Revision 2026-12-23 · Overarching specs: *None*
 
@@ -144,7 +174,7 @@ An error in the simulator has no consequences, whereas an error on the robot can
 <table>
 <tr><td width="1000">
 
-### HEX.ROB.005: Maintainable software
+### HEX.ROB.006: Maintainable software
 
 🔵 **New** · Revision 2026-12-23 · Overarching specs: *None*
 
