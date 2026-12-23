@@ -1,0 +1,53 @@
+---
+name: docs
+description: Which documents to update after a change, where new information belongs, and how to add or change a spec. Use before opening or updating a pull request, when the owner asks for a new or changed spec, and when writing or editing any README or page in documents/.
+---
+
+# Docs in this repo
+
+## After a change
+
+Go through this table before opening the pull request, and again when the pull request changes. Update the documents in the
+same pull request.
+
+| The change | Update |
+|---|---|
+| makes something in a README untrue | the README of that part, and the pages beside it |
+| adds a new part | a README next to its files, and a link in the main `README.md` |
+| meets a spec, with its test or check done | the status of the spec |
+| makes a new version of a part | `documents/project/history.md` |
+| fails, or shows a new risk | `documents/project/lessons.md` |
+| finishes or starts a roadmap item, or changes a decision or the available parts | `documents/project/roadmap.md`, at most one page |
+
+If the change doesn't do what a spec says, stop. The spec changes first.
+
+## Where information belongs
+
+- **README of a part:** only what exists now. No plans, open questions, history or failed ideas.
+- **`documents/spec/`:** what the finished robot must do.
+- **`documents/project/`:** roadmap, history and lessons.
+- **GitHub issue:** details, progress, to-dos and plans that end. Don't make a document for these.
+
+Write each fact in one place, and link to it from the others. For everything in `documents/`, follow the writing style in
+`documents/README.md`.
+
+## Adding or changing a spec
+
+A spec changes before the work on it starts.
+
+1. Read `documents/spec/README.md`. It has the format, the template, the statuses and the steps for a change.
+2. Ask the owner about anything that is missing. Don't choose a number, limit or behaviour silently.
+3. Look for existing specs that say the same or the opposite, and for specs that link to the one that changes.
+4. Put the change in its own pull request. List every detail the owner didn't give under "Please check".
+5. Start building after the owner has merged it.
+
+## Check
+
+Run this from the main folder, and fix what it reports:
+
+```bash
+python3 .claude/skills/docs/scripts/check_docs.py
+```
+
+It finds broken links, missing Document Overviews, incomplete specs, codes that are used twice, statuses that differ
+between a spec and its table, and informal words. It can't see whether the text is true, so read that yourself.
