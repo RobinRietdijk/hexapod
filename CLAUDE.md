@@ -1,3 +1,4 @@
-@ROADMAP.md
+@documents/project/roadmap.md
 
-Before changing a part, read its docs in `docs/` and next to its files.
+Three kinds of documents never mix: the README next to a part says what exists now, `documents/spec/` is what the finished
+robot must do, and `documents/project/` is roadmap, history and lessons. Before changing a part, read all three.
