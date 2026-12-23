@@ -21,7 +21,9 @@ spec first.
 
 ## Tests
 
-- Give every spec that the code meets an automatic test, and put the code of the spec in the test.
+Every spec needs a test or a written check (`HEX.SOFT.005`).
+
+- Write the test together with the code, and put the code of the spec in the test.
 - Where a test isn't possible, such as for a servo that gets hot, do a check by hand. Write the steps and the result in the
   pull request.
 
