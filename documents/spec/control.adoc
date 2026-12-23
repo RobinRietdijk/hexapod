@@ -1,0 +1,83 @@
+= Control
+:goal: how the user must be able to control the robot
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document defines {goal}.
+
+=== Document structure
+
+* <<specs,Specs>>, topic code `CTRL`
+
+The format of the specs is defined in xref:README.adoc[Specification].
+
+[#specs]
+== Specs
+
+[id=HEX.CTRL.001,status=new,revision=2026-12-23,parents="HEX.ROB.002"]
+=== HEX.CTRL.001: Text program over SSH
+
+The user *must* control the robot by typing commands in a text program on the Raspberry Pi, opened over SSH.
+
+SSH provides secure access to the Raspberry Pi from another device. Remote control is kept limited, because autonomous behaviour is planned for a later version.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.CTRL.002,status=new,revision=2026-12-23,parents="HEX.ROB.002"]
+=== HEX.CTRL.002: Use from computer and phone
+
+The program *must* work from a computer, and from a phone with an SSH app.
+
+A phone has a small screen and no physical keyboard. Commands and lines of text are therefore kept short.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.CTRL.003,status=new,revision=2026-12-23,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.003: Stop key
+
+One key *must* stop the robot at any moment, without pressing Enter.
+
+An emergency leaves no time to type a command.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.CTRL.004,status=new,revision=2026-12-23,parents="HEX.ROB.002"]
+=== HEX.CTRL.004: List of commands
+
+The program *must* be able to list its commands, with an example of each.
+
+The user does not need to memorise commands or consult a manual.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.CTRL.005,status=new,revision=2026-12-23,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.005: Visible stop key
+
+The program *must* always show which key is the stop key.
+
+An emergency leaves no time to look up a key.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====

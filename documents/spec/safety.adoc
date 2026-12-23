@@ -1,0 +1,96 @@
+= Safety
+:goal: how people, the robot and the house must be protected against the movements of the robot
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document defines {goal}.
+
+=== Document structure
+
+* <<specs,Specs>>, topic code `SAFE`
+
+The format of the specs is defined in xref:README.adoc[Specification].
+
+[#specs]
+== Specs
+
+[id=HEX.SAFE.001,status=new,revision=2026-12-23,parents="HEX.ROB.003"]
+=== HEX.SAFE.001: No movement after power-on
+
+The robot *must not* move after power-on until the user gives the start command.
+
+A person may have their hands near the robot when the power is switched on.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.SAFE.002,status=new,revision=2026-12-23,parents="HEX.ROB.003"]
+=== HEX.SAFE.002: Stop time
+
+After the stop key is pressed, the robot *must* stop within 0.5 seconds and hold its position.
+
+The robot holds its position, because a leg without power collapses.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.SAFE.003,status=new,revision=2026-12-23,parents="HEX.ROB.003"]
+=== HEX.SAFE.003: Stop when the connection is lost
+
+When the connection is lost while the user controls the robot, the robot *must* stop within 3 seconds and hold its position.
+
+The stop key is not available without a connection. Autonomous behaviour in a later version does not depend on a connection.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.SAFE.004,status=new,revision=2026-12-23,parents="HEX.ROB.003"]
+=== HEX.SAFE.004: Manual cut-off of servo power
+
+There *must* be a physical means of cutting the power to the servos that works independently of the software.
+
+This is the last resort when the software no longer responds.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.SAFE.005,status=new,revision=2026-12-23,parents="HEX.ROB.003"]
+=== HEX.SAFE.005: Refusal of unsafe commands
+
+The robot *must* refuse a command that cannot be carried out safely. It *must not* move, and it *must* state the reason.
+
+An example is a point that is out of reach. The robot does not select a nearby point instead, because such a movement would be unexpected.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.SAFE.006,status=new,revision=2026-12-23,parents="HEX.ROB.003"]
+=== HEX.SAFE.006: Joint limits
+
+A command *must not* move a joint past its safe limits.
+
+This applies to every command, including the walking step and the rest position.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
