@@ -9,8 +9,11 @@ The owner wants to understand the code by reading it, and is learning Rust. Read
 
 ## Before writing
 
-Read the specs for the topic in `documents/spec/`. Build only what a spec asks for. If a spec is missing or wrong, change the
-spec first.
+Read the specs for the topic in `documents/spec/`. Build only what a spec asks for.
+
+The code follows the specs, never the other way round. If the code doesn't meet a spec, change the code. If a spec seems
+wrong, impossible or missing, don't change it and don't work around it. Tell the owner which spec it is, why, and what fix you
+propose. Until the owner decides, continue only with work that doesn't depend on it.
 
 ## Readable code
 

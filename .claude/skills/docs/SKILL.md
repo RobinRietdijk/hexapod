@@ -19,7 +19,7 @@ same pull request.
 | fails, or shows a new risk | `documents/project/lessons.md` |
 | finishes or starts a roadmap item, or changes a decision or the available parts | `documents/project/roadmap.md`, at most one page |
 
-If the change doesn't do what a spec says, stop. The spec changes first.
+If the change doesn't do what a spec says, correct the change. Never change a spec to make finished work fit.
 
 ## Where information belongs
 
@@ -44,7 +44,9 @@ Write everything in `documents/` as an official document:
 
 ## Adding or changing a spec
 
-A spec changes before the work on it starts.
+A spec has a purpose, and only the owner decides to add, change or drop one. If a spec seems wrong, impossible or missing,
+point it out first: name the spec, give the reason, and propose a fix. Follow these steps only after the owner agrees, and
+before the work on it starts.
 
 1. Read `documents/spec/README.md`. It has the format, the template and the statuses.
 2. Ask the owner about anything that is missing. Don't choose a number, limit or behaviour silently.
