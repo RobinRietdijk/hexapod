@@ -49,14 +49,16 @@ A spec changes before the work on it starts.
 1. Read `documents/spec/README.md`. It has the format, the template and the statuses.
 2. Ask the owner about anything that is missing. Don't choose a number, limit or behaviour silently.
 3. Look for existing specs that say the same or the opposite, and for specs that link to the one that changes.
-4. Write the change:
+4. Check that it is a spec: it must say something about the finished robot or its software, that can be seen or measured there.
+   A rule about how the work is done, such as how to write comments or pull requests, belongs in a skill.
+5. Write the change:
    - Put it with its topic, such as safety, not with a part. A part gets its own topic only for specs that apply to nothing else.
    - Write about the finished robot. When it applies to the version being built, add its code to the issue of that version.
    - Set the revision to today's date, and add a row at the top of the history with the change and the reason.
    - Set the status, in the spec and in the table at the start of its chapter.
    - To drop a spec, set it to *Dropped* and keep it on the page. Never delete it or reuse its code.
-5. Put the change in its own pull request. List every detail the owner didn't give under "Please check".
-6. Start building after the owner has merged it.
+6. Put the change in its own pull request. List every detail the owner didn't give under "Please check".
+7. Start building after the owner has merged it.
 
 When a spec is met, only its status changes to *Active*. The revision and the history stay the same.
 
