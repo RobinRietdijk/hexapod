@@ -39,7 +39,7 @@ Write everything in `documents/` as an official document:
 - Simple English, in complete sentences where possible.
 - Every page except `documents/README.md` starts with a Document Overview: the goal and the structure. Copy the headings from an
   existing page. Only `documents/spec/README.adoc` also has reading instructions.
-- Number all chapters and sub-chapters: `## 2. Movement`, `### 2.1 Speed`. In `documents/spec/`, leave the numbers out: the
+- Number all chapters and sub-chapters: `## 2. Chapter`, `### 2.1 Sub-chapter`. In `documents/spec/`, leave the numbers out: the
   build adds them.
 - After renumbering, correct the links to those headings.
 
