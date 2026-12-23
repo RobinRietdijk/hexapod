@@ -1,16 +1,16 @@
 :root {
   color-scheme: light dark;
-  --page: light-dark(#ffffff, #1d2023);
-  --ink: light-dark(#23272b, #eceae6);
-  --soft: light-dark(#5a6066, #abaeb1);
-  --line: light-dark(#c9c6c0, #4a4f54);
-  --tint: light-dark(#f3f0eb, #282c30);
+  --page: light-dark(#ffffff, #0c1728);
+  --ink: light-dark(#10203a, #e9edf3);
+  --soft: light-dark(#54607a, #a9b4c6);
+  --line: light-dark(#c8ced8, #35445e);
+  --tint: light-dark(#f1f3f7, #18263e);
   --new: light-dark(#1259b5, #8fbcff);
   --new-tint: light-dark(#e3edfb, #1d3352);
   --active: light-dark(#1c6b3a, #86d6a1);
   --active-tint: light-dark(#e0f2e6, #1b3d29);
-  --changed: light-dark(#9a4a00, #ffb877);
-  --changed-tint: light-dark(#fdebd8, #4b2f15);
+  --changed: light-dark(#705200, #ffd970);
+  --changed-tint: light-dark(#fff0b3, #463b12);
   --dropped: light-dark(#555b61, #b9bdc1);
   --dropped-tint: light-dark(#e8e9ea, #363b40);
 }
@@ -19,13 +19,13 @@ html { scroll-padding-top: 24px; scroll-behavior: smooth; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.55 Barlow, sans-serif; }
 [hidden] { display: none !important; }
 p { margin: 0 0 12px; }
-a { color: inherit; text-decoration-color: #a08e72; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a { color: inherit; text-decoration-color: #e8935a; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 a:hover { text-decoration-color: currentColor; }
-:focus-visible { outline: 3px solid #a08e72; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-header { background: #33373c; color: #fff; }
-header div { max-width: 1240px; margin: auto; padding: clamp(40px, 6vw, 80px) 32px; }
-header h1 { margin: 0 0 12px; font-size: clamp(44px, 6vw, 80px); line-height: 1; font-weight: 700; letter-spacing: -.01em; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: clamp(32px, 4vw, 56px) max(32px, (100% - 1240px) / 2 + 32px); border-bottom: 8px solid #e8935a; background: #10203a; color: #fff; }
+header img { flex: none; width: clamp(110px, 20vw, 230px); }
+header h1 { margin: 0 0 12px; font-size: clamp(42px, 6vw, 80px); line-height: 1; font-weight: 700; letter-spacing: -.01em; }
 header p { margin: 0 0 8px; font-size: 19px; font-weight: 500; }
 
 .layout { max-width: 1240px; margin: auto; padding: 48px 32px 96px; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 64px; }
@@ -47,9 +47,9 @@ nav ul b { flex: none; width: 92px; font: 600 14px/1.45 "Barlow Semi Condensed",
 .part { margin-bottom: 72px; }
 .chapter + .chapter { margin-top: 56px; }
 .intro { max-width: 68ch; margin-bottom: 40px; }
-h2.title { margin: 0 0 24px; padding-bottom: 12px; border-bottom: 3px solid var(--ink); font-size: 34px; line-height: 1.15; }
+h2.title { margin: 0 0 24px; padding-bottom: 12px; border-bottom: 4px solid #e8935a; font-size: 34px; line-height: 1.15; }
 h3.title { margin: 0 0 20px; font-size: 26px; line-height: 1.2; }
-.title b { margin-right: 10px; color: light-dark(#80694a, #c5b291); }
+.title b { margin-right: 10px; color: light-dark(#b4552d, #e8935a); }
 .section { margin: 32px 0 8px; font-size: 21px; }
 .chapter > .paragraph, .chapter > .ulist { max-width: 68ch; }
 .chapter ul { margin: 0 0 12px; padding-left: 20px; }
@@ -107,7 +107,7 @@ article.dropped .must { text-decoration: line-through; }
   nav .top, nav .sub { padding: 9px 0; }
 }
 @media (max-width: 700px) {
-  header div { padding: 40px 16px; }
+  header { flex-direction: column-reverse; align-items: flex-start; gap: 20px; padding: 28px 16px; }
   h2.title { font-size: 29px; }
   h3.title { font-size: 24px; }
   .head { align-items: flex-start; padding: 12px 16px; }

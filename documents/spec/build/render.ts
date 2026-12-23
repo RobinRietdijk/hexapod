@@ -134,6 +134,11 @@ async function stylesheet(name: string): Promise<string> {
   return css;
 }
 
+/** Returns the logo as an address that contains the image itself, so that the web page is one file. */
+async function logoAddress(): Promise<string> {
+  return `data:image/svg+xml;base64,${await readFile(join(BUILD_FOLDER, 'logo.svg'), 'base64')}`;
+}
+
 /**
  * Returns a fingerprint of all source text.
  * check_docs.py makes the same one, to find a document that was not rebuilt.
@@ -143,7 +148,7 @@ async function fingerprint(): Promise<string> {
     (await readdir(folder)).filter(name => extensions.includes(extname(name))).map(name => join(folder, name));
   const files = [
     ...(await inFolder(SPEC_FOLDER, ['.adoc'])),
-    ...(await inFolder(BUILD_FOLDER, ['.ts', '.js', '.css', '.json'])),
+    ...(await inFolder(BUILD_FOLDER, ['.ts', '.js', '.css', '.json', '.svg'])),
   ];
   const byName = (a: string, b: string) => (basename(a) < basename(b) ? -1 : 1);
   const hash = createHash('sha256');
@@ -157,6 +162,7 @@ async function fingerprint(): Promise<string> {
 async function renderDocument(content: DocumentContent, allSpecs: Spec[]): Promise<string> {
   const specs = specsIn(content.parts.flatMap(part => part.chapters));
   const lastRevision = specs.map(spec => spec.revision).sort().at(-1);
+  const logo = await logoAddress();
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -164,6 +170,7 @@ async function renderDocument(content: DocumentContent, allSpecs: Spec[]): Promi
 <meta name="viewport" content="width=device-width">
 <meta name="source" content="${await fingerprint()}">
 <title>${content.label}: ${content.title}</title>
+<link rel="icon" href="${logo}">
 <style>${await stylesheet('fonts.css')}</style>
 <style media="screen">${await stylesheet('screen.css')}</style>
 <style media="print">${await stylesheet('print.css')}
@@ -176,6 +183,7 @@ async function renderDocument(content: DocumentContent, allSpecs: Spec[]): Promi
     <h1>${content.title}</h1>
     <p>${specs.length} specs, last revised ${lastRevision}</p>
   </div>
+  <img src="${logo}" alt="">
 </header>
 <div class="layout">
   <nav aria-label="Contents">
