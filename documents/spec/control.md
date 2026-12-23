@@ -22,6 +22,7 @@ The format of the specs is defined in [Specification](README.md).
 | [HEX.CTRL.002](#hexctrl002-use-from-computer-and-phone) | Use from computer and phone | 🔵 New |
 | [HEX.CTRL.003](#hexctrl003-stop-key) | Stop key | 🔵 New |
 | [HEX.CTRL.004](#hexctrl004-list-of-commands) | List of commands | 🔵 New |
+| [HEX.CTRL.005](#hexctrl005-visible-stop-key) | Visible stop key | 🔵 New |
 
 <table>
 <tr><td width="1000">
@@ -91,12 +92,12 @@ A phone has a small screen and no physical keyboard. Commands and lines of text 
 </td></tr>
 <tr><td>
 
-One key **must** stop the robot at any moment, without pressing Enter. The program **must** always show which key that is.
+One key **must** stop the robot at any moment, without pressing Enter.
 
 </td></tr>
 <tr><td>
 
-An emergency leaves no time to type a command or look up a key.
+An emergency leaves no time to type a command.
 
 <details>
 <summary>History</summary>
@@ -126,6 +127,35 @@ The program **must** be able to list its commands, with an example of each.
 <tr><td>
 
 The user does not need to memorise commands or consult a manual.
+
+<details>
+<summary>History</summary>
+
+| Revision | Change |
+|---|---|
+| 2026-12-23 | First version |
+
+</details>
+
+</td></tr>
+</table>
+
+<table>
+<tr><td width="1000">
+
+### HEX.CTRL.005: Visible stop key
+
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.002](robot.md#hexrob002-controlled-by-the-user), [HEX.ROB.003](robot.md#hexrob003-safe-use-at-home)
+
+</td></tr>
+<tr><td>
+
+The program **must** always show which key is the stop key.
+
+</td></tr>
+<tr><td>
+
+An emergency leaves no time to look up a key.
 
 <details>
 <summary>History</summary>

@@ -23,6 +23,7 @@ The format of the specs is defined in [Specification](README.md).
 | [HEX.LOG.003](#hexlog003-units) | Units | 🔵 New |
 | [HEX.LOG.004](#hexlog004-logs-on-the-raspberry-pi) | Logs on the Raspberry Pi | 🔵 New |
 | [HEX.LOG.005](#hexlog005-limited-log-size) | Limited log size | 🔵 New |
+| [HEX.LOG.006](#hexlog006-date-and-time-in-logs) | Date and time in logs | 🔵 New |
 
 <table>
 <tr><td width="1000">
@@ -121,12 +122,12 @@ A number without a unit is easily misread.
 </td></tr>
 <tr><td>
 
-Logs **must** be kept on the Raspberry Pi, with the date and time on every line.
+Logs **must** be kept on the Raspberry Pi.
 
 </td></tr>
 <tr><td>
 
-The logs show what happened, and in which order.
+The logs remain available after the connection with the user is closed.
 
 <details>
 <summary>History</summary>
@@ -156,6 +157,35 @@ The oldest logs **must** be deleted automatically, so that the logs never use mo
 <tr><td>
 
 This prevents the memory card from filling up.
+
+<details>
+<summary>History</summary>
+
+| Revision | Change |
+|---|---|
+| 2026-12-23 | First version |
+
+</details>
+
+</td></tr>
+</table>
+
+<table>
+<tr><td width="1000">
+
+### HEX.LOG.006: Date and time in logs
+
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software)
+
+</td></tr>
+<tr><td>
+
+Every line in a log **must** show the date and time.
+
+</td></tr>
+<tr><td>
+
+The logs show what happened, and in which order.
 
 <details>
 <summary>History</summary>
