@@ -38,15 +38,16 @@ Write everything in `documents/` as an official document:
 - No contractions, such as "can't" and "doesn't".
 - Simple English, in complete sentences where possible.
 - Every page except `documents/README.md` starts with a Document Overview: the goal and the structure. Copy the headings from an
-  existing page. Only `documents/spec/README.md` also has reading instructions.
-- Number all chapters and sub-chapters: `## 2. Movement`, `### 2.1 Speed`. Specs have a code instead of a number.
+  existing page. Only `documents/spec/README.adoc` also has reading instructions.
+- Number all chapters and sub-chapters: `## 2. Movement`, `### 2.1 Speed`. In `documents/spec/`, leave the numbers out: the
+  build adds them.
 - After renumbering, correct the links to those headings.
 
 ## Adding or changing a spec
 
 A spec changes before the work on it starts.
 
-1. Read `documents/spec/README.md`. It has the format, the template and the statuses.
+1. Read `documents/spec/README.adoc`. It has the format, the template and the statuses.
 2. Ask the owner about anything that is missing. Don't choose a number, limit or behaviour silently.
 3. Look for existing specs that say the same or the opposite, and for specs that link to the one that changes.
 4. Check that it is a spec: it must say what the robot or its software does, or which quality must be proven, such as a test for
@@ -55,13 +56,30 @@ A spec changes before the work on it starts.
    - One demand per spec. If one half can be met without the other, make two specs.
    - Put it with its topic, such as safety, not with a part. A part gets its own topic only for specs that apply to nothing else.
    - Write about the finished robot. When it applies to the version being built, add its code to the issue of that version.
-   - Set the revision to today's date, and add a row at the top of the history with the change and the reason.
-   - Set the status, in the spec and in the table at the start of its chapter.
+   - Set the revision to today's date, and add a line at the top of the history with the change and the reason.
+   - Set the status. The tables, the contents and the links between specs are generated from the specs.
    - To drop a spec, set it to *Dropped* and keep it on the page. Never delete it or reuse its code.
 6. Put the change in its own pull request. List every detail the owner didn't give under "Please check".
 7. Start building after the owner has merged it.
 
 When a spec is met, only its status changes to *Active*. The revision and the history stay the same.
+
+A new topic gets its own `.adoc` page. Copy the start of an existing page, and add the page to the table in
+`documents/spec/README.adoc`. The build only includes the pages in that table.
+
+## Building the spec document
+
+The text is in the `.adoc` pages in `documents/spec/`. Never edit `specification.html` or `specification.pdf`: they are built from
+the text. After every change to a page or to `documents/spec/build/`, build them again and commit them with the change:
+
+```bash
+gem install -g documents/spec/build/Gemfile
+pip install -r documents/spec/build/requirements.txt
+ruby documents/spec/build/build.rb
+```
+
+Add `--separate` to also get a document per topic, in `out/spec/`. Git ignores that folder. Look at the web page
+and the PDF after changing a style or template.
 
 ## Check
 
@@ -71,5 +89,5 @@ Run this from the main folder, and fix what it reports:
 python3 .claude/skills/docs/scripts/check_docs.py
 ```
 
-It finds broken links, missing Document Overviews, wrong chapter numbers, incomplete specs, codes that are used twice, statuses that differ
-between a spec and its table, and informal words. It can't see whether the text is true, so read that yourself.
+It finds broken links, missing Document Overviews, wrong chapter numbers, incomplete specs, codes that are used twice or don't exist,
+pages missing from the spec document, a spec document that was not rebuilt, and informal words. It can't see whether the text is true, so read that yourself.

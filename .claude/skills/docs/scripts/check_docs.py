@@ -1,5 +1,6 @@
 """Checks the links, the format of the specs and the tone of the documents. Run it from the main folder of the repo."""
 
+import hashlib
 import re
 import subprocess
 import sys
@@ -7,19 +8,26 @@ from pathlib import Path
 
 DOCUMENTS = Path("documents")
 SPECS = DOCUMENTS / "spec"
-STATUSES = "🔵 New|🟢 Active|🟠 Changed|⚫ Dropped"
+STATUSES = ["new", "active", "changed", "dropped"]
 INFORMAL = r"\b(?:we|us|our|you|your|let's|\w+n't|\w+'(?:re|ll|ve))\b"
-SPEC_PARTS = {
-    "status line": r"^\S+ \*\*\w+\*\* · Revision \d{4}-\d\d-\d\d · Overarching specs: \S",
-    "row with a must": r"^</td></tr>\n<tr><td>\n\n.*\*\*must.*\n\n</td></tr>\n<tr><td>\n\n",
-    "history": r"^<details>\n<summary>History</summary>\n\n",
-    "end of the card": r"^</details>\n\n</td></tr>\n</table>$",
-}
+SPEC = re.compile(
+    r'''^\[id=(?P<code>\S+?),status=(?P<status>\w+),revision=(?P<revision>\d{4}-\d\d-\d\d),parents="(?P<parents>[^"]*)"\]
+=== (?P=code): \S.*
+
+(?P<text>\S.*)
+
+(?P<description>(?:(?!\.History).*\n)+?)
+\.History
+\[%collapsible\]
+====
+(?P<history>(?:\d{4}-\d\d-\d\d:: .+\n)+)====$''',
+    re.M,
+)
 
 
 def read_text(path):
     """Returns the text of a page without its code blocks."""
-    return re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
+    return re.sub(r"```.*?```|^----$.*?^----$", "", path.read_text(encoding="utf-8"), flags=re.S | re.M)
 
 
 def heading_anchors(path):
@@ -43,11 +51,25 @@ def check_links(path):
     return problems
 
 
+def check_spec_links(path):
+    """Returns a problem for every link in a page with specs to a file or chapter that does not exist."""
+    text = read_text(path)
+    problems = []
+    for file_name in re.findall(r"(?:xref|link):([^\[\s]+)\[", text):
+        if not re.match(r"[a-z]+:", file_name) and not (path.parent / file_name).exists():
+            problems.append(f"broken link: {file_name}")
+    for anchor in re.findall(r"<<([^,>]+)", text):
+        if f"[#{anchor}]\n" not in text:
+            problems.append(f"link to a missing chapter: {anchor}")
+    return problems
+
+
 def check_overview(path):
     """Returns a problem when a page has no complete Document Overview."""
-    text = read_text(path)
     parts = ["## 1. Document Overview", "### 1.1 Goal of this document", "### 1.2 Document structure"]
-    return [f"missing heading: {part}" for part in parts if f"\n{part}\n" not in text]
+    if path.suffix == ".adoc":
+        parts = ["== Document Overview", "=== Goal of this document", "=== Document structure"]
+    return [f"missing heading: {part}" for part in parts if f"\n{part}\n" not in read_text(path)]
 
 
 def check_numbers(path):
@@ -72,54 +94,70 @@ def check_tone(path):
     return [f"informal word: {word}" for word in re.findall(INFORMAL, text, re.I)]
 
 
-def check_specs(path, known_codes):
-    """Returns the problems in the specs of one page, and adds their codes to known_codes."""
-    text = read_text(path)
+def check_specs(pages):
+    """Returns the number of specs, and the problems in them as pairs of a page and a problem."""
     problems = []
-    for spec in re.split(r"^### (?=HEX\.)", text, flags=re.M)[1:]:
-        code = spec.split(":")[0]
-        if code in known_codes:
-            problems.append(f"{code}: code is used twice")
-        known_codes.add(code)
-        problems += [f"{code}: no {part}" for part, pattern in SPEC_PARTS.items() if not re.search(pattern, spec, re.M)]
+    parents = {}
+    for path in pages:
+        text = read_text(path)
+        specs = {spec["code"]: spec for spec in SPEC.finditer(text)}
+        headings = re.findall(r"^=== (HEX\.[^:\s]+)", text, re.M)
+        for code in headings:
+            if code in parents:
+                problems.append((path, f"{code}: code is used twice"))
+            parents[code] = []
+            if code not in specs:
+                problems.append((path, f"{code}: does not follow the template in {SPECS / 'README.adoc'}"))
+                continue
+            spec = specs[code]
+            parents[code] = [(path, parent) for parent in re.split(r",\s*", spec["parents"]) if parent]
+            if "*must" not in spec["text"]:
+                problems.append((path, f"{code}: no must in the spec"))
+            if spec["status"] not in STATUSES:
+                problems.append((path, f"{code}: unknown status '{spec['status']}'"))
+            if not spec["history"].startswith(spec["revision"]):
+                problems.append((path, f"{code}: revision {spec['revision']} is not at the top of the history"))
+    for code, links in parents.items():
+        problems += [(path, f"{code}: {parent} does not exist") for path, parent in links if parent not in parents]
+    return len(parents), problems
 
-        status = re.search(r"^(\S+) \*\*(\w+)\*\*", spec, re.M)
-        status = f"{status[1]} {status[2]}" if status else "no status"
-        if not re.fullmatch(STATUSES, status):
-            problems.append(f"{code}: unknown status '{status}'")
-        row = re.search(rf"^\| \[{re.escape(code)}\]\(.*\| (.+?) \|$", text, re.M)
-        if not row:
-            problems.append(f"{code}: not in the table of its chapter")
-        elif row[1] != status:
-            problems.append(f"{code}: status is '{status}', but the table says '{row[1]}'")
 
-        revision = re.search(r"Revision ([\d-]+)", spec)
-        history = re.findall(r"^\| (\d{4}-\d\d-\d\d) \|", spec, re.M)
-        if revision and history[:1] != [revision[1]]:
-            problems.append(f"{code}: revision {revision[1]} is not at the top of the history")
+def check_spec_document(pages):
+    """Returns the problems with the built document: a page that is not included, or a document that was not rebuilt."""
+    index = SPECS / "README.adoc"
+    problems = [
+        (page, f"not in the table of {index}")
+        for page in pages
+        if page != index and f"| xref:{page.name}[" not in read_text(index)
+    ]
+    build = SPECS / "build"
+    sources = pages + [path for path in build.iterdir() if path.suffix in (".rb", ".erb", ".css", ".js")]
+    content = b"".join(path.read_bytes().replace(b"\r\n", b"\n") for path in sorted(sources, key=lambda path: path.name))
+    document = SPECS / "specification.html"
+    if hashlib.sha256(content).hexdigest() not in document.read_text(encoding="utf-8"):
+        problems.append((document, f"out of date, run: ruby {build / 'build.rb'}"))
     return problems
 
 
 def main():
     """Checks every page in git, prints the problems and returns 1 when there are any."""
-    tracked = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "*.md"], text=True)
+    tracked = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "*.md", "*.adoc"], text=True)
     pages = [path for path in map(Path, tracked.split("\n")) if path.is_file()]
-    known_codes = set()
-    count = 0
+    spec_pages = [path for path in pages if path.suffix == ".adoc"]
+    spec_count, problems = check_specs(spec_pages)
+    problems += check_spec_document(spec_pages)
     for path in pages:
-        problems = check_links(path)
+        found = check_spec_links(path) if path in spec_pages else check_links(path)
         if DOCUMENTS in path.parents:
-            problems += check_tone(path)
+            found += check_tone(path)
             if path != DOCUMENTS / "README.md":
-                problems += check_overview(path)
-                problems += check_numbers(path)
-        if SPECS in path.parents:
-            problems += check_specs(path, known_codes)
-        for problem in problems:
-            print(f"{path}: {problem}")
-        count += len(problems)
-    print(f"{len(pages)} pages, {len(known_codes)} specs, {count} problems")
-    return 1 if count else 0
+                found += check_overview(path)
+                found += check_numbers(path)
+        problems += [(path, problem) for problem in found]
+    for path, problem in problems:
+        print(f"{path}: {problem}")
+    print(f"{len(pages)} pages, {spec_count} specs, {len(problems)} problems")
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
