@@ -24,7 +24,7 @@ The specs are recorded in the other documents in this folder:
 | [Simulator](simulator.md) | Simulation of the robot | `SIM` |
 | [Safety](safety.md) | Protection of people, the robot and the house | `SAFE` |
 | [Security](security.md) | Protection against unauthorised access | `SEC` |
-| [Software](software.md) | Versions and code | `SOFT` |
+| [Software](software.md) | Versions, operating system and programming language | `SOFT` |
 | [Messages and logs](logging.md) | Language, content and storage of messages and logs | `LOG` |
 
 The specs describe the finished robot. The specs that apply to an earlier version, such as the working leg, are listed in the
