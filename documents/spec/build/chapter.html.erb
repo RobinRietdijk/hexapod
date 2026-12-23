@@ -1,0 +1,44 @@
+<%-
+  tag = number.to_s.include?('.') ? 'h3' : 'h2'
+-%>
+<section class="chapter"<%= " id=\"#{chapter.id}\"" if number %>>
+  <%- if number -%>
+  <<%= tag %> class="title"><b><%= number %></b> <%= chapter.title %></<%= tag %>>
+  <%- end -%>
+  <%- chapter.sections.each_with_index do |section, i| -%>
+  <h3 class="section"><%= number %>.<%= i + 1 %> <%= section.title %></h3>
+  <%= section.html %>
+  <%- end -%>
+  <%- unless chapter.specs.empty? -%>
+  <table class="specs">
+    <thead><tr><th>Code</th><th>Short description</th><th>Status</th></tr></thead>
+    <tbody>
+    <%- chapter.specs.each do |spec| -%>
+      <tr><td><a href="#<%= spec.code %>"><%= spec.code %></a></td><td><%= spec.title %></td><td><span class="status <%= spec.status %>"><%= spec.status.capitalize %></span></td></tr>
+    <%- end -%>
+    </tbody>
+  </table>
+  <%- end -%>
+  <%- chapter.specs.each do |spec| -%>
+    <%-
+      link = ->(code) { "<a href=\"#{"#{all.find { |s| s.code == code }.page}.html" unless specs.any? { |s| s.code == code }}##{code}\">#{code}</a>" }
+      children = all.select { |other| other.parents.include?(spec.code) }.map(&:code)
+    -%>
+  <article class="<%= spec.status %>" id="<%= spec.code %>">
+    <div class="head">
+      <h4><span class="code"><%= spec.code %></span> <%= spec.title %></h4>
+      <span class="status <%= spec.status %>"><%= spec.status.capitalize %></span>
+    </div>
+    <div class="must"><%= spec.text %></div>
+    <div class="why"><%= spec.description %></div>
+    <div class="foot">
+      <p>Revision <%= spec.revision %></p>
+      <p>Overarching specs: <%= spec.parents.empty? ? 'None' : spec.parents.map(&link).join(', ') %></p>
+      <%- unless children.empty? -%>
+      <p class="children">Worked out in: <%= children.map(&link).join(', ') %></p>
+      <%- end -%>
+      <%= spec.history %>
+    </div>
+  </article>
+  <%- end -%>
+</section>
