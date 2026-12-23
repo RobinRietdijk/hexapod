@@ -15,23 +15,35 @@ BUILD = __dir__
 SPECS = File.dirname(BUILD)
 SEPARATE = File.expand_path('../../out/spec', SPECS)
 
+# One spec, with its text and history already converted to HTML.
 Spec = Struct.new(:code, :title, :status, :revision, :parents, :text, :description, :history, :page)
+# A sub-chapter without specs.
 Section = Struct.new(:title, :html)
+# A chapter of a page, with its sub-chapters or its specs.
 Chapter = Struct.new(:id, :title, :sections, :specs)
+# One AsciiDoc page. The first chapter is always the Document Overview.
 Page = Struct.new(:name, :title, :goal, :chapters) do
+  # Returns the Document Overview.
   def overview = chapters.first
+
+  # Returns the chapters that contain specs.
   def spec_chapters = chapters.reject { |chapter| chapter.specs.empty? }
+
+  # Returns the specs of all chapters.
   def specs = chapters.flat_map(&:specs)
 end
 
+# Returns the text with the characters that have a meaning in HTML replaced.
 def h(text) = ERB::Util.html_escape(text)
 
+# Reads one spec. The first block is the spec, the last is the history, and everything between is the description.
 def read_spec(section, page_name)
   text, *description, history = section.blocks.map(&:convert)
   Spec.new(section.id, section.title.sub("#{section.id}: ", ''), section.attr('status'), section.attr('revision'),
            section.attr('parents').split(/,\s*/), text, description.join, history, page_name)
 end
 
+# Reads the AsciiDoc page with the given name, without its extension.
 def read_page(name)
   doc = Asciidoctor.load_file(File.join(SPECS, "#{name}.adoc"), safe: :safe)
   chapters = doc.sections.map do |section|
@@ -48,8 +60,10 @@ def read_statuses
   doc.find_by(context: :dlist).first.items.to_h { |terms, meaning| [terms.first.text.downcase, meaning.text] }
 end
 
+# Returns a file from the build folder as a link that contains the file itself, so that the web page is one file.
 def data_uri(file, type) = "data:#{type};base64,#{Base64.strict_encode64(File.binread(File.join(BUILD, file)))}"
 
+# Returns a stylesheet with its fonts included.
 def stylesheet(name)
   File.read(File.join(BUILD, name)).gsub(/url\((fonts\/[^)]+)\)/) { "url(#{data_uri(Regexp.last_match(1), 'font/woff2')})" }
 end
@@ -60,11 +74,13 @@ def fingerprint
   Digest::SHA256.hexdigest(sources.map { |path| File.binread(path).gsub("\r\n", "\n") }.join)
 end
 
-# Every partial template gets its own output buffer, so that one can be used inside another.
+# Fills in a template with the variables of the given binding.
+# Every template gets its own output buffer, so that one can be used inside another.
 def render(template, scope)
   ERB.new(File.read(File.join(BUILD, template)), trim_mode: '-', eoutvar: "@#{template[/\w+/]}").result(scope)
 end
 
+# Returns the HTML of one chapter. Without a number, the chapter gets no heading.
 def render_chapter(chapter, number, specs, all) = render('chapter.html.erb', binding)
 
 # Returns the web page for one page, or for all pages together when page is the main page.
