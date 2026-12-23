@@ -24,7 +24,7 @@ Parts per leg
 
 Every hole is +0.3 mm on diameter (HOLE_COMP). No screws into plastic, no heat-set inserts: M3 bolts + captured nuts.
 Measured servo data is near the top (SV_*, tabs, HORN_TOP, cable exit). Re-measure if you change servo or horn.
-See docs/design-notes.md for why things are the way they are.
+See documents/docs/leg.md for the design and documents/project/lessons.md for what did not work.
 """
 
 import bpy, bmesh, math, os, sys
