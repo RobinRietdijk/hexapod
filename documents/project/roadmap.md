@@ -4,24 +4,24 @@
 
 ### Goal of this document
 
-Show where the project stands, what comes next and what we agreed.
+This document records the status of the project, the planned work and the decisions that have been made.
 
 ### Document structure
 
-- **Project goal:** what we are making, and why.
-- **Done, Now, Next, Later:** the work, in the order we do it.
-- **Decisions:** choices that hold until the owner changes them.
-- **Parts we have:** what we can use without buying anything.
+- **Project goal:** the intended result and the purpose of the project.
+- **Done, Now, Next, Later:** the work, in order of execution.
+- **Decisions:** choices that remain in force until the owner changes them.
+- **Available parts:** components that can be used without a purchase.
 
 ### Reading instructions
 
-Read *Now* to see what is being worked on. Details and progress are in the linked issues. What the robot must do is in the
-[spec](../spec/README.md).
+The section *Now* describes the work in progress. Details and progress are recorded in the linked issues. The requirements for
+the robot are defined in the [specification](../spec/README.md).
 
 ## Project goal
 
-A six-legged robot that walks around the house. A hobby project for one person, for fun and to learn
-to work with AI and understand some Rust.
+The goal is a six-legged robot that walks around the house. It is a hobby project for one person. Its purpose is enjoyment,
+learning to work with AI and gaining a basic understanding of Rust.
 
 ## Done
 
@@ -30,7 +30,7 @@ to work with AI and understand some Rust.
 
 ## Now
 
-- **One working leg**, moved by our own software: [issue 9](https://github.com/RobinRietdijk/hexapod/issues/9)
+- **One working leg**, moved by software developed in this project: [issue 9](https://github.com/RobinRietdijk/hexapod/issues/9)
 
 ## Next
 
@@ -38,18 +38,22 @@ to work with AI and understand some Rust.
 
 ## Later
 
-Autonomous behaviour and exploring, a "sense of being", AI, cameras, sound, lidar, a charging station.
-Nothing is built or bought for these yet.
+Autonomous behaviour and exploration, a "sense of being", AI, cameras, sound, lidar and a charging station.
+Nothing has been built or purchased for these features.
 
 ## Decisions
 
-- **Budget:** a few hundred in total. Use what we have first. Every purchase starts with a proposal (what, why, price),
-  and the owner decides.
-- **Servos:** the MG996R stays for now, so the design has to suit it.
+- **Budget:** a few hundred in total. Available parts are used first. Every purchase requires a proposal that states the item,
+  the reason and the price. The owner decides.
+- **Servos:** the MG996R remains in use for the time being. The design must suit this servo.
 - **Software:** the simulator and the controller are in Rust. The CAD and board scripts are in Python.
-- **Design:** everything about the current leg and board may still change.
+- **Design:** all aspects of the current leg and leg board are open to change.
 - **Roles:** the owner sets goals and priorities, reviews and merges. Claude designs and writes the code, and explains it.
 
-## Parts we have
+## Available parts
 
-Bambu Lab X1C printer, about 20 MG996R servos, a few PCA9685 servo drivers, a Raspberry Pi 4, two 4x AA battery packs.
+- Bambu Lab X1C printer
+- Approximately 20 MG996R servos
+- A few PCA9685 servo drivers
+- Raspberry Pi 4
+- Two 4x AA battery packs

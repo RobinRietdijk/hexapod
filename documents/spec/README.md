@@ -1,38 +1,38 @@
-# Spec
+# Specification
 
 ## Document Overview
 
 ### Goal of this document
 
-Set the format of every spec. Together, the specs say what the finished robot must do. They are the source of truth: we build
-what is written here, and nothing without a spec behind it.
+This document defines the format of all specifications (specs). Together, the specs define what the finished robot must do. They
+are the source of truth: every feature that is built must be based on a spec.
 
 ### Document structure
 
-- **Format of a spec:** the parts of a spec, and the template to copy.
-- **Status:** what each status means.
-- **Changing a spec:** what to do when a spec is wrong or no longer needed.
+- **Format of a spec:** the elements of a spec, and the template.
+- **Status:** the meaning of each status.
+- **Changing a spec:** the procedure for changing or dropping a spec.
 
-The specs themselves are on the other pages in this folder, one page per topic. Each page starts with its own Document Overview,
-which lists its topic codes and the version of the robot it belongs to: *working leg*, *walking robot* or *later*.
+The specs are recorded in the other documents in this folder, with one document per topic. The Document Overview of each document
+lists its topic codes and the version of the robot to which it applies: *working leg*, *walking robot* or *later*.
 
 ### Reading instructions
 
-Read this page before writing or changing a spec. To only read specs, go to the page of the topic. How a part works today is not
-here but in the README of that part, listed in the [main README](../../README.md).
+This document must be read before a spec is written or changed. The current state of a part is not described here, but in the
+README of that part. The [main README](../../README.md) lists all parts.
 
 ## Format of a spec
 
-| Part | What it says |
+| Element | Content |
 |---|---|
-| Code | `HEX-<topic>-<number>`, such as `HEX-LEG-001`. `HEX` stands for this repository. Issues, code and tests refer to this code. It never changes and is never reused. |
-| Short description | A few words, in the heading next to the code. |
-| Spec | One or two sentences with **must** or **must not**, that can be tested. It says what is needed, not how to build it. |
-| Description | Why the spec exists, what its words mean, and an example where that helps. |
-| Overarching specs | Links to the broader specs this one helps to meet, or *None*. |
+| Code | `HEX-<topic>-<number>`, such as `HEX-LEG-001`. `HEX` identifies this repository. Issues, code and tests refer to this code. A code never changes and is never reused. |
+| Short description | A title of a few words, in the heading next to the code. |
+| Spec | One or two sentences with **must** or **must not**. The text is testable and states what is required, not how it is built. |
+| Description | The reason for the spec, the meaning of its terms and, where useful, an example. |
+| Overarching specs | Links to the higher-level specs to which this spec contributes, or *None*. |
 | Status | *New*, *Active*, *Changed* or *Dropped*, each with its own colour. |
-| Revision | Starts at 1, and goes up by one each time the spec changes. |
-| History | One row per revision: the date, what changed and why. |
+| Revision | Starts at 1 and increases by one with each change to the spec. |
+| History | One row per revision, with the date, the change and the reason. |
 
 An overarching spec can only be active when all specs that link to it are active.
 
@@ -45,7 +45,7 @@ An overarching spec can only be active when all specs that link to it are active
 
 > The robot **must** ...
 
-Why this is needed, and what its words mean.
+The reason for the spec, and the meaning of its terms.
 
 <details>
 <summary>History</summary>
@@ -59,7 +59,7 @@ Why this is needed, and what its words mean.
 
 ### Overview table
 
-Every section of a page starts with a table of its specs, so a long page stays easy to scan:
+Every section starts with a table of its specs, so that long documents remain easy to scan:
 
 ```markdown
 | Code | Short description | Status |
@@ -71,15 +71,17 @@ Every section of a page starts with a table of its specs, so a long page stays e
 
 | Status | Meaning |
 |---|---|
-| 🔵 New | Agreed, but not built and checked yet. |
-| 🟢 Active | Built, and checked with its test or written check. |
-| 🟠 Changed | Changed after it was active. What we built must be brought in line and checked again. |
-| ⚫ Dropped | No longer applies. It stays on the page, so its code isn't reused and the reason isn't lost. |
+| 🔵 New | Agreed, but not yet built and verified. |
+| 🟢 Active | Built, and verified with a test or a written check. |
+| 🟠 Changed | Changed after it was active. The existing work must be updated and verified again. |
+| ⚫ Dropped | No longer applicable. The spec remains in the document, so that its code is not reused and the reason is preserved. |
 
-A spec that is new and changes before it is built stays *New*.
+A new spec that changes before it is built keeps the status *New*.
 
 ## Changing a spec
 
-1. Change the spec first, with the owner's approval, and only then the code.
-2. Raise the revision, and add a row to the history that says what changed and why.
-3. Set the status, in the spec and in the table at the start of its section. Dropping a spec also counts as a change. Becoming active does not, so the revision stays the same.
+1. The spec is changed first, with the approval of the owner. The code is changed afterwards.
+2. The revision is increased, and a row is added to the history with the change and the reason.
+3. The status is updated in the spec and in the table at the start of its section.
+
+Dropping a spec counts as a change. A transition to *Active* does not, and leaves the revision unchanged.
