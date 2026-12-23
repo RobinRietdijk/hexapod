@@ -1,4 +1,4 @@
-# Changelog
+# History
 
 Condensed history of the leg design. Versions are the iterations of `build_leg.py`; the grouping of v1-v19 is approximate.
 

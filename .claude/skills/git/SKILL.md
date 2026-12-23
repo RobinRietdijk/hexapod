@@ -41,8 +41,12 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 
 Before opening the pull request, and again when it changes:
 
-- Correct every doc the change made untrue, in the same pull request.
-- Update `ROADMAP.md` when the change finishes something in it, starts the next item, or changes a decision or the parts
+- Correct everything the change made untrue in the part's README and the pages beside it, in the same pull request. They
+  only say what exists now: no plans, open questions, history or failed ideas.
+- Give a new part a README next to its files, and link it from the main README.
+- Put what went wrong, or what to look out for, in `documents/project/lessons.md`.
+- If the change doesn't do what `documents/spec/` says, stop. The spec changes first, with the owner's approval.
+- Update `documents/project/roadmap.md` when the change finishes something in it, starts the next item, or changes a decision or the parts
   we have. Keep it to one page.
 - Put details, progress and plans that end in the issue, not in a new document.
 
@@ -75,7 +79,7 @@ Before opening the pull request, and again when it changes:
   - **major:** no longer fits or works with the parts already made.
   - **minor:** new or changed function that still fits the parts already made.
   - **patch:** small correction, such as a tolerance.
-- Use an annotated tag that says what was made from it, and add the version to `CHANGELOG.md`.
+- Use an annotated tag that says what was made from it, and add the version to `documents/project/history.md`.
 
 ## Never without the owner's explicit OK
 

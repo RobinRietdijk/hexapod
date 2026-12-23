@@ -1,40 +1,28 @@
 # Hexapod
 
-A six-legged walking robot with 3D-printed legs, 18 MG996R servos (3 per leg) and a slot-in leg module per leg.
+A hobby project to build a six-legged walking robot with 3D-printed legs. One leg has been designed, printed and assembled.
 
-![One leg, standing pose](docs/images/leg_standing.png)
+![One leg, standing pose](cad/leg/images/leg_standing.png)
 
-## Status
+## What exists now
 
-See the [roadmap](ROADMAP.md) for what is done, what we are working on and what comes next.
+- [The leg](cad/leg/README.md): design, sizes and how to build the files. [Assembly](cad/leg/assembly.md) says how to put it together.
+- [The leg board](pcb/leg-board/README.md): design, files and order settings.
+
+## Where it is going
+
+- [Spec](documents/spec/README.md): what the finished robot must do.
+- Project: [roadmap](documents/project/roadmap.md), [history](documents/project/history.md) and [lessons](documents/project/lessons.md).
 
 ## Repository layout
 
 ```
-cad/leg/build_leg.py        parametric leg: builds, checks and exports every printable part
+documents/                  spec and project notes
+cad/leg/                    the leg: script that builds, checks and exports every printable part
 cad/tests/                  scripts for small fit-test prints
 stl/leg/                    STLs of the current leg
 stl/tests/                  fit-test prints
-pcb/leg-board/              leg board generator, Gerbers, BOM, ordering notes, previews
-docs/                       design notes, electronics, assembly, images
+pcb/leg-board/              the leg board: generator, Gerbers, parts list, previews
 ```
 
 STL, ZIP and PNG files are stored with Git LFS. Run `git lfs install` once before cloning.
-
-## Rebuilding the STLs
-
-```bash
-pip install bpy          # Blender as a Python module (tested with 5.3)
-python3 cad/leg/build_leg.py out --no-render
-```
-
-It writes the STLs and a `check.txt` with: non-manifold edge count per part, print sizes,
-free range of every joint (clearance sweep), parts touching at rest, and the cable lengths.
-Leave out `--no-render` to also render the leg in Cycles (slow on CPU).
-
-## Docs
-
-- [Design notes](docs/design-notes.md): measured servo data, tolerances, what each part does, and what we tried that did not work.
-- [Electronics](docs/electronics.md): power, PCA9685s, leg board, connectors.
-- [Assembly](docs/assembly.md): print settings and assembly order of one leg.
-- [Changelog](CHANGELOG.md): the design history from v1 to v26.
