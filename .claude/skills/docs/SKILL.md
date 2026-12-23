@@ -19,7 +19,7 @@ same pull request.
 | fails, or shows a new risk | `documents/project/lessons.md` |
 | finishes or starts a roadmap item, or changes a decision or the available parts | `documents/project/roadmap.md`, at most one page |
 
-If the change doesn't do what a spec says, stop. The spec changes first.
+If the change doesn't do what a spec says, correct the change. Never change a spec to make finished work fit.
 
 ## Where information belongs
 
@@ -44,16 +44,18 @@ Write everything in `documents/` as an official document:
 
 ## Adding or changing a spec
 
-A spec changes before the work on it starts.
+A spec has a purpose, and only the owner decides to add, change or drop one. If a spec seems wrong, impossible or missing,
+point it out first: name the spec, give the reason, and propose a fix. Follow these steps only after the owner agrees, and
+before the work on it starts.
 
 1. Read `documents/spec/README.md`. It has the format, the template and the statuses.
 2. Ask the owner about anything that is missing. Don't choose a number, limit or behaviour silently.
 3. Look for existing specs that say the same or the opposite, and for specs that link to the one that changes.
-4. Check that it is a spec: it must say what the robot or its software does, or which quality must be proven, such as a test for
-   every spec. A rule about how the work is done, such as how to write comments or pull requests, belongs in a skill.
+4. Check that it is a spec: it must say what the robot or its software does, or which quality must be proven. A rule about how
+   the work is done belongs in a skill.
 5. Write the change:
    - One demand per spec. If one half can be met without the other, make two specs.
-   - Put it with its topic, such as safety, not with a part. A part gets its own topic only for specs that apply to nothing else.
+   - Put it with its topic, not with a part. A part gets its own topic only for specs that apply to nothing else.
    - Write about the finished robot. When it applies to the version being built, add its code to the issue of that version.
    - Set the revision to today's date, and add a row at the top of the history with the change and the reason.
    - Set the status, in the spec and in the table at the start of its chapter.

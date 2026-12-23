@@ -22,7 +22,7 @@ Everything carries a part code and a GitHub issue number, such as `CAD-43` for i
 
 - **Branch:** `feature/CAD-43-short-name`, or `bugfix/CAD-43-short-name` when it repairs something that is wrong.
   Git refuses spaces and colons in branch names.
-- **Commit:** `CAD-43: <message>`, such as `CAD-43: Counterbore the horn screw holes`.
+- **Commit:** `CAD-43: <message>`. The message says what the commit does, in a few words.
 - **Pull request title:** the same form as a commit.
 
 Never name the owner or anyone else in files, commits, issues or pull requests. Write "the owner" where it matters.
@@ -34,7 +34,7 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 
 - Start from the latest `main`. Never commit to `main` directly.
 - One logical change per commit, because every commit stays in the history.
-- In the commit body, say why, with the measurement or test print behind the change when there is one.
+- In the commit body, say why, with the measurement or test behind the change when there is one.
 - Commit a generator script together with the files it generates, so the two never disagree.
 
 ## Pull request
@@ -66,7 +66,7 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 - Each part has its own version, `<part>-v<major>.<minor>.<patch>`, such as `leg-v26.1.0` or `leg-board-v2.0.0`.
   - **major:** no longer fits or works with the parts already made.
   - **minor:** new or changed function that still fits the parts already made.
-  - **patch:** small correction, such as a tolerance.
+  - **patch:** small correction.
 - Use an annotated tag that says what was made from it, and add the version to `documents/project/history.md`.
 
 ## Never without the owner's explicit OK
