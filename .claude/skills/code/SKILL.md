@@ -35,14 +35,14 @@ Follow the rustdoc conventions:
 - Add `# Examples` when the use isn't obvious. `cargo test` runs the examples as tests.
 
 ```rust
-/// Calculates the angle of the knee joint for a foot at the given distance.
+/// Returns the average of the given values.
 ///
-/// The distance is in millimetres and the angle in degrees.
+/// All values must have the same unit. The result has that unit too.
 ///
 /// # Errors
 ///
-/// Returns [`OutOfReach`] when the leg is too short to reach the distance.
-fn knee_angle(distance: f64) -> Result<f64, OutOfReach> {
+/// Returns [`NoValues`] when the list is empty.
+fn average(values: &[f64]) -> Result<f64, NoValues> {
 ```
 
 ## Style
@@ -55,13 +55,13 @@ Fix the cause of a warning. Silence one only when Clippy is wrong, for that one 
 Every spec needs a test or a written check (`HEX.SOFT.005`). Write the test together with the code, and put the code of the
 spec in the test.
 
-- **Unit tests** cover logic, such as joint angles. Include the limits and wrong input. They are in the same file as the code.
-- **Integration tests** cover a whole scenario, such as a command that moves the leg. They are in the `tests/` folder and use a
-  simulated leg, never real servos.
+- **Unit tests** cover one function or a small piece of logic. Include the limits and wrong input. They are in the same file as the code.
+- **Integration tests** cover a whole scenario, from input to result, with the parts working together. They are in the `tests/`
+  folder and use simulated hardware, never the real hardware.
 - **Structure:** keep `main.rs` small and put the logic in a library, so tests can reach it.
 - **Bugs:** first write a test that fails because of the bug, then fix the bug.
-- **By hand:** where a test isn't possible, such as for a servo that gets hot, do a written check. Write the steps and the
-  result in the pull request.
+- **By hand:** where an automatic test isn't possible, do a written check. Write the steps and the result in the pull
+  request.
 
 Never change or remove a test only to make it pass.
 
