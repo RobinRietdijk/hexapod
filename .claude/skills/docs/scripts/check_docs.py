@@ -10,9 +10,10 @@ SPECS = DOCUMENTS / "spec"
 STATUSES = "🔵 New|🟢 Active|🟠 Changed|⚫ Dropped"
 INFORMAL = r"\b(?:we|us|our|you|your|let's|\w+n't|\w+'(?:re|ll|ve))\b"
 SPEC_PARTS = {
-    "status line": r"^\S+ \*\*\w+\*\* · Revision \d+ · Overarching specs: \S",
-    "spec text with must": r"^> .*\*\*must",
-    "history": r"<summary>History</summary>",
+    "status line": r"^\S+ \*\*\w+\*\* · Revision \d{4}-\d\d-\d\d · Overarching specs: \S",
+    "row with a must": r"^</td></tr>\n<tr><td>\n\n.*\*\*must.*\n\n</td></tr>\n<tr><td>\n\n",
+    "history": r"^<details>\n<summary>History</summary>\n\n",
+    "end of the card": r"^</details>\n\n</td></tr>\n</table>$",
 }
 
 
@@ -59,7 +60,7 @@ def check_specs(path, known_codes):
     """Returns the problems in the specs of one page, and adds their codes to known_codes."""
     text = read_text(path)
     problems = []
-    for spec in re.split(r"^### (?=HEX-)", text, flags=re.M)[1:]:
+    for spec in re.split(r"^### (?=HEX\.)", text, flags=re.M)[1:]:
         code = spec.split(":")[0]
         if code in known_codes:
             problems.append(f"{code}: code is used twice")
@@ -70,16 +71,16 @@ def check_specs(path, known_codes):
         status = f"{status[1]} {status[2]}" if status else "no status"
         if not re.fullmatch(STATUSES, status):
             problems.append(f"{code}: unknown status '{status}'")
-        row = re.search(rf"^\| \[{code}\]\(.*\| (.+?) \|$", text, re.M)
+        row = re.search(rf"^\| \[{re.escape(code)}\]\(.*\| (.+?) \|$", text, re.M)
         if not row:
             problems.append(f"{code}: not in the table of its section")
         elif row[1] != status:
             problems.append(f"{code}: status is '{status}', but the table says '{row[1]}'")
 
-        revision = re.search(r"Revision (\d+)", spec)
-        history = re.findall(r"^\| (\d+) \|", spec, re.M)
-        if revision and revision[1] not in history:
-            problems.append(f"{code}: revision {revision[1]} is not in the history")
+        revision = re.search(r"Revision ([\d-]+)", spec)
+        history = re.findall(r"^\| (\d{4}-\d\d-\d\d) \|", spec, re.M)
+        if revision and history[:1] != [revision[1]]:
+            problems.append(f"{code}: revision {revision[1]} is not at the top of the history")
     return problems
 
 
