@@ -16,11 +16,19 @@ are the source of truth: every feature that is built must be based on a spec.
 
 The specs are recorded in the other documents in this folder:
 
-| Document | Topic | Version |
+| Document | Topic | Code |
 |---|---|---|
-| [Robot](robot.md) | The robot as a whole, with the overarching specs | *walking robot* |
-| [Working leg](leg.md) | Movement, control, simulator and safety of one leg | *working leg* |
-| [Software](software.md) | Versions, code, messages and logs | *working leg* |
+| [Robot](robot.md) | The robot as a whole, with the overarching specs | `ROB` |
+| [Movement](movement.md) | Movement of the robot and its legs | `MOVE` |
+| [Control](control.md) | Control by the user | `CTRL` |
+| [Simulator](simulator.md) | Simulation of the robot | `SIM` |
+| [Safety](safety.md) | Protection of people, the robot and the house | `SAFE` |
+| [Security](security.md) | Protection against unauthorised access | `SEC` |
+| [Software](software.md) | Versions and code | `SOFT` |
+| [Messages and logs](logging.md) | Language, content and storage of messages and logs | `LOG` |
+
+The specs describe the finished robot. The specs that apply to an earlier version, such as the working leg, are listed in the
+GitHub issue for that version.
 
 Every chapter with specs starts with a table that links to them. Each spec is shown as a card:
 
@@ -55,7 +63,7 @@ The changes to the spec, with the newest at the top.
 
 | Element | Content |
 |---|---|
-| Code | `HEX.<topic>.<number>`, such as `HEX.LEG.001`. `HEX` identifies this repository. Issues, code and tests refer to this code. A code never changes and is never reused. |
+| Code | `HEX.<topic>.<number>`, such as `HEX.MOVE.001`. `HEX` identifies this repository. Issues, code and tests refer to this code. A code never changes and is never reused. |
 | Short description | A title of a few words, in the heading next to the code. |
 | Spec | One or two sentences with **must** or **must not**. The text is testable and states what is required, not how it is built. |
 | Description | The reason for the spec, the meaning of its terms and, where useful, an example. |
@@ -117,7 +125,7 @@ Every chapter with specs starts with a table of its specs, so that long document
 | Status | Meaning |
 |---|---|
 | 🔵 New | Agreed, but not yet built and verified. |
-| 🟢 Active | Built, and verified with a test or a written check. |
+| 🟢 Active | Met by the current version of the robot, and verified with a test or a written check. |
 | 🟠 Changed | Changed after it was active. The existing work must be updated and verified again. |
 | ⚫ Dropped | No longer applicable. The spec remains in the document, so that its code is not reused and the reason is preserved. |
 
