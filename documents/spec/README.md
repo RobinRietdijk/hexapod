@@ -25,36 +25,51 @@ README of that part. The [main README](../../README.md) lists all parts.
 
 | Element | Content |
 |---|---|
-| Code | `HEX-<topic>-<number>`, such as `HEX-LEG-001`. `HEX` identifies this repository. Issues, code and tests refer to this code. A code never changes and is never reused. |
+| Code | `HEX.<topic>.<number>`, such as `HEX.LEG.001`. `HEX` identifies this repository. Issues, code and tests refer to this code. A code never changes and is never reused. |
 | Short description | A title of a few words, in the heading next to the code. |
 | Spec | One or two sentences with **must** or **must not**. The text is testable and states what is required, not how it is built. |
 | Description | The reason for the spec, the meaning of its terms and, where useful, an example. |
 | Overarching specs | Links to the higher-level specs to which this spec contributes, or *None*. |
 | Status | *New*, *Active*, *Changed* or *Dropped*, each with its own colour. |
-| Revision | Starts at 1 and increases by one with each change to the spec. |
-| History | One row per revision, with the date, the change and the reason. |
+| Revision | The date of the last change to the spec, written as `YYYY-MM-DD`. |
+| History | One row per revision, with the change and the reason. The newest revision is at the top. Changes on the same day share one row. |
 
 An overarching spec can only be active when all specs that link to it are active.
 
 ### Template
 
+Every spec is a card with three rows: the heading, the spec and the description. The empty lines are required, because GitHub does
+not show the card correctly without them.
+
 ```markdown
-### HEX-TOPIC-001: Short description
+<table>
+<tr><td width="1000">
 
-🔵 **New** · Revision 1 · Overarching specs: [HEX-TOPIC-000](page.md#heading-of-that-spec)
+### HEX.TOPIC.001: Short description
 
-> The robot **must** ...
+🔵 **New** · Revision YYYY-MM-DD · Overarching specs: [HEX.TOPIC.000](page.md#heading-of-that-spec)
+
+</td></tr>
+<tr><td>
+
+The robot **must** ...
+
+</td></tr>
+<tr><td>
 
 The reason for the spec, and the meaning of its terms.
 
 <details>
 <summary>History</summary>
 
-| Revision | Date | Change |
-|---|---|---|
-| 1 | YYYY-MM-DD | First version |
+| Revision | Change |
+|---|---|
+| YYYY-MM-DD | First version |
 
 </details>
+
+</td></tr>
+</table>
 ```
 
 ### Overview table
@@ -64,7 +79,7 @@ Every section starts with a table of its specs, so that long documents remain ea
 ```markdown
 | Code | Short description | Status |
 |---|---|---|
-| [HEX-TOPIC-001](#hex-topic-001-short-description) | Short description | 🔵 New |
+| [HEX.TOPIC.001](#hextopic001-short-description) | Short description | 🔵 New |
 ```
 
 ## Status
@@ -81,7 +96,7 @@ A new spec that changes before it is built keeps the status *New*.
 ## Changing a spec
 
 1. The spec is changed first, with the approval of the owner. The code is changed afterwards.
-2. The revision is increased, and a row is added to the history with the change and the reason.
+2. The revision is set to the date of the change, and a row is added to the history with the change and the reason.
 3. The status is updated in the spec and in the table at the start of its section.
 
 Dropping a spec counts as a change. A transition to *Active* does not, and leaves the revision unchanged.
