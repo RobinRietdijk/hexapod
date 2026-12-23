@@ -49,8 +49,8 @@ A spec changes before the work on it starts.
 1. Read `documents/spec/README.md`. It has the format, the template and the statuses.
 2. Ask the owner about anything that is missing. Don't choose a number, limit or behaviour silently.
 3. Look for existing specs that say the same or the opposite, and for specs that link to the one that changes.
-4. Check that it is a spec: it must say something about the finished robot or its software, that can be seen or measured there.
-   A rule about how the work is done, such as how to write comments or pull requests, belongs in a skill.
+4. Check that it is a spec: it must say what the robot or its software does, or which quality must be proven, such as a test for
+   every spec. A rule about how the work is done, such as how to write comments or pull requests, belongs in a skill.
 5. Write the change:
    - Put it with its topic, such as safety, not with a part. A part gets its own topic only for specs that apply to nothing else.
    - Write about the finished robot. When it applies to the version being built, add its code to the issue of that version.
