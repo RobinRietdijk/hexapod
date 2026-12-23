@@ -34,7 +34,7 @@ here but in the README of that part, listed in the [main README](../../README.md
 | Revision | Starts at 1, and goes up by one each time the spec changes. |
 | History | One row per revision: the date, what changed and why. |
 
-An overarching spec is met when all specs that link to it are met.
+An overarching spec can only be active when all specs that link to it are active.
 
 ### Template
 
@@ -45,7 +45,7 @@ An overarching spec is met when all specs that link to it are met.
 
 > The robot **must** ...
 
-Description: why this is needed, and what the words mean.
+Why this is needed, and what its words mean.
 
 <details>
 <summary>History</summary>
