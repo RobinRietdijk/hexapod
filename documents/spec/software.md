@@ -21,7 +21,7 @@ The format of the specs is defined in [Specification](README.md).
 | [HEX.SOFT.001](#hexsoft001-latest-lts-version) | Latest LTS version | 🔵 New |
 | [HEX.SOFT.002](#hexsoft002-reproducible-builds) | Reproducible builds | 🔵 New |
 | [HEX.SOFT.003](#hexsoft003-raspberry-pi-os) | Raspberry Pi OS | 🔵 New |
-| [HEX.SOFT.004](#hexsoft004-rust-with-shared-geometry) | Rust with shared geometry | 🔵 New |
+| [HEX.SOFT.004](#hexsoft004-rust-as-programming-language) | Rust as programming language | 🔵 New |
 | [HEX.SOFT.005](#hexsoft005-verification-of-every-spec) | Verification of every spec | 🔵 New |
 
 <table>
@@ -114,19 +114,19 @@ Raspberry Pi OS is the official operating system of the Raspberry Pi.
 <table>
 <tr><td width="1000">
 
-### HEX.SOFT.004: Rust with shared geometry
+### HEX.SOFT.004: Rust as programming language
 
-🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software), [HEX.ROB.005](robot.md#hexrob005-simulation-before-execution)
-
-</td></tr>
-<tr><td>
-
-The simulator and the controller **must** be written in Rust and share the code for the leg's geometry.
+🔵 **New** · Revision 2026-12-23 · Overarching specs: [HEX.ROB.006](robot.md#hexrob006-maintainable-software)
 
 </td></tr>
 <tr><td>
 
-Shared code prevents differences between the two. The use of Rust is a decision of the project.
+The software **must** be written primarily in Rust.
+
+</td></tr>
+<tr><td>
+
+Another language is only used for small parts for which Rust is not suitable.
 
 <details>
 <summary>History</summary>
