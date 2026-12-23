@@ -1,26 +1,21 @@
 # Robot
 
-## Document Overview
+## 1. Document Overview
 
-### Goal of this document
+### 1.1 Goal of this document
 
 This document defines what the finished robot must do as a whole. It contains the overarching specs, which are worked out in the
 other specification documents.
 
-### Document structure
+### 1.2 Document structure
 
 The document has one section, which contains the overarching specs. The topic code is `ROB`.
 
-All specs in this document apply to the version *walking robot*.
-
-### Reading instructions
-
-This document should be read first. The detailed specs are in [Working leg](leg.md) and [Software](software.md).
-The format of a spec and the meaning of each status are defined in [Specification](README.md).
+All specs in this document apply to the version *walking robot*. Their format is defined in [Specification](README.md).
 
 ---
 
-## Overarching specs
+## 2. Overarching specs
 
 | Code | Short description | Status |
 |---|---|---|

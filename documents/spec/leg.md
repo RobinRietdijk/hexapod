@@ -1,28 +1,23 @@
 # Working leg
 
-## Document Overview
+## 1. Document Overview
 
-### Goal of this document
+### 1.1 Goal of this document
 
 This document defines what one complete leg on a stand must do, when moved by the software of this project.
 
-### Document structure
+### 1.2 Document structure
 
-- [Movement](#movement), topic code `LEG`
-- [Control](#control), topic code `USE`
-- [Simulator](#simulator), topic code `VIEW`
-- [Safety](#safety), topic code `SAFE`
+- [Movement](#2-movement), topic code `LEG`
+- [Control](#3-control), topic code `USE`
+- [Simulator](#4-simulator), topic code `VIEW`
+- [Safety](#5-safety), topic code `SAFE`
 
-All specs in this document apply to the version *working leg*.
-
-### Reading instructions
-
-The specs for the software and its messages are in [Software](software.md). The current design of the leg is described in [its README](../../cad/leg/README.md).
-The format of a spec and the meaning of each status are defined in [Specification](README.md).
+All specs in this document apply to the version *working leg*. Their format is defined in [Specification](README.md).
 
 ---
 
-## Movement
+## 2. Movement
 
 | Code | Short description | Status |
 |---|---|---|
@@ -179,7 +174,7 @@ A cable under tension can come loose or break after many steps.
 
 ---
 
-## Control
+## 3. Control
 
 | Code | Short description | Status |
 |---|---|---|
@@ -306,7 +301,7 @@ The user does not need to memorise commands or consult a manual.
 
 ---
 
-## Simulator
+## 4. Simulator
 
 | Code | Short description | Status |
 |---|---|---|
@@ -403,7 +398,7 @@ A test in the simulator is only meaningful when the real leg behaves in the same
 
 ---
 
-## Safety
+## 5. Safety
 
 | Code | Short description | Status |
 |---|---|---|

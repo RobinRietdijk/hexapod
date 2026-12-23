@@ -1,27 +1,22 @@
 # Software
 
-## Document Overview
+## 1. Document Overview
 
-### Goal of this document
+### 1.1 Goal of this document
 
 This document defines the requirements for all software in this project: the simulator, the controller and the scripts.
 
-### Document structure
+### 1.2 Document structure
 
-- [Versions](#versions), topic code `SOFT`
-- [Code](#code), topic code `SOFT`
-- [Messages and logs](#messages-and-logs), topic code `LOG`
+- [Versions](#2-versions), topic code `SOFT`
+- [Code](#3-code), topic code `SOFT`
+- [Messages and logs](#4-messages-and-logs), topic code `LOG`
 
-All specs in this document apply to the version *working leg*.
-
-### Reading instructions
-
-This document must be read before software is written. The behaviour of the leg is defined in [Working leg](leg.md).
-The format of a spec and the meaning of each status are defined in [Specification](README.md).
+All specs in this document apply to the version *working leg*. Their format is defined in [Specification](README.md).
 
 ---
 
-## Versions
+## 2. Versions
 
 | Code | Short description | Status |
 |---|---|---|
@@ -148,7 +143,7 @@ With a fresh install, every setup step is known and can be repeated.
 
 ---
 
-## Code
+## 3. Code
 
 | Code | Short description | Status |
 |---|---|---|
@@ -305,7 +300,7 @@ Without verification, it is unknown whether a spec is met. The test or check ref
 
 ---
 
-## Messages and logs
+## 4. Messages and logs
 
 | Code | Short description | Status |
 |---|---|---|
