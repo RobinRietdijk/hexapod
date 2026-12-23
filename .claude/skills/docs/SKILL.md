@@ -28,8 +28,17 @@ If the change doesn't do what a spec says, stop. The spec changes first.
 - **`documents/project/`:** roadmap, history and lessons.
 - **GitHub issue:** details, progress, to-dos and plans that end. Don't make a document for these.
 
-Write each fact in one place, and link to it from the others. For everything in `documents/`, follow the writing style in
-`documents/README.md`.
+Never mix these kinds. Write each fact in one place, and link to it from the others.
+
+## Writing style
+
+Write everything in `documents/` as an official document:
+
+- Formal and impersonal: no "we", "you" or "let's".
+- No contractions, such as "can't" and "doesn't".
+- Simple English, in complete sentences where possible.
+- Every page except `documents/README.md` starts with a Document Overview: the goal, the structure and reading instructions.
+  Copy the headings from an existing page.
 
 ## Adding or changing a spec
 
