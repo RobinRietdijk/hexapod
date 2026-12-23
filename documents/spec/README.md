@@ -11,7 +11,6 @@ are the source of truth: every feature that is built must be based on a spec.
 
 - **Format of a spec:** the elements of a spec, and the template.
 - **Status:** the meaning of each status.
-- **Changing a spec:** the procedure for changing or dropping a spec.
 
 ### 1.3 Reading instructions
 
@@ -123,11 +122,3 @@ Every chapter with specs starts with a table of its specs, so that long document
 | ⚫ Dropped | No longer applicable. The spec remains in the document, so that its code is not reused and the reason is preserved. |
 
 A new spec that changes before it is built keeps the status *New*.
-
-## 4. Changing a spec
-
-1. The spec is changed first, with the approval of the owner. The code is changed afterwards.
-2. The revision is set to the date of the change, and a row is added to the history with the change and the reason.
-3. The status is updated in the spec and in the table at the start of its chapter.
-
-Dropping a spec counts as a change. A transition to *Active* does not, and leaves the revision unchanged.
