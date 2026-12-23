@@ -42,7 +42,7 @@ Nothing has been built or purchased for these features.
   the reason and the price. The owner decides.
 - **Servos:** the MG996R remains in use for the time being. The design must suit this servo.
 - **Software:** the simulator and the controller are in Rust. The CAD and board scripts are in Python. The script
-  that builds the spec document is in TypeScript, because the owner understands that language.
+  that builds the spec document is in TypeScript.
 - **Design:** all aspects of the current leg and leg board are open to change.
 - **Roles:** the owner sets goals and priorities, reviews and merges. Claude designs and writes the code, and explains it.
 
