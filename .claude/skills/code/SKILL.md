@@ -19,8 +19,31 @@ propose. Until the owner decides, continue only with work that doesn't depend on
 
 - Use clear names and small functions that do one thing. Someone who reads a function must understand it without comments.
 - Write names, comments and messages in simple English.
-- Give every function a comment that says what it does. Say why only when the reason isn't obvious.
+- Give every function a documentation comment, as described below.
 - Keep comments inside functions rare. When code needs one to be understood, first try to make the code clearer.
+
+## Documentation comments
+
+Every function has one, also a private function. In Rust this is a `///` comment, the equivalent of Javadoc. In Python it is a
+docstring. Structs, enums and modules get one too (`//!` for a module).
+
+Follow the rustdoc conventions:
+
+- Start with one sentence that says what the function does. Say why only when the reason isn't obvious.
+- Say what the types don't show, such as units and limits. Don't repeat the types.
+- Add `# Errors` when it returns a `Result`, and `# Panics` when it can panic.
+- Add `# Examples` when the use isn't obvious. `cargo test` runs the examples as tests.
+
+```rust
+/// Calculates the angle of the knee joint for a foot at the given distance.
+///
+/// The distance is in millimetres and the angle in degrees.
+///
+/// # Errors
+///
+/// Returns [`OutOfReach`] when the leg is too short to reach the distance.
+fn knee_angle(distance: f64) -> Result<f64, OutOfReach> {
+```
 
 ## Style
 
