@@ -34,7 +34,7 @@ The format of the specs is defined in [Specification](README.md).
 </td></tr>
 <tr><td>
 
-All messages, logs, code and documents **must** be in simple English.
+All messages and logs **must** be in simple English.
 
 </td></tr>
 <tr><td>

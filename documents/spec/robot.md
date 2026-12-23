@@ -181,12 +181,12 @@ An error in the simulator has no consequences, whereas an error on the robot can
 </td></tr>
 <tr><td>
 
-The owner **must** be able to understand the software, rebuild it at a later date and determine the cause of a problem.
+It **must** be possible to rebuild the software at a later date and to determine the cause of a problem.
 
 </td></tr>
 <tr><td>
 
-Learning from the code is one of the purposes of the project.
+The robot is developed over a long period. Problems must remain solvable during that period.
 
 <details>
 <summary>History</summary>
