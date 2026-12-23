@@ -24,7 +24,7 @@ propose. Until the owner decides, continue only with work that doesn't depend on
 
 ## Documentation comments
 
-Every function has one, also a private function. In Rust this is a `///` comment, the equivalent of Javadoc. In Python it is a
+Every function has one, also a private function. In Rust this is a `///` comment. In Python it is a
 docstring. Structs, enums and modules get one too (`//!` for a module).
 
 Follow the rustdoc conventions:
