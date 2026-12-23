@@ -65,7 +65,7 @@ The changes to the spec, with the newest at the top.
 |---|---|
 | Code | `HEX.<topic>.<number>`, such as `HEX.MOVE.001`. `HEX` identifies this repository. Issues, code and tests refer to this code. A code never changes and is never reused. |
 | Short description | A title of a few words, in the heading next to the code. |
-| Spec | One or two sentences with **must** or **must not**. The text is testable and states what is required, not how it is built. |
+| Spec | One demand, in one or two sentences with **must** or **must not**. The text is testable and states what is required, not how it is built. |
 | Description | The reason for the spec, the meaning of its terms and, where useful, an example. |
 | Overarching specs | Links to the higher-level specs to which this spec contributes, or *None*. |
 | Status | *New*, *Active*, *Changed* or *Dropped*, each with its own colour. |
