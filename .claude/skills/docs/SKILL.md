@@ -52,6 +52,7 @@ A spec changes before the work on it starts.
 4. Check that it is a spec: it must say what the robot or its software does, or which quality must be proven, such as a test for
    every spec. A rule about how the work is done, such as how to write comments or pull requests, belongs in a skill.
 5. Write the change:
+   - One demand per spec. If one half can be met without the other, make two specs.
    - Put it with its topic, such as safety, not with a part. A part gets its own topic only for specs that apply to nothing else.
    - Write about the finished robot. When it applies to the version being built, add its code to the issue of that version.
    - Set the revision to today's date, and add a row at the top of the history with the change and the reason.
