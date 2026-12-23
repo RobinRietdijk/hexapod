@@ -1,6 +1,12 @@
 # The leg
 
-How the current leg (v26) is designed. It is built by `cad/leg/build_leg.py`. Numbers in mm unless stated.
+How the current leg (v26) is designed. It is built by `build_leg.py`. Numbers in mm unless stated.
+
+![One leg, standing pose](images/leg_standing.png)
+
+- To put a printed leg together, see [assembly](assembly.md).
+- The STLs are in [stl/leg](../../stl/leg/).
+- The board in the shoulder has [its own page](../../pcb/leg-board/README.md).
 
 ## MG996R, measured
 
@@ -77,6 +83,8 @@ Orientation used everywhere: shaft on top, cable at the bottom.
 ![Cables along the leg](images/leg_wiring.png)
 
 ## Building the files
+
+Run this from the main folder of the repository:
 
 ```bash
 pip install bpy          # Blender as a Python module (tested with 5.3)

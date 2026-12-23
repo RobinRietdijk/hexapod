@@ -16,7 +16,7 @@
 - M3 bolts and nuts: 3 per servo for the tabs (the servo cover uses the same bolts), 2 for the shoulder lock,
   plus the tibia root/link and the feet. The screws that come with the servo are too long for the horn.
 - Armour pins: printed
-- 1 leg board (see [leg board](leg-board.md))
+- 1 leg board (see [leg board](../../pcb/leg-board/README.md))
 
 ## Order
 

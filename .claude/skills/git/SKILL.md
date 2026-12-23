@@ -41,8 +41,9 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 
 Before opening the pull request, and again when it changes:
 
-- Correct every page in `documents/docs/` the change made untrue, in the same pull request. That folder only says what
-  exists now: no plans, open questions, history or failed ideas.
+- Correct everything the change made untrue in the part's README and the pages beside it, in the same pull request. They
+  only say what exists now: no plans, open questions, history or failed ideas.
+- Give a new part a README next to its files, and link it from the main README.
 - Put what went wrong, or what to look out for, in `documents/project/lessons.md`.
 - If the change doesn't do what `documents/spec/` says, stop. The spec changes first, with the owner's approval.
 - Update `documents/project/roadmap.md` when the change finishes something in it, starts the next item, or changes a decision or the parts

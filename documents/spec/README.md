@@ -1,7 +1,7 @@
 # Spec
 
 What the finished robot must do. This is the source of truth: we build what is written here, and nothing without a
-demand behind it. It does not say what already works. For that, see [docs](../docs/).
+demand behind it. It does not say what already works. For that, see the README of each part, listed in the [main README](../../README.md).
 
 ## How a demand is written
 

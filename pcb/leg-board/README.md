@@ -17,11 +17,9 @@ servos plug into the board. The design is finished, but no board has been made.
 The leg script assumes a header height of 12.8 mm (`MF_H`). The board size and header position are in both
 `pcb/leg-board/leg_board.py` and `cad/leg/build_leg.py`, and must match.
 
-![Leg board top](../../pcb/leg-board/previews/top.png)
+![Leg board top](previews/top.png)
 
 ## Files
-
-In `pcb/leg-board/`:
 
 - `leg_board.py` generates the Gerbers and the parts list, and checks the design rules and connections.
 - `verify.py` renders the Gerbers with gerbonara as an independent check.
