@@ -1,6 +1,19 @@
 # Lessons
 
-What went wrong or was dropped, and what to look out for.
+## Document Overview
+
+### Goal of this document
+
+Keep us from making the same mistake twice.
+
+### Document structure
+
+- **Tried and dropped:** ideas that didn't work or weren't wanted, and why.
+- **Look out for:** things that can go wrong while building or changing the robot.
+
+### Reading instructions
+
+Read *Tried and dropped* before proposing a design change, and *Look out for* before building, printing or wiring.
 
 ## Tried and dropped
 

@@ -46,6 +46,7 @@ Before opening the pull request, and again when it changes:
 - Give a new part a README next to its files, and link it from the main README.
 - Put what went wrong, or what to look out for, in `documents/project/lessons.md`.
 - If the change doesn't do what `documents/spec/` says, stop. The spec changes first, with the owner's approval.
+- When the change meets a spec, or changes one, update its status, revision and history as `documents/spec/README.md` says.
 - Update `documents/project/roadmap.md` when the change finishes something in it, starts the next item, or changes a decision or the parts
   we have. Keep it to one page.
 - Put details, progress and plans that end in the issue, not in a new document.

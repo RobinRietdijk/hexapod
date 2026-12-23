@@ -1,8 +1,26 @@
 # Roadmap
 
-Where the project stands and what we agreed. Details and progress live in the linked issues.
+## Document Overview
 
-**Goal:** a six-legged robot that walks around the house. A hobby project for one person, for fun and to learn
+### Goal of this document
+
+Show where the project stands, what comes next and what we agreed.
+
+### Document structure
+
+- **Project goal:** what we are making, and why.
+- **Done, Now, Next, Later:** the work, in the order we do it.
+- **Decisions:** choices that hold until the owner changes them.
+- **Parts we have:** what we can use without buying anything.
+
+### Reading instructions
+
+Read *Now* to see what is being worked on. Details and progress are in the linked issues. What the robot must do is in the
+[spec](../spec/README.md).
+
+## Project goal
+
+A six-legged robot that walks around the house. A hobby project for one person, for fun and to learn
 to work with AI and understand some Rust.
 
 ## Done

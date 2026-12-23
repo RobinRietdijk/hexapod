@@ -1,6 +1,19 @@
 # History
 
-Condensed history of the leg design. Versions are the iterations of `build_leg.py`; the grouping of v1-v19 is approximate.
+## Document Overview
+
+### Goal of this document
+
+Show how each part got to its current version.
+
+### Document structure
+
+One section per part, with the oldest version first. Each version says what changed.
+
+### Reading instructions
+
+Use this to find out when something changed. Why an idea was dropped is in [lessons](lessons.md). What a part looks like now is
+in its own README. The versions of the leg are those of `build_leg.py`, and the grouping of v1-v19 is approximate.
 
 ## Leg
 
