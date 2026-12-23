@@ -1,42 +1,42 @@
 # Roadmap
 
-## Document Overview
+## 1. Document Overview
 
-### Goal of this document
+### 1.1 Goal of this document
 
 This document records the status of the project, the planned work and the decisions that have been made.
 
-### Document structure
+### 1.2 Document structure
 
 - **Project goal:** the intended result and the purpose of the project.
 - **Done, Now, Next, Later:** the work, in order of execution. Details and progress are recorded in the linked issues.
 - **Decisions:** choices that remain in force until the owner changes them.
 - **Available parts:** components that can be used without a purchase.
 
-## Project goal
+## 2. Project goal
 
 The goal is a six-legged robot that walks around the house. It is a hobby project for one person. Its purpose is enjoyment,
 learning to work with AI and gaining a basic understanding of Rust.
 
-## Done
+## 3. Done
 
 - First leg designed, printed and assembled (v26)
 - Leg board designed (v2), not ordered
 
-## Now
+## 4. Now
 
 - **One working leg**, moved by software developed in this project: [issue 9](https://github.com/RobinRietdijk/hexapod/issues/9)
 
-## Next
+## 5. Next
 
 - **A robot that walks**, controlled from a computer or phone: [issue 10](https://github.com/RobinRietdijk/hexapod/issues/10)
 
-## Later
+## 6. Later
 
 Autonomous behaviour and exploration, a "sense of being", AI, cameras, sound, lidar and a charging station.
 Nothing has been built or purchased for these features.
 
-## Decisions
+## 7. Decisions
 
 - **Budget:** a few hundred in total. Available parts are used first. Every purchase requires a proposal that states the item,
   the reason and the price. The owner decides.
@@ -45,7 +45,7 @@ Nothing has been built or purchased for these features.
 - **Design:** all aspects of the current leg and leg board are open to change.
 - **Roles:** the owner sets goals and priorities, reviews and merges. Claude designs and writes the code, and explains it.
 
-## Available parts
+## 8. Available parts
 
 - Bambu Lab X1C printer
 - Approximately 20 MG996R servos

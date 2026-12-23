@@ -1,17 +1,17 @@
 # History
 
-## Document Overview
+## 1. Document Overview
 
-### Goal of this document
+### 1.1 Goal of this document
 
 This document records the development of each part up to its current version.
 
-### Document structure
+### 1.2 Document structure
 
 Each part has its own section, with the oldest version first. Each entry states what changed in that version.
 The versions of the leg correspond to those of `build_leg.py`. The grouping of v1-v19 is approximate.
 
-## Leg
+## 2. Leg
 
 - **v1-v4** First leg, for the MG995: clean industrial style, then slimmer and longer (reference: a chrome spider robot).
   Outer leg made considerably longer than the inner leg. Two-sided joints.
@@ -31,7 +31,7 @@ The versions of the leg correspond to those of `build_leg.py`. The grouping of v
 - **v25** Servo height to the top of the horn measured: 46.7. Brackets 2.7 wider.
 - **v26** 608 axle sleeve 8.15 (was 7.90, too loose).
 
-## Leg board
+## 3. Leg board
 
 - **v1** JST-XH connector.
 - **v2** Molex Mini-Fit Jr 5566-06A on the board, facing the shoulder window. No design rule errors. Gerbers verified with gerbonara.

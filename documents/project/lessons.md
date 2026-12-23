@@ -1,17 +1,17 @@
 # Lessons
 
-## Document Overview
+## 1. Document Overview
 
-### Goal of this document
+### 1.1 Goal of this document
 
 This document records rejected approaches and known risks, in order to prevent mistakes from being repeated.
 
-### Document structure
+### 1.2 Document structure
 
 - **Rejected approaches:** ideas that did not work or were not wanted, with the reason.
 - **Points of attention:** known risks during building and modification of the robot.
 
-## Rejected approaches
+## 2. Rejected approaches
 
 | Approach | Reason for rejection |
 |---|---|
@@ -27,7 +27,7 @@ This document records rejected approaches and known risks, in order to prevent m
 | F623 bearing (10x3x4, flanged) | Only one bearing version is maintained. This bearing always requires an M3 bolt as axle, because a printed 3 mm axle is too weak. |
 | Two-piece clamp hub with a bolted cap | Never tested in the leg. The stock horn proved more stable and was used again. |
 
-## Points of attention
+## 3. Points of attention
 
 - **Holes are printed too small.** The script adds 0.3 mm to every hole. Clearance must not be added twice.
 - **A bearing pin of 7.90 mm was too loose** in the 8 mm bore of a 608. A pin of 8.15 mm fits.

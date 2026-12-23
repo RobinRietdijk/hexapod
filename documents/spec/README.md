@@ -1,19 +1,19 @@
 # Specification
 
-## Document Overview
+## 1. Document Overview
 
-### Goal of this document
+### 1.1 Goal of this document
 
 This document defines the format of all specifications (specs). Together, the specs define what the finished robot must do. They
 are the source of truth: every feature that is built must be based on a spec.
 
-### Document structure
+### 1.2 Document structure
 
 - **Format of a spec:** the elements of a spec, and the template.
 - **Status:** the meaning of each status.
 - **Changing a spec:** the procedure for changing or dropping a spec.
 
-### Reading instructions
+### 1.3 Reading instructions
 
 The specs are recorded in the other documents in this folder:
 
@@ -52,7 +52,7 @@ The changes to the spec, with the newest at the top.
 </td></tr>
 </table>
 
-## Format of a spec
+## 2. Format of a spec
 
 | Element | Content |
 |---|---|
@@ -67,7 +67,7 @@ The changes to the spec, with the newest at the top.
 
 An overarching spec can only be active when all specs that link to it are active.
 
-### Template
+### 2.1 Template
 
 Every spec is a card with three rows: the heading, the spec and the description. The empty lines are required, because GitHub does
 not show the card correctly without them.
@@ -103,7 +103,7 @@ The reason for the spec, and the meaning of its terms.
 </table>
 ```
 
-### Overview table
+### 2.2 Overview table
 
 Every chapter with specs starts with a table of its specs, so that long documents remain easy to scan:
 
@@ -113,7 +113,7 @@ Every chapter with specs starts with a table of its specs, so that long document
 | [HEX.TOPIC.001](#hextopic001-short-description) | Short description | 🔵 New |
 ```
 
-## Status
+## 3. Status
 
 | Status | Meaning |
 |---|---|
@@ -124,7 +124,7 @@ Every chapter with specs starts with a table of its specs, so that long document
 
 A new spec that changes before it is built keeps the status *New*.
 
-## Changing a spec
+## 4. Changing a spec
 
 1. The spec is changed first, with the approval of the owner. The code is changed afterwards.
 2. The revision is set to the date of the change, and a row is added to the history with the change and the reason.
