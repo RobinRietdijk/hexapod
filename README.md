@@ -26,6 +26,7 @@ cad/tests/                  scripts for small fit-test prints
 stl/leg/                    STLs of the current leg
 stl/tests/                  fit-test prints
 pcb/leg-board/              the leg board: generator, Gerbers, parts list, previews
+.github/workflows/          checks that GitHub runs on every pull request
 ```
 
 STL, ZIP and PNG files are stored with Git LFS. Run `git lfs install` once before cloning.

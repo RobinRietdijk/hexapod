@@ -1,0 +1,26 @@
+# The checks that every pull request must pass.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  documents:
+    name: Documents
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The script compares the specs with main, so it needs the history.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test the script that checks the documents
+        run: python3 -m unittest discover -s .claude/skills/docs/scripts
+      - name: Check the documents
+        run: python3 .claude/skills/docs/scripts/check_docs.py
