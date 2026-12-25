@@ -15,7 +15,11 @@ jobs:
           # The script compares the specs with main, so it needs the history.
           fetch-depth: 0
           persist-credentials: false
-      - name: Test the script that checks the documents
-        run: python3 -m unittest discover -s .claude/skills/docs/scripts
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.15.1
+      - run: npm ci --prefix cicd
+      - name: Check the types, and test the script that checks the documents
+        run: npm test --prefix cicd
       - name: Check the documents
-        run: python3 .claude/skills/docs/scripts/check_docs.py
+        run: npm run check-documents --prefix cicd

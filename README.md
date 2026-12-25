@@ -26,6 +26,7 @@ cad/tests/                  scripts for small fit-test prints
 stl/leg/                    STLs of the current leg
 stl/tests/                  fit-test prints
 pcb/leg-board/              the leg board: generator, Gerbers, parts list, previews
+cicd/                       scripts that check pull requests
 .github/workflows/          checks on pull requests: validate.yml starts them, rules.yml says when they run
 ```
 

@@ -88,7 +88,8 @@ Look at the web page and the PDF after changing a style or template.
 Run this from the main folder, and fix what it reports:
 
 ```bash
-python3 .claude/skills/docs/scripts/check_docs.py
+npm ci --prefix cicd
+npm run check-documents --prefix cicd
 ```
 
 It finds broken links, missing Document Overviews, wrong chapter numbers, informal words, and a spec document that was not rebuilt.
@@ -102,8 +103,4 @@ In the specs it also finds:
 It can't see whether the text is true, so read that yourself. GitHub runs the same check on a
 pull request that changes a document, or removes or moves a file. To run it on any other pull request, add the label `run-checks`.
 
-After changing the script, also run its tests:
-
-```bash
-python3 -m unittest discover -s .claude/skills/docs/scripts
-```
+The script is in [`cicd/`](../../../cicd/README.md). After changing it, also run its tests: `npm test --prefix cicd`.
