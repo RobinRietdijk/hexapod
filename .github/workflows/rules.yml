@@ -8,11 +8,6 @@
 #     uses: ./.github/workflows/my-job.yml
 #
 # A rule is 'true' when it applies. One rule that applies is enough to run the job.
-# Only nightly-never works the other way round: it keeps a job out of the nightly run. Put it in front of the others:
-#
-#     if: >-
-#       needs.rules.outputs.nightly-never != 'true' &&
-#       (needs.rules.outputs.docs-changed == 'true' || needs.rules.outputs.never == 'true')
 name: Rules
 
 on:
@@ -30,22 +25,16 @@ on:
         value: ${{ false }}
 
       # Placeholders, which no job uses yet. The manual rules also need the trigger workflow_dispatch in Validate,
-      # and the nightly rules need the trigger schedule.
+      # and the rule scheduled needs the trigger schedule.
       manual-main:
         description: Somebody starts Validate by hand on main.
         value: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
       manual-branch:
         description: Somebody starts Validate by hand on another branch.
         value: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
-      nightly-schedule:
-        description: The nightly run.
+      scheduled:
+        description: GitHub starts Validate on a fixed time.
         value: ${{ github.event_name == 'schedule' }}
-      nightly-never:
-        description: The nightly run, for a job that must not run then.
-        value: ${{ github.event_name == 'schedule' }}
-      nightly-main:
-        description: The nightly run on main. GitHub only starts nightly runs on main, so this is the same as nightly-schedule.
-        value: ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main' }}
 
 jobs:
   changes:
