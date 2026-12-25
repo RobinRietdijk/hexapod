@@ -99,7 +99,8 @@ In the specs it also finds:
 - an active overarching spec with a spec below it that isn't active
 - specs that were removed, or changed without a line in the history, compared with `main`
 
-It can't see whether the text is true, so read that yourself. GitHub runs the same check on every pull request.
+It can't see whether the text is true, so read that yourself. GitHub runs the same check on a
+pull request that changes a document, or removes or moves a file. To run it on any other pull request, add the label `run-checks`.
 
 After changing the script, also run its tests:
 

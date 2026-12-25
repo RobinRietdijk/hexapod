@@ -1,17 +1,12 @@
-# The checks that every pull request must pass.
-name: Checks
+# Checks the documents, and tests the script that does it. Validate decides when this runs.
+name: Documents
 
 on:
-  pull_request:
-  push:
-    branches: [main]
-
-permissions:
-  contents: read
+  workflow_call:
 
 jobs:
-  documents:
-    name: Documents
+  check:
+    name: Check
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
