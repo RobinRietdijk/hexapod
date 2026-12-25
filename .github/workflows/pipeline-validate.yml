@@ -10,10 +10,6 @@ on:
         required: true
 
 jobs:
-  ############################
-  ## Specs                  ##
-  ############################
-
   # Checks the structure of the pages with specs, and tests the script that does it.
   specs:
     name: Specs
@@ -37,10 +33,6 @@ jobs:
         run: pnpm test
       - name: Check the specs
         run: pnpm check-specs
-
-  ############################
-  ## Result                 ##
-  ############################
 
   # Combines all jobs above into one result, and says so when no job had to run.
   # The ruleset of the repo requires only this job, because it is the only one that always runs.

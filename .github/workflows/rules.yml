@@ -1,6 +1,4 @@
-# ----------------------------------------------------------------------------------------------------------------------
 # The rules that say when a job runs. Every job refers to them by name, so that the pipelines stay readable.
-# ----------------------------------------------------------------------------------------------------------------------
 # Names
 # - The name says when the rule applies, such as spec_change_on_pull_request.
 # - A job runs by itself, unless the name says 'manual' or 'never'.
@@ -22,10 +20,7 @@ on:
         description: Never applies.
         value: ${{ false }}
 
-      ############################
-      ## Pull request           ##
-      ############################
-
+      # Pull request
       on_pull_request:
         description: Every pull request.
         value: ${{ github.event_name == 'pull_request' }}
@@ -36,30 +31,18 @@ on:
         description: A pull request that changes one of the SPEC_CHANGES below.
         value: ${{ jobs.changes.outputs.specs }}
 
-      ############################
-      ## Schedule               ##
-      ############################
-
-      # No job uses this rule yet.
+      # Schedule: no job uses this rule yet.
       scheduled:
         description: A run that GitHub starts at a fixed time.
         value: ${{ github.event_name == 'schedule' }}
 
-      ############################
-      ## Branches               ##
-      ############################
-
-      # No job uses these rules yet.
+      # Branches: no job uses these rules yet.
       manual_on_main:
         description: Somebody starts the pipeline by hand on main.
         value: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
       manual_on_branch:
         description: Somebody starts the pipeline by hand on another branch.
         value: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
-
-############################
-## Changed files          ##
-############################
 
 # The files that belong to each kind of change, one pattern per line.
 env:
