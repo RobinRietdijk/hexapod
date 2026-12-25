@@ -1,11 +1,11 @@
 /** Checks the pages with specs: the format of every spec, and everything the build of the spec document relies on. */
 import { posix } from 'node:path';
-import { findAll } from './pages.ts';
 import type { Pages, Problem } from './repository.ts';
 
 export const SPEC_FOLDER = 'documents/spec';
 export const INDEX = `${SPEC_FOLDER}/README.adoc`;
 const STATUSES = ['new', 'active', 'changed', 'dropped'];
+const OVERVIEW_HEADINGS = ['=== Goal of this document', '=== Document structure'];
 const OVERVIEW = '[#document-overview]\n== Document Overview\n';
 const SPEC = new RegExp(
   String.raw`^\[id=(?<code>\S+?),status=(?<status>\w+),revision=(?<revision>\d{4}-\d\d-\d\d),parents="(?<parents>[^"]*)"\]
@@ -39,6 +39,11 @@ interface Topic {
   file: string;
   title: string;
   code: string;
+}
+
+/** Returns the first group of every place in the text that matches the pattern. */
+function findAll(text: string, pattern: RegExp): string[] {
+  return [...text.matchAll(pattern)].map(match => match[1] ?? '');
 }
 
 /** Returns the specs on a page that follow the template. */
@@ -103,6 +108,8 @@ function checkStructure(page: string): string[] {
   } else if (/^(?!= |:\w+: )\S/m.test(start)) {
     problems.push('text before the Document Overview is not shown in the document');
   }
+  const missing = OVERVIEW_HEADINGS.filter(heading => !text.includes(`\n${heading}\n`));
+  problems.push(...missing.map(heading => `missing heading: ${heading}`));
   for (const [, name = '', title, nextLine = ''] of text.matchAll(/^(.*)\n== (.+)\n\s*(.*)/gm)) {
     if (!/^\[#[\w-]+\]$/.test(name)) problems.push(`chapter '${title}' has no name, such as [#name], on the line above it`);
     if (!/^(=== |\[id=)/.test(nextLine)) problems.push(`text directly under chapter '${title}' is not shown in the document`);
@@ -114,6 +121,16 @@ function checkStructure(page: string): string[] {
     problems.push(`${code}: the heading of a spec must start with ===`);
   }
   return problems;
+}
+
+/** Finds links on a page to a file or chapter that does not exist. */
+export function checkLinks(path: string, text: string, exists: (path: string) => boolean): Problem[] {
+  const files = findAll(text, /(?:xref|link):([^[\s]+)\[/g).filter(link => !/^[a-z]+:/.test(link));
+  const chapters = findAll(text, /<<([^,>]+)/g);
+  return [
+    ...files.filter(file => !exists(posix.join(posix.dirname(path), file))).map(file => `broken link: ${file}`),
+    ...chapters.filter(name => !text.includes(`[#${name}]\n`)).map(name => `link to a missing chapter: ${name}`),
+  ].map(message => ({ path, message }));
 }
 
 /** Returns the rows in the table of topics on the index page. */

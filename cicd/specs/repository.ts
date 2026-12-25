@@ -1,4 +1,4 @@
-/** Reads the pages from the repo. Every path is relative to the main folder and has forward slashes. */
+/** Reads the pages with specs from the repo. Every path is relative to the main folder and has forward slashes. */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +21,7 @@ function git(...options: string[]): string {
 
 /** Returns the text without its code blocks, and with the same line endings on every computer. */
 export function withoutCode(text: string): string {
-  return text.replaceAll('\r\n', '\n').replace(/```.*?```|^----$.*?^----$/gms, '');
+  return text.replaceAll('\r\n', '\n').replace(/^----$.*?^----$/gms, '');
 }
 
 /** Returns the lines of a text that are not empty. */
@@ -45,9 +45,9 @@ export function listFiles(...patterns: string[]): string[] {
   return [...new Set(names)].filter(name => exists(name) && statSync(join(MAIN_FOLDER, name)).isFile());
 }
 
-/** Returns all documents, without their code blocks. */
-export function readPages(): Pages {
-  return new Map(listFiles('*.md', '*.adoc').map(path => [path, withoutCode(readContent(path))]));
+/** Returns the pages with specs, without their code blocks. */
+export function readSpecPages(folder: string): Pages {
+  return new Map(listFiles(`${folder}/*.adoc`).map(path => [path, withoutCode(readContent(path))]));
 }
 
 /** Returns the pages with specs as they were on main when the current branch was last updated with it. */

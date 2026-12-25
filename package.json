@@ -5,7 +5,7 @@
   "engines": { "node": ">=26" },
   "scripts": {
     "test": "pnpm --filter cicd test",
-    "check-documents": "pnpm --filter cicd check-documents",
+    "check-specs": "pnpm --filter cicd check-specs",
     "build-spec": "pnpm --filter spec-build build"
   }
 }

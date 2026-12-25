@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { withoutCode, type Pages } from './repository.ts';
-import { checkChanges, checkSpecs, countSpecs, INDEX, SPEC_FOLDER } from './specs.ts';
+import { checkChanges, checkLinks, checkSpecs, countSpecs, INDEX, SPEC_FOLDER } from './specs.ts';
 
 const ROBOT = `${SPEC_FOLDER}/robot.adoc`;
 const SAFETY = `${SPEC_FOLDER}/safety.adoc`;
@@ -11,6 +11,10 @@ const INDEX_PAGE = `= Specification
 
 [#document-overview]
 == Document Overview
+
+=== Goal of this document
+
+This document contains all specs.
 
 === Document structure
 
@@ -50,6 +54,10 @@ function topicPage(title: string, code: string, parents: string): string {
 
 [#document-overview]
 == Document Overview
+
+=== Goal of this document
+
+This document defines {goal}.
 
 === Document structure
 
@@ -108,6 +116,7 @@ test('the build leaves out text that is not in a sub-chapter or a spec', () => {
 
 test('the Document Overview comes first, and every chapter has a name of its own', () => {
   assertProblem(SAFETY, '[#document-overview]', '[#a]\n== A\n\n=== B\n\n[#document-overview]', 'must be the first chapter');
+  assertProblem(SAFETY, '=== Goal of this document', '=== Goal', 'missing heading: === Goal of this document');
   assertProblem(SAFETY, '[#specs]\n', '', "chapter 'Specs' has no name");
   assertProblem(SAFETY, '[#specs]', '[#format]\n== Rules\n\n=== A\n\n[#specs]', "the name 'format'");
 });
@@ -148,6 +157,16 @@ test('the status, the text, the dates and the overarching specs of a spec are co
   assertProblem(SAFETY, 'parents="HEX.ROB.001"', 'parents="HEX.SAFE.001"', 'is its own overarching spec');
   assertProblem(SAFETY, 'parents="HEX.ROB.001"', 'parents="HEX.ROB.009"', 'HEX.ROB.009 does not exist');
   assertProblem(SAFETY, '.History', 'History', 'does not follow the template');
+});
+
+test('a link goes to a file and chapter that exist', () => {
+  const text = '[#specs]\n== Specs\n<<specs,Specs>> <<other,Other>> xref:README.adoc[a] xref:b.adoc[b] link:https://example.com[c]';
+  const messages = checkLinks(SAFETY, text, path => path === INDEX).map(problem => problem.message);
+  assert.deepEqual(messages, ['broken link: b.adoc', 'link to a missing chapter: other']);
+});
+
+test('code blocks do not count as text, also with the line endings of Windows', () => {
+  assert.equal(withoutCode('a\r\n----\r\n== B\r\n----\r\nc\r\n'), 'a\n\nc\n');
 });
 
 test('two specs cannot have the same code', () => {

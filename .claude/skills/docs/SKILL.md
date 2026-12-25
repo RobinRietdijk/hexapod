@@ -85,22 +85,23 @@ Look at the web page and the PDF after changing a style or template.
 
 ## Check
 
-Run this from the main folder, and fix what it reports:
+After a change in `documents/spec/`, run this from the main folder, and fix what it reports:
 
 ```bash
 pnpm install
-pnpm check-documents
+pnpm check-specs
 ```
 
-It finds broken links, missing Document Overviews, wrong chapter numbers, informal words, and a spec document that was not rebuilt.
-In the specs it also finds:
+It only checks the structure of the pages with specs. It finds:
 
 - everything that doesn't follow the format in `documents/spec/README.adoc`, or that the build would leave out or show wrongly
+- broken links between the pages, and a spec document that was not rebuilt
 - codes that are used twice, don't exist, or belong to another topic
 - an active overarching spec with a spec below it that isn't active
 - specs that were removed, or changed without a line in the history, compared with `main`
 
-It can't see whether the text is true, so read that yourself. GitHub runs the same check on a
-pull request that changes a document, or removes or moves a file. To run it on any other pull request, add the label `run-checks`.
+GitHub runs the same check on a pull request that changes the specs or the check itself. To run it on any other pull request, add
+the label `run-checks`. The script is in [`cicd/`](../../../cicd/README.md). After changing it, also run its tests: `pnpm test`.
 
-The script is in [`cicd/`](../../../cicd/README.md). After changing it, also run its tests: `pnpm test`.
+Nothing checks the rest, so read every changed document yourself. Look at the writing style, the Document Overview, the numbers of
+the chapters, the links, and whether the text is true.

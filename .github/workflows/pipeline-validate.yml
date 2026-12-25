@@ -11,14 +11,14 @@ on:
 
 jobs:
   ############################
-  ## Documents              ##
+  ## Specs                  ##
   ############################
 
-  # Checks the links, the format of the specs and the tone of the documents, and tests the script that does it.
-  documents:
-    name: Documents
+  # Checks the structure of the pages with specs, and tests the script that does it.
+  specs:
+    name: Specs
     if: >-
-      fromJSON(inputs.rules).documentation_change_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).spec_change_on_pull_request == 'true' ||
       fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
       fromJSON(inputs.rules).never == 'true'
     runs-on: ubuntu-26.04
@@ -37,8 +37,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Check the types, and test the script
         run: pnpm test
-      - name: Check the documents
-        run: pnpm check-documents
+      - name: Check the specs
+        run: pnpm check-specs
 
   ############################
   ## Result                 ##
@@ -49,7 +49,7 @@ jobs:
   # Add every new job to its needs.
   result:
     name: Result
-    needs: [documents]
+    needs: [specs]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
