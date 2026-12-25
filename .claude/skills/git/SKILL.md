@@ -9,26 +9,18 @@ The owner reviews pull requests in VS Code, so keep each one small enough to rea
 
 ## Names
 
-Everything carries a part code and a GitHub issue number, such as `CAD-43` for issue #43.
+Everything carries the code `GH-<issue number>`, such as `GH-43` for issue #43.
 
-| Code | Part |
-|---|---|
-| `CAD` | printed parts: `cad/`, `stl/` |
-| `PCB` | boards: `pcb/` |
-| `SIM` | simulator: `sim/` |
-| `CTRL` | controller: `controller/` |
-| `DOCS` | documentation only |
-| `REPO` | the repo itself: skills, checks, structure |
-
-- **Branch:** `feature/CAD-43-short-name`, or `bugfix/CAD-43-short-name` when it repairs something that is wrong.
+- **Issue title:** `GH-43: <title>`. The number is only known after the issue is created, so add the code right after that.
+- **Branch:** `feature/GH-43-short-name`, or `bugfix/GH-43-short-name` when it repairs something that is wrong.
   Git refuses spaces and colons in branch names.
-- **Commit:** `CAD-43: <message>`. The message says what the commit does, in a few words.
+- **Commit:** `GH-43: <message>`. The message says what the commit does, in a few words.
 - **Pull request title:** the same form as a commit.
 
 Never name the owner or anyone else in files, commits, issues or pull requests. Write "the owner" where it matters.
 
-No issue for the work yet? Create one first. A trivial change (see Merge) needs none: use `DOCS: <message>` and
-`feature/DOCS-short-name`.
+No issue for the work yet? Create one first. A trivial change (see Merge) needs none: leave the code out, as in `<message>` and
+`feature/short-name`.
 
 ## Branch and commit
 
@@ -40,7 +32,7 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 ## Pull request
 
 - Before opening or updating it, use the docs skill to bring the documents up to date.
-- GitHub does not link `CAD-43` to the issue. Write `Closes #43` when the issue is finished, `Part of #43` when it is not.
+- GitHub links `GH-43` to the issue, but does not close it. Write `Closes #43` when the issue is finished, `Part of #43` when it is not.
 - Keep the issue in step with the pull request. Each time you open the pull request or push to it, edit the issue's
   description: link the pull request, tick the to-dos that are done, and add new findings, decisions or remaining work.
 - End the description with `Roadmap: updated` or `Roadmap: no change`, so the owner sees it was checked.
