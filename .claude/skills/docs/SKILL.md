@@ -75,12 +75,12 @@ The text is in the `.adoc` pages in `documents/spec/`. Never edit `specification
 the text. After every change to a page or to `documents/spec/build/`, build them again and commit them with the change:
 
 ```bash
-npm ci --prefix documents/spec/build
-npm run build --prefix documents/spec/build
+pnpm install
+pnpm build-spec
 ```
 
-The build needs Node.js. The first time, also run `npx playwright install chromium` in `documents/spec/build/`, for the browser that
-makes the PDF. Add `-- --separate` to the last command to also get a document per topic, in `out/spec/`. Git ignores that folder.
+The build needs Node.js and pnpm. The first time, also run `pnpm --filter spec-build exec playwright install chromium`, for the
+browser that makes the PDF. Add `--separate` to the last command to also get a document per topic, in `out/spec/`. Git ignores that folder.
 Look at the web page and the PDF after changing a style or template.
 
 ## Check
@@ -88,8 +88,8 @@ Look at the web page and the PDF after changing a style or template.
 Run this from the main folder, and fix what it reports:
 
 ```bash
-npm ci --prefix cicd
-npm run check-documents --prefix cicd
+pnpm install
+pnpm check-documents
 ```
 
 It finds broken links, missing Document Overviews, wrong chapter numbers, informal words, and a spec document that was not rebuilt.
@@ -103,4 +103,4 @@ In the specs it also finds:
 It can't see whether the text is true, so read that yourself. GitHub runs the same check on a
 pull request that changes a document, or removes or moves a file. To run it on any other pull request, add the label `run-checks`.
 
-The script is in [`cicd/`](../../../cicd/README.md). After changing it, also run its tests: `npm test --prefix cicd`.
+The script is in [`cicd/`](../../../cicd/README.md). After changing it, also run its tests: `pnpm test`.

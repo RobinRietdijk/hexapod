@@ -1,0 +1,4 @@
+# The folders with TypeScript code. They share one lock file, pnpm-lock.yaml.
+packages:
+  - cicd
+  - documents/spec/build

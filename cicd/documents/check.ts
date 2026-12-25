@@ -25,7 +25,7 @@ function checkSpecDocument(): Problem[] {
   for (const source of sources.sort(byName)) hash.update(readContent(source));
   const path = `${SPEC_FOLDER}/specification.html`;
   if (readContent(path).includes(hash.digest('hex'))) return [];
-  return [{ path, message: `out of date, run: npm run build --prefix ${build}` }];
+  return [{ path, message: 'out of date, run: pnpm build-spec' }];
 }
 
 const pages = readPages();

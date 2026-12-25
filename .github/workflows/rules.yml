@@ -53,7 +53,8 @@ jobs:
         id: docs
         if: github.event_name == 'pull_request'
         run: |
-          documents=$(git diff --name-only HEAD^1 HEAD -- '*.md' '*.adoc' documents cicd .github/workflows)
+          documents=$(git diff --name-only HEAD^1 HEAD -- '*.md' '*.adoc' documents cicd .github/workflows \
+            package.json pnpm-lock.yaml pnpm-workspace.yaml)
           # A link in a document can point to any file, so a file that was removed or moved counts too.
           removed=$(git diff --name-only --no-renames --diff-filter=D HEAD^1 HEAD)
           printf 'Documents:\n%s\n\nRemoved or moved:\n%s\n' "$documents" "$removed"
