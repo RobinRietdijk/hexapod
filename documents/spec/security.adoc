@@ -1,0 +1,44 @@
+= Security
+:goal: how the robot must be protected against access by unauthorised people
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document defines {goal}.
+
+=== Document structure
+
+* <<specs,Specs>>, topic code `SEC`
+
+The format of the specs is defined in xref:README.adoc[Specification].
+
+[#specs]
+== Specs
+
+[id=HEX.SEC.001,status=new,revision=2026-12-23,parents="HEX.ROB.004"]
+=== HEX.SEC.001: Home network only
+
+The robot *must* only be controllable over SSH on the home network, and *must not* be reachable from the internet.
+
+No person outside the home network may move the robot.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.SEC.002,status=new,revision=2026-12-23,parents="HEX.ROB.004"]
+=== HEX.SEC.002: SSH access with a key only
+
+SSH *must* only accept a key, and *must not* accept a password.
+
+A password can be guessed. A key is a file that is stored on the device of the user.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====

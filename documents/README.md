@@ -6,5 +6,5 @@ README: [the leg](../cad/leg/README.md) and [the leg board](../pcb/leg-board/REA
 | Where | Answers | Contains |
 |---|---|---|
 | README of a part | What exists, and how does it work? | The current state only |
-| [spec](spec/README.md) | What must the finished robot do? | Specifications, written as if the robot is finished |
+| [spec](spec/specification.pdf) | What must the finished robot do? | Specifications, written as if the robot is finished. The [source text](spec/README.adoc) and a web page, `specification.html`, are in the same folder. |
 | [project](project/) | How is this achieved, and what has been learned? | Roadmap, history, lessons |

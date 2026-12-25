@@ -1,0 +1,97 @@
+= Robot
+:goal: what the finished robot must do as a whole
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document defines {goal}. It contains the overarching specs, which are worked out in the
+other specification documents.
+
+=== Document structure
+
+* <<overarching-specs,Overarching specs>>, topic code `ROB`
+
+The format of the specs is defined in xref:README.adoc[Specification].
+
+[#overarching-specs]
+== Overarching specs
+
+[id=HEX.ROB.001,status=new,revision=2026-12-23,parents=""]
+=== HEX.ROB.001: Walk around the house
+
+The robot *must* walk on the flat floors of a house, including slippery ones.
+
+This is the main goal of the project. Stairs, thresholds and outdoor terrain are out of scope.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.ROB.002,status=new,revision=2026-12-23,parents=""]
+=== HEX.ROB.002: Controlled by the user
+
+The user *must* be able to control the robot from a computer or a phone.
+
+Autonomous behaviour is planned for a later version. Remote control is therefore kept simple.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.ROB.003,status=new,revision=2026-12-23,parents=""]
+=== HEX.ROB.003: Safe use at home
+
+The robot *must not* hurt people, and *must not* damage itself or the house.
+
+The robot operates in a home, with powerful servos and high currents.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.ROB.004,status=new,revision=2026-12-23,parents=""]
+=== HEX.ROB.004: Protection against unauthorised access
+
+The robot *must* only accept commands from people who have been authorised by the owner.
+
+The robot is connected to a network. Other people must not be able to take control of it.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.ROB.005,status=new,revision=2026-12-23,parents=""]
+=== HEX.ROB.005: Simulation before execution
+
+The user *must* be able to try a movement in a simulator before the robot does it.
+
+An error in the simulator has no consequences, whereas an error on the robot can break a part.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.ROB.006,status=new,revision=2026-12-23,parents=""]
+=== HEX.ROB.006: Maintainable software
+
+It *must* be possible to rebuild the software at a later date, to verify that it works and to determine the cause of a problem.
+
+The robot is developed over a long period. Problems must remain solvable during that period.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====

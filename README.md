@@ -11,13 +11,16 @@ A hobby project to build a six-legged walking robot with 3D-printed legs. One le
 
 ## Where it is going
 
-- [Spec](documents/spec/README.md): what the finished robot must do.
+- Spec: what the finished robot must do, as a [PDF](documents/spec/specification.pdf) or as a web page. For the web page, open
+  `documents/spec/specification.html` in a browser. The [source text](documents/spec/README.adoc) is in the same folder.
 - Project: [roadmap](documents/project/roadmap.md), [history](documents/project/history.md) and [lessons](documents/project/lessons.md).
 
 ## Repository layout
 
 ```
-documents/                  spec and project notes
+documents/project/          roadmap, history and lessons
+documents/spec/             the spec: source text, web page and PDF
+documents/spec/build/       script and styles that make the web page and the PDF
 cad/leg/                    the leg: script that builds, checks and exports every printable part
 cad/tests/                  scripts for small fit-test prints
 stl/leg/                    STLs of the current leg

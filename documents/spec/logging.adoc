@@ -1,0 +1,96 @@
+= Messages and logs
+:goal: the language, content and storage of messages and logs
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document defines {goal}.
+
+=== Document structure
+
+* <<specs,Specs>>, topic code `LOG`
+
+The format of the specs is defined in xref:README.adoc[Specification].
+
+[#specs]
+== Specs
+
+[id=HEX.LOG.001,status=new,revision=2026-12-23,parents="HEX.ROB.006"]
+=== HEX.LOG.001: Simple English
+
+All messages and logs *must* be in simple English.
+
+A single, simple language keeps all text easy to read and search.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.LOG.002,status=new,revision=2026-12-23,parents="HEX.ROB.006"]
+=== HEX.LOG.002: Content of problem messages
+
+A message about a problem *must* state what happened, where it happened and what the user can do about it.
+
+Example: "Femur servo: 140° asked, the maximum is 125°. The leg did not move. Choose a point closer to the leg."
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.LOG.003,status=new,revision=2026-12-23,parents="HEX.ROB.006"]
+=== HEX.LOG.003: Units
+
+Lengths *must* be in millimetres, angles in degrees and times in seconds, always with the unit shown.
+
+A number without a unit is easily misread.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.LOG.004,status=new,revision=2026-12-23,parents="HEX.ROB.006"]
+=== HEX.LOG.004: Logs on the Raspberry Pi
+
+Logs *must* be kept on the Raspberry Pi.
+
+The logs remain available after the connection with the user is closed.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.LOG.005,status=new,revision=2026-12-23,parents="HEX.ROB.006"]
+=== HEX.LOG.005: Limited log size
+
+The oldest logs *must* be deleted automatically, so that the logs never use more than 100 MB.
+
+This prevents the memory card from filling up.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.LOG.006,status=new,revision=2026-12-23,parents="HEX.ROB.006"]
+=== HEX.LOG.006: Date and time in logs
+
+Every line in a log *must* show the date and time.
+
+The logs show what happened, and in which order.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====

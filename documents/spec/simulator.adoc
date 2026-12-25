@@ -1,0 +1,57 @@
+= Simulator
+:goal: what the simulator of the robot must do
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document defines {goal}.
+
+=== Document structure
+
+* <<specs,Specs>>, topic code `SIM`
+
+The format of the specs is defined in xref:README.adoc[Specification].
+
+[#specs]
+== Specs
+
+[id=HEX.SIM.001,status=new,revision=2026-12-23,parents="HEX.ROB.005"]
+=== HEX.SIM.001: 3D view of the robot
+
+The simulator *must* show the robot in 3D on the user's computer.
+
+A movement is easier to assess visually than from a list of angles.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.SIM.002,status=new,revision=2026-12-23,parents="HEX.ROB.005"]
+=== HEX.SIM.002: Simulation of every movement
+
+The user *must* be able to try every movement in the simulator before the real robot does it.
+
+No movement may exist on the real robot only.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.SIM.003,status=new,revision=2026-12-23,parents="HEX.ROB.005"]
+=== HEX.SIM.003: Same movement as the real robot
+
+The simulator and the real robot *must* make the same movement for the same command.
+
+A test in the simulator is only meaningful when the real robot behaves in the same way.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====

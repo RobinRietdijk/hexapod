@@ -1,0 +1,83 @@
+= Movement
+:goal: how the robot and its legs must move
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document defines {goal}.
+
+=== Document structure
+
+* <<specs,Specs>>, topic code `MOVE`
+
+The format of the specs is defined in xref:README.adoc[Specification].
+
+[#specs]
+== Specs
+
+[id=HEX.MOVE.001,status=new,revision=2026-12-23,parents="HEX.ROB.001"]
+=== HEX.MOVE.001: Rest position
+
+The robot *must* be able to go to a rest position.
+
+The rest position is a known and safe position in which every movement can start and end.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.MOVE.002,status=new,revision=2026-12-23,parents="HEX.ROB.001"]
+=== HEX.MOVE.002: Move a foot to a chosen point
+
+Each leg *must* be able to move its foot to a point the user chooses. The foot *must* end within 1 cm of that point.
+
+Walking consists of a series of foot positions. This spec is therefore the basis of every movement.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.MOVE.003,status=new,revision=2026-12-23,parents="HEX.ROB.001"]
+=== HEX.MOVE.003: Repeat a walking step
+
+Each leg *must* be able to repeat a walking step until the user stops it.
+
+In a walking step, the foot is lifted, moved forward, lowered and pushed back.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.MOVE.004,status=new,revision=2026-12-23,parents="HEX.ROB.001"]
+=== HEX.MOVE.004: Endurance of 10 minutes
+
+Each leg *must* repeat the walking step for 10 minutes without a servo failing, hitting its end stop or getting too hot.
+
+A servo is too hot when a finger cannot be kept on it. A thermometer is therefore not required.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
+
+[id=HEX.MOVE.005,status=new,revision=2026-12-23,parents="HEX.ROB.001, HEX.ROB.003"]
+=== HEX.MOVE.005: No tension on cables
+
+A movement *must not* pull on a cable.
+
+A cable under tension can come loose or break after many steps.
+
+.History
+[%collapsible]
+====
+2026-12-23:: First version
+====
