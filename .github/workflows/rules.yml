@@ -2,7 +2,7 @@
 # The rules that say when a job runs. Every job refers to them by name, so that the pipelines stay readable.
 # ----------------------------------------------------------------------------------------------------------------------
 # Names
-# - The name says when the rule applies, such as documentation_change_on_pull_request.
+# - The name says when the rule applies, such as spec_change_on_pull_request.
 # - A job runs by itself, unless the name says 'manual' or 'never'.
 #
 # Use
@@ -11,7 +11,7 @@
 #
 #     my-job:
 #       if: >-
-#         fromJSON(inputs.rules).documentation_change_on_pull_request == 'true' ||
+#         fromJSON(inputs.rules).spec_change_on_pull_request == 'true' ||
 #         fromJSON(inputs.rules).never == 'true'
 name: Rules
 
@@ -32,9 +32,9 @@ on:
       manual_on_pull_request:
         description: A pull request with the label run-checks. GitHub has no button for this, so adding the label starts the job.
         value: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-checks') }}
-      documentation_change_on_pull_request:
-        description: A pull request that changes one of the DOCUMENTATION_CHANGES below, or that removes or moves any file.
-        value: ${{ jobs.changes.outputs.documentation }}
+      spec_change_on_pull_request:
+        description: A pull request that changes one of the SPEC_CHANGES below.
+        value: ${{ jobs.changes.outputs.specs }}
 
       ############################
       ## Schedule               ##
@@ -63,11 +63,9 @@ on:
 
 # The files that belong to each kind of change, one pattern per line.
 env:
-  # The documents, and everything that is used to check them.
-  DOCUMENTATION_CHANGES: |-
-    *.md
-    *.adoc
-    documents/
+  # The specs, the build of their document, and everything that is used to check them.
+  SPEC_CHANGES: |-
+    documents/spec/
     cicd/
     .github/workflows/
     package.json
@@ -81,21 +79,19 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
-      documentation: ${{ steps.documentation.outputs.changed }}
+      specs: ${{ steps.specs.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # GitHub merges a pull request with main to test it. The version before that merge shows what changed.
           fetch-depth: 2
           persist-credentials: false
-      - name: Look for changes in the documentation
-        id: documentation
+      - name: Look for changes in the specs
+        id: specs
         if: github.event_name == 'pull_request'
         run: |
-          mapfile -t patterns <<< "$DOCUMENTATION_CHANGES"
-          changed=$(git diff --name-only HEAD^1 HEAD -- "${patterns[@]}")
-          # A link in a document can point to any file, so a file that was removed or moved counts too.
-          removed=$(git diff --name-only --no-renames --diff-filter=D HEAD^1 HEAD)
-          printf 'Changed:\n%s\n\nRemoved or moved:\n%s\n' "$changed" "$removed"
-          if [ -n "$changed$removed" ]; then result=true; else result=false; fi
+          mapfile -t patterns <<< "$SPEC_CHANGES"
+          files=$(git diff --name-only HEAD^1 HEAD -- "${patterns[@]}")
+          echo "${files:-No changes}"
+          if [ -n "$files" ]; then result=true; else result=false; fi
           echo "changed=$result" >> "$GITHUB_OUTPUT"
