@@ -31,7 +31,7 @@ A name says what the value is or what the function does. A call or signature mus
 - Avoid abbreviations, unless everyone knows them.
 - Put the unit in the name when the type doesn't show it.
 
-Before the work is done, read every name again as someone who doesn't know the code. Rename what isn't clear at once.
+Before the work is done, read every name again as someone who doesn't know the code. Rename every name that isn't clear right away.
 
 ## Documentation comments
 
