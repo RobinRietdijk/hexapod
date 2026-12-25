@@ -79,7 +79,7 @@ def check_tone(path):
 def check_spec_document(pages):
     """Returns a problem when the built document is not made from the current text."""
     build = SPECS / "build"
-    sources = pages + [path for path in build.iterdir() if path.suffix in (".ts", ".js", ".css", ".json")]
+    sources = pages + [path for path in build.iterdir() if path.suffix in (".ts", ".js", ".css", ".json", ".svg")]
     content = b"".join(path.read_bytes().replace(b"\r\n", b"\n") for path in sorted(sources, key=lambda path: path.name))
     document = SPECS / "specification.html"
     if hashlib.sha256(content).hexdigest() not in document.read_text(encoding="utf-8"):
