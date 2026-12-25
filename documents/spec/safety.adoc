@@ -1,4 +1,4 @@
-= Safety
+= Protection
 :goal: how people, the robot and the house must be protected against the movements of the robot
 
 [#document-overview]
