@@ -1,72 +1,101 @@
-# The rules that say when a job runs. Validate starts this file first, and every job names the rules it follows:
+# ----------------------------------------------------------------------------------------------------------------------
+# The rules that say when a job runs. Every job refers to them by name, so that the pipelines stay readable.
+# ----------------------------------------------------------------------------------------------------------------------
+# Names
+# - The name says when the rule applies, such as documentation_change_on_pull_request.
+# - A job runs by itself, unless the name says 'manual' or 'never'.
 #
-#   my-job:
-#     needs: rules
-#     if: >-
-#       needs.rules.outputs.docs-changed == 'true' ||
-#       needs.rules.outputs.never == 'true'
-#     uses: ./.github/workflows/my-job.yml
+# Use
+# - A job runs when at least one of its rules applies.
+# - The last rule of a job is always 'never'. It shows that the job does not run when no other rule applies.
 #
-# A rule is 'true' when it applies. One rule that applies is enough to run the job.
-# Only nightly-never works the other way round: it keeps a job out of the nightly run. Put it in front of the others:
-#
-#     if: >-
-#       needs.rules.outputs.nightly-never != 'true' &&
-#       (needs.rules.outputs.docs-changed == 'true' || needs.rules.outputs.never == 'true')
+#     my-job:
+#       if: >-
+#         fromJSON(inputs.rules).documentation_change_on_pull_request == 'true' ||
+#         fromJSON(inputs.rules).never == 'true'
 name: Rules
 
 on:
   workflow_call:
     outputs:
-      # Rules in use.
-      docs-changed:
-        description: A pull request changes a document or something the check of the documents uses, or removes or moves any file.
-        value: ${{ jobs.changes.outputs.docs }}
-      manual-pull-request:
-        description: A pull request has the label run-checks. Adding the label starts the run.
-        value: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-checks') }}
       never:
-        description: Never applies. As the last rule of a job, it shows that the job does not run when no other rule applies.
+        description: Never applies.
         value: ${{ false }}
 
-      # Placeholders, which no job uses yet. The manual rules also need the trigger workflow_dispatch in Validate,
-      # and the nightly rules need the trigger schedule.
-      manual-main:
-        description: Somebody starts Validate by hand on main.
+      ############################
+      ## Pull request           ##
+      ############################
+
+      on_pull_request:
+        description: Every pull request.
+        value: ${{ github.event_name == 'pull_request' }}
+      manual_on_pull_request:
+        description: A pull request with the label run-checks. GitHub has no button for this, so adding the label starts the job.
+        value: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-checks') }}
+      documentation_change_on_pull_request:
+        description: A pull request that changes one of the DOCUMENTATION_CHANGES below, or that removes or moves any file.
+        value: ${{ jobs.changes.outputs.documentation }}
+
+      ############################
+      ## Schedule               ##
+      ############################
+
+      # No job uses this rule yet.
+      scheduled:
+        description: A run that GitHub starts at a fixed time.
+        value: ${{ github.event_name == 'schedule' }}
+
+      ############################
+      ## Branches               ##
+      ############################
+
+      # No job uses these rules yet.
+      manual_on_main:
+        description: Somebody starts the pipeline by hand on main.
         value: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
-      manual-branch:
-        description: Somebody starts Validate by hand on another branch.
+      manual_on_branch:
+        description: Somebody starts the pipeline by hand on another branch.
         value: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
-      nightly-schedule:
-        description: The nightly run.
-        value: ${{ github.event_name == 'schedule' }}
-      nightly-never:
-        description: The nightly run, for a job that must not run then.
-        value: ${{ github.event_name == 'schedule' }}
-      nightly-main:
-        description: The nightly run on main. GitHub only starts nightly runs on main, so this is the same as nightly-schedule.
-        value: ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main' }}
+
+############################
+## Changed files          ##
+############################
+
+# The files that belong to each kind of change, one pattern per line.
+env:
+  # The documents, and everything that is used to check them.
+  DOCUMENTATION_CHANGES: |-
+    *.md
+    *.adoc
+    documents/
+    cicd/
+    .github/workflows/
+    package.json
+    pnpm-lock.yaml
+    pnpm-workspace.yaml
 
 jobs:
+  # Compares a pull request with main, for the rules about changed files.
   changes:
-    name: Find what changed
+    name: Find changed files
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
-      docs: ${{ steps.docs.outputs.changed }}
+      documentation: ${{ steps.documentation.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # GitHub merges a pull request with main to test it. The version before that merge shows what changed.
           fetch-depth: 2
           persist-credentials: false
-      - name: Look for changes in the documents
-        id: docs
+      - name: Look for changes in the documentation
+        id: documentation
         if: github.event_name == 'pull_request'
         run: |
-          documents=$(git diff --name-only HEAD^1 HEAD -- '*.md' '*.adoc' documents .claude/skills/docs .github/workflows)
+          mapfile -t patterns <<< "$DOCUMENTATION_CHANGES"
+          changed=$(git diff --name-only HEAD^1 HEAD -- "${patterns[@]}")
           # A link in a document can point to any file, so a file that was removed or moved counts too.
           removed=$(git diff --name-only --no-renames --diff-filter=D HEAD^1 HEAD)
-          printf 'Documents:\n%s\n\nRemoved or moved:\n%s\n' "$documents" "$removed"
-          if [ -n "$documents$removed" ]; then changed=true; else changed=false; fi
-          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          printf 'Changed:\n%s\n\nRemoved or moved:\n%s\n' "$changed" "$removed"
+          if [ -n "$changed$removed" ]; then result=true; else result=false; fi
+          echo "changed=$result" >> "$GITHUB_OUTPUT"

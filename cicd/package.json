@@ -1,0 +1,14 @@
+{
+  "name": "cicd",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "check-documents": "tsc && node documents/check.ts",
+    "test": "tsc && node --test"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}

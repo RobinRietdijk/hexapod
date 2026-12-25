@@ -82,4 +82,5 @@ Work is only done when all three pass. If one can't run, say so in the pull requ
 - Use the latest LTS version of all software, or the latest stable version when there is no LTS. Look the version up, don't
   trust memory.
 - Pin every version, and commit the lock file.
+- Use pnpm for TypeScript, never npm. All packages share the lock file in the main folder.
 - Update software in its own pull request, without other changes.
