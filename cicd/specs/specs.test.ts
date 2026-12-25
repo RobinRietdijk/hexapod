@@ -91,17 +91,20 @@ function correctPages(): Pages {
   ]);
 }
 
-/** Returns the pages with one text on one page replaced, and stops when the page does not have that text. */
-function replace(pages: Pages, path: string, old: string, text: string): Pages {
+/** Returns the pages with one text on one page replaced, and stops when the page does not have the old text. */
+function replace(pages: Pages, path: string, oldText: string, newText: string): Pages {
   const page = pages.get(path) ?? '';
-  assert.ok(page.includes(old), `'${old}' is not on ${path}`);
-  return new Map(pages).set(path, page.replace(old, () => text));
+  assert.ok(page.includes(oldText), `'${oldText}' is not on ${path}`);
+  return new Map(pages).set(path, page.replace(oldText, () => newText));
 }
 
-/** Checks that replacing one text in the correct pages gives the expected problem. */
-function assertProblem(path: string, old: string, text: string, expected: string): void {
-  const messages = checkSpecs(replace(correctPages(), path, old, text)).map(problem => problem.message);
-  assert.ok(messages.some(message => message.includes(expected)), `expected '${expected}', got: ${messages.join('; ')}`);
+/** Checks that replacing one text in the correct pages gives a problem with the expected message, or a part of it. */
+function assertProblem(path: string, oldText: string, newText: string, expectedMessage: string): void {
+  const messages = checkSpecs(replace(correctPages(), path, oldText, newText)).map(problem => problem.message);
+  assert.ok(
+    messages.some(message => message.includes(expectedMessage)),
+    `expected '${expectedMessage}', got: ${messages.join('; ')}`,
+  );
 }
 
 test('the correct pages have no problems', () => {
