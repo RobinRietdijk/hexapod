@@ -17,10 +17,21 @@ propose. Until the owner decides, continue only with work that doesn't depend on
 
 ## Readable code
 
-- Use clear names and small functions that do one thing. Someone who reads a function must understand it without comments.
+- Write small functions that do one thing. Someone who reads a function must understand it without comments.
 - Write names, comments and messages in simple English.
 - Give every function a documentation comment, as described below.
 - Keep comments inside functions rare. When code needs one to be understood, first try to make the code clearer.
+
+## Names
+
+A name says what the value is or what the function does. A call or signature must be clear without reading the body.
+
+- Give values that belong together matching names: `oldText` and `newText`, not `old` and `text`.
+- Avoid vague names such as `text`, `data` or `value` when a more precise one exists.
+- Avoid abbreviations, unless everyone knows them.
+- Put the unit in the name when the type doesn't show it.
+
+Before the work is done, read every name again as someone who doesn't know the code. Rename every name that isn't clear right away.
 
 ## Documentation comments
 
