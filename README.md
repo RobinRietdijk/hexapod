@@ -32,3 +32,4 @@ package.json, pnpm-*.yaml   the commands and versions of the TypeScript scripts
 ```
 
 STL, ZIP and PNG files are stored with Git LFS. Run `git lfs install` once before cloning.
+Test.
