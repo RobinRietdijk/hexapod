@@ -1,0 +1,31 @@
+# The main pipeline. It has no checks of its own: it only decides which child pipelines run.
+#
+# A child pipeline is a file named pipeline-*.yml in this folder. GitHub does not allow another folder.
+# The rules that a child pipeline follows are explained in rules.yml.
+name: Pipeline
+
+on:
+  # Every new or changed pull request. A label also starts it, for the rule manual_on_pull_request.
+  pull_request:
+    types: [opened, reopened, synchronize, labeled]
+  # Add workflow_dispatch here for the first job that is started by hand, and schedule for the first scheduled job.
+
+permissions:
+  contents: read
+
+jobs:
+  # Finds out once which rules apply. The child pipelines get the result.
+  rules:
+    name: Rules
+    uses: ./.github/workflows/rules.yml
+
+  # Checks whether a pull request can be merged.
+  validate:
+    name: Validate
+    needs: rules
+    if: >-
+      needs.rules.outputs.on_pull_request == 'true' ||
+      needs.rules.outputs.never == 'true'
+    uses: ./.github/workflows/pipeline-validate.yml
+    with:
+      rules: ${{ toJSON(needs.rules.outputs) }}
