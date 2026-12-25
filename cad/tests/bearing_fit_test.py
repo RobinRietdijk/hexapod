@@ -22,3 +22,4 @@ ob = bpy.data.objects.new("bearing_fit_test", me); bpy.context.collection.object
 # union via remesh-free boolean: use voxel? simpler: export as-is (overlapping shells are fine for slicers)
 bpy.context.view_layer.objects.active = ob; ob.select_set(True)
 bpy.ops.wm.stl_export(filepath=""+__import__("os").path.abspath("bearing_fit_test_608.stl")+"", export_selected_objects=True)
+# test
