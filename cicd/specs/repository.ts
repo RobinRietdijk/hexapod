@@ -1,51 +1,43 @@
-/** Reads the pages with specs from the repo. Every path is relative to the main folder and has forward slashes. */
+/** Reads files from the repo. Every path is relative to the main folder and has forward slashes. */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const MAIN_FOLDER = join(import.meta.dirname, '../..');
 
-/** The text of pages, by their path. */
+/** The text of every page, by the path of its file. */
 export type Pages = Map<string, string>;
 
-/** A mistake on a page. */
-export interface Problem {
-  path: string;
-  message: string;
+/** Runs a git command in the main folder and returns the lines of its output. */
+function runGit(...gitArguments: string[]): string[] {
+  const output = execFileSync('git', gitArguments, { cwd: MAIN_FOLDER, encoding: 'utf8' });
+  return output.split('\n').filter(line => line !== '');
 }
 
-/** Runs a git command in the main folder and returns its output. */
-function git(...options: string[]): string {
-  return execFileSync('git', options, { cwd: MAIN_FOLDER, encoding: 'utf8' });
+/** Returns whether a file exists. */
+export function fileExists(filePath: string): boolean {
+  const fullPath = join(MAIN_FOLDER, filePath);
+  return existsSync(fullPath) && statSync(fullPath).isFile();
 }
 
-/** Returns the text without its code blocks, and with the same line endings on every computer. */
-export function withoutCode(text: string): string {
-  return text.replaceAll('\r\n', '\n').replace(/^----$.*?^----$/gms, '');
+/** Returns the text of a file, with the same line endings on every computer. */
+export function readTextFile(filePath: string): string {
+  return readFileSync(join(MAIN_FOLDER, filePath), 'utf8').replaceAll('\r\n', '\n');
 }
 
-/** Returns the lines of a text that are not empty. */
-function lines(text: string): string[] {
-  return text.split('\n').filter(Boolean);
-}
-
-/** Returns whether a file or folder exists. */
-export function exists(path: string): boolean {
-  return existsSync(join(MAIN_FOLDER, path));
-}
-
-/** Returns the content of a file. */
-export function readContent(path: string): string {
-  return readFileSync(join(MAIN_FOLDER, path), 'utf8').replaceAll('\r\n', '\n');
-}
-
-/** Returns the files in git that match the patterns, and the new files that git does not ignore. */
+/** Returns the paths of the files that match the patterns: those in git, and new ones that git does not ignore. */
 export function listFiles(...patterns: string[]): string[] {
-  const names = lines(git('ls-files', '-co', '--exclude-standard', '--', ...patterns));
-  return [...new Set(names)].filter(name => exists(name) && statSync(join(MAIN_FOLDER, name)).isFile());
+  const filePaths = runGit('ls-files', '--cached', '--others', '--exclude-standard', '--', ...patterns);
+  return [...new Set(filePaths)].filter(fileExists);
 }
 
-/** Returns the pages with specs, without their code blocks. */
-export function readSpecPages(folder: string): Pages {
-  return new Map(listFiles(`${folder}/*.adoc`).map(path => [path, withoutCode(readContent(path))]));
+/** Returns the text without its code blocks. */
+export function removeCodeBlocks(text: string): string {
+  return text.replace(/^----$.*?^----$/gms, '');
+}
+
+/** Returns the AsciiDoc pages in a folder, without their code blocks. */
+export function readPages(folderPath: string): Pages {
+  const pagePaths = listFiles(`${folderPath}/*.adoc`);
+  return new Map(pagePaths.map(pagePath => [pagePath, removeCodeBlocks(readTextFile(pagePath))]));
 }

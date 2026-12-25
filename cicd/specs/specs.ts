@@ -1,17 +1,19 @@
 /** Checks the pages with specs: the format of every spec, and everything the build of the spec document relies on. */
 import { posix } from 'node:path';
-import type { Pages, Problem } from './repository.ts';
+import type { Pages } from './repository.ts';
 
 export const SPEC_FOLDER = 'documents/spec';
-export const INDEX = `${SPEC_FOLDER}/README.adoc`;
-const STATUSES = ['new', 'active', 'changed', 'dropped'];
-const OVERVIEW_HEADINGS = ['=== Goal of this document', '=== Document structure'];
-const OVERVIEW = '[#document-overview]\n== Document Overview\n';
-const SPEC = new RegExp(
+/** The page with the table of all topics and the list of statuses. */
+export const INDEX_PATH = `${SPEC_FOLDER}/README.adoc`;
+const ALLOWED_STATUSES = ['new', 'active', 'changed', 'dropped'];
+const OVERVIEW_NAME = 'document-overview';
+const OVERVIEW_HEADING = `[#${OVERVIEW_NAME}]\n== Document Overview\n`;
+const OVERVIEW_SUBHEADINGS = ['=== Goal of this document', '=== Document structure'];
+const SPEC_PATTERN = new RegExp(
   String.raw`^\[id=(?<code>\S+?),status=(?<status>\w+),revision=(?<revision>\d{4}-\d\d-\d\d),parents="(?<parents>[^"]*)"\]
 === \k<code>: \S.*
 
-(?<text>\S.*)
+(?<demand>\S.*)
 
 (?:(?!\.History).*\n)+?
 \.History
@@ -21,215 +23,263 @@ const SPEC = new RegExp(
   'gm',
 );
 
-/** One spec, as it is written on its page. */
+/** A mistake on a page. */
+export interface Problem {
+  pagePath: string;
+  message: string;
+}
+
+/** One spec that follows the template. */
 interface Spec {
-  path: string;
+  pagePath: string;
   code: string;
   status: string;
+  /** The date of the last change. */
   revision: string;
-  parents: string[];
-  text: string;
+  /** The codes of the overarching specs. */
+  parentCodes: string[];
+  /** The sentence that says what the robot must do. */
+  demand: string;
+  /** The lines with a date and a change, with the newest at the top. */
   history: string;
 }
 
 /** One row in the table of topics on the index page. */
 interface Topic {
-  file: string;
+  pageFileName: string;
   title: string;
-  code: string;
+  /** The middle part of the codes of its specs, such as MOVE. */
+  topicCode: string;
 }
 
-/** Returns the first group of every place in the text that matches the pattern. */
-function findAll(text: string, pattern: RegExp): string[] {
+/** Returns what the first group of the pattern matches, for every match in the text. */
+function findFirstGroups(text: string, pattern: RegExp): string[] {
   return [...text.matchAll(pattern)].map(match => match[1] ?? '');
 }
 
-/** Returns the specs on a page that follow the template. */
-function specsOn(path: string, text: string): Spec[] {
-  return [...text.matchAll(SPEC)].map(({ groups = {} }) => {
-    const part = (name: string) => groups[name] ?? '';
-    return {
-      path,
-      code: part('code'),
-      status: part('status'),
-      revision: part('revision'),
-      parents: part('parents').split(/,\s*/).filter(Boolean),
-      text: part('text'),
-      history: part('history'),
-    };
-  });
-}
-
-/** Returns the specs on all pages that follow the template. */
-function allSpecs(pages: Pages): Spec[] {
-  return [...pages].flatMap(([path, text]) => specsOn(path, text));
-}
-
-/** Returns the codes in the headings of the specs on a page, also of specs that do not follow the template. */
-function codesOn(text: string): string[] {
-  return findAll(text, /^=== (HEX\.[^:\s]+)/gm);
-}
-
 /** Returns every value that is in the list more than once. */
-function duplicates(values: string[]): string[] {
+function findDuplicates(values: string[]): string[] {
   return [...new Set(values.filter((value, index) => values.indexOf(value) !== index))];
 }
 
 /** Returns whether a date, written as YYYY-MM-DD, exists. */
-function isDate(text: string): boolean {
-  const date = new Date(`${text}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
+function isExistingDate(dateText: string): boolean {
+  const date = new Date(`${dateText}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(dateText);
+}
+
+/** Returns the specs on one page that follow the template. */
+function readSpecsOnPage(pagePath: string, pageText: string): Spec[] {
+  return [...pageText.matchAll(SPEC_PATTERN)].map(({ groups = {} }) => ({
+    pagePath,
+    code: groups.code ?? '',
+    status: groups.status ?? '',
+    revision: groups.revision ?? '',
+    parentCodes: (groups.parents ?? '').split(/,\s*/).filter(parentCode => parentCode !== ''),
+    demand: groups.demand ?? '',
+    history: groups.history ?? '',
+  }));
+}
+
+/** Returns the codes in the headings of all specs on a page, also of specs that do not follow the template. */
+function findSpecCodes(pageText: string): string[] {
+  return findFirstGroups(pageText, /^=== (HEX\.[^:\s]+)/gm);
+}
+
+/** Returns the text of the first chapter of a page. */
+function firstChapter(pageText: string): string {
+  return pageText.split(/^== /m)[1] ?? '';
+}
+
+/** Returns the rows in the table of topics on the index page. */
+function readTopics(indexText: string): Topic[] {
+  const rows = indexText.matchAll(/^\| xref:([^[]+)\[(.+)\]\n\| .+\n\| `(\w+)`$/gm);
+  return [...rows].map(([, pageFileName = '', title = '', topicCode = '']) => ({ pageFileName, title, topicCode }));
 }
 
 /** Finds mistakes in one spec. */
 function checkSpec(spec: Spec): string[] {
-  const dates = findAll(spec.history, /^([\d-]+)::/gm);
-  const problems: string[] = [];
-  if (!spec.text.includes('*must')) problems.push('no must in the spec');
-  if (!STATUSES.includes(spec.status)) problems.push(`unknown status '${spec.status}'`);
-  if (spec.revision !== dates[0]) problems.push(`revision ${spec.revision} is not at the top of the history`);
-  problems.push(...dates.filter(date => !isDate(date)).map(date => `date ${date} does not exist`));
-  if (spec.parents.includes(spec.code)) problems.push('is its own overarching spec');
-  return problems.map(problem => `${spec.code}: ${problem}`);
+  const historyDates = findFirstGroups(spec.history, /^([\d-]+)::/gm);
+  const impossibleDates = historyDates.filter(dateText => !isExistingDate(dateText));
+  const messages = impossibleDates.map(dateText => `date ${dateText} does not exist`);
+  if (!spec.demand.includes('*must')) messages.push('no must in the spec');
+  if (!ALLOWED_STATUSES.includes(spec.status)) messages.push(`unknown status '${spec.status}'`);
+  if (spec.revision !== historyDates[0]) messages.push(`revision ${spec.revision} is not at the top of the history`);
+  if (spec.parentCodes.includes(spec.code)) messages.push('is its own overarching spec');
+  return messages.map(message => `${spec.code}: ${message}`);
 }
 
-/** Finds everything on a page that the build leaves out of the document or shows in the wrong place. */
-function checkStructure(page: string): string[] {
-  const problems: string[] = [];
-  if (!/^= \S/.test(page)) problems.push('the first line must be the title of the page');
-  const text = page.replace(/^ifdef::.*?^endif::\[\]$/gms, '');
-  const start = text.split(OVERVIEW)[0] ?? '';
-  if (start === text || /^==+ /m.test(start)) {
-    problems.push('the Document Overview must be the first chapter, with the name [#document-overview]');
-  } else if (/^(?!= |:\w+: )\S/m.test(start)) {
-    problems.push('text before the Document Overview is not shown in the document');
+/** Finds a missing title or Document Overview, and text before the overview, which the build leaves out. */
+function checkStartOfPage(pageText: string): string[] {
+  const messages: string[] = [];
+  if (!/^= \S/.test(pageText)) messages.push('the first line must be the title of the page');
+  const textWithoutGitHubNote = pageText.replace(/^ifdef::.*?^endif::\[\]$/gms, '');
+  const [textBeforeOverview = '', textAfterOverview] = textWithoutGitHubNote.split(OVERVIEW_HEADING);
+  if (textAfterOverview === undefined || /^==+ /m.test(textBeforeOverview)) {
+    messages.push(`the Document Overview must be the first chapter, with the name [#${OVERVIEW_NAME}]`);
+  } else if (/^(?!= |:\w+: )\S/m.test(textBeforeOverview)) {
+    messages.push('text before the Document Overview is not shown in the document');
   }
-  const missing = OVERVIEW_HEADINGS.filter(heading => !text.includes(`\n${heading}\n`));
-  problems.push(...missing.map(heading => `missing heading: ${heading}`));
-  for (const [, name = '', title, nextLine = ''] of text.matchAll(/^(.*)\n== (.+)\n\s*(.*)/gm)) {
-    if (!/^\[#[\w-]+\]$/.test(name)) problems.push(`chapter '${title}' has no name, such as [#name], on the line above it`);
-    if (!/^(=== |\[id=)/.test(nextLine)) problems.push(`text directly under chapter '${title}' is not shown in the document`);
-  }
-  for (const [, code, heading = ''] of text.matchAll(/^\[id=([^,\]]+).*\]\n(.*)/gm)) {
-    if (!heading.startsWith(`=== ${code}: `)) problems.push(`${code}: the next line must be '=== ${code}: Short description'`);
-  }
-  for (const code of findAll(text, /^(?:==|====+) (HEX\.[^:\s]+)/gm)) {
-    problems.push(`${code}: the heading of a spec must start with ===`);
-  }
-  return problems;
+  const missingSubheadings = OVERVIEW_SUBHEADINGS.filter(subheading => !pageText.includes(`\n${subheading}\n`));
+  return [...messages, ...missingSubheadings.map(subheading => `missing heading: ${subheading}`)];
 }
 
-/** Finds links on a page to a file or chapter that does not exist. */
-export function checkLinks(path: string, text: string, exists: (path: string) => boolean): Problem[] {
-  const files = findAll(text, /(?:xref|link):([^[\s]+)\[/g).filter(link => !/^[a-z]+:/.test(link));
-  const chapters = findAll(text, /<<([^,>]+)/g);
-  return [
-    ...files.filter(file => !exists(posix.join(posix.dirname(path), file))).map(file => `broken link: ${file}`),
-    ...chapters.filter(name => !text.includes(`[#${name}]\n`)).map(name => `link to a missing chapter: ${name}`),
-  ].map(message => ({ path, message }));
-}
-
-/** Returns the rows in the table of topics on the index page. */
-function topicsIn(index: string): Topic[] {
-  const rows = index.matchAll(/^\| xref:([^[]+)\[(.+)\]\n\| .+\n\| `(\w+)`$/gm);
-  return [...rows].map(([, file = '', title = '', code = '']) => ({ file, title, code }));
-}
-
-/** Finds mistakes on the page of one topic. */
-function checkTopic(path: string, text: string, topics: Topic[]): string[] {
-  const topic = topics.find(row => row.file === posix.basename(path));
-  if (!topic) return [`not in the table of ${INDEX}`];
-  const problems: string[] = [];
-  if (!text.startsWith(`= ${topic.title}\n`)) problems.push(`the title must be '${topic.title}', as in the table of ${INDEX}`);
-  if (!/^:goal: \S/m.test(text)) problems.push("no goal under the title, such as ':goal: how the robot must move'");
-  const overview = text.split(/^== /m)[1] ?? '';
-  if (codesOn(overview).length) problems.push('a spec in the Document Overview is not shown in the document');
-  const expected = new RegExp(`^HEX\\.${topic.code}\\.\\d{3}$`);
-  for (const code of codesOn(text)) {
-    if (!expected.test(code)) problems.push(`${code}: a code on this page must look like HEX.${topic.code}.001`);
+/** Finds chapters without a name, and text directly under a chapter heading, which the build leaves out. */
+function checkChapters(pageText: string): string[] {
+  const messages: string[] = [];
+  const chapters = pageText.matchAll(/^(.*)\n== (.+)\n\s*(.*)/gm);
+  for (const [, lineAbove = '', chapterTitle, firstLine = ''] of chapters) {
+    if (!/^\[#[\w-]+\]$/.test(lineAbove)) {
+      messages.push(`chapter '${chapterTitle}' has no name, such as [#name], on the line above it`);
+    }
+    if (!/^(=== |\[id=)/.test(firstLine)) {
+      messages.push(`text directly under chapter '${chapterTitle}' is not shown in the document`);
+    }
   }
-  return problems;
+  return messages;
+}
+
+/** Finds headings of specs without their code or at the wrong level. */
+function checkSpecHeadings(pageText: string): string[] {
+  const messages: string[] = [];
+  for (const [, specCode, nextLine = ''] of pageText.matchAll(/^\[id=([^,\]]+).*\]\n(.*)/gm)) {
+    if (!nextLine.startsWith(`=== ${specCode}: `)) {
+      messages.push(`${specCode}: the next line must be '=== ${specCode}: Short description'`);
+    }
+  }
+  const codesAtWrongLevel = findFirstGroups(pageText, /^(?:==|====+) (HEX\.[^:\s]+)/gm);
+  return [...messages, ...codesAtWrongLevel.map(specCode => `${specCode}: the heading of a spec must start with ===`)];
+}
+
+/** Finds mistakes that only a page of a topic can have, such as a title that differs from the table on the index page. */
+function checkTopicPage(pagePath: string, pageText: string, topics: Topic[]): string[] {
+  const topic = topics.find(({ pageFileName }) => pageFileName === posix.basename(pagePath));
+  if (!topic) return [`not in the table of ${INDEX_PATH}`];
+  const messages: string[] = [];
+  if (!pageText.startsWith(`= ${topic.title}\n`)) {
+    messages.push(`the title must be '${topic.title}', as in the table of ${INDEX_PATH}`);
+  }
+  if (!/^:goal: \S/m.test(pageText)) messages.push("no goal under the title, such as ':goal: how the robot must move'");
+  if (findSpecCodes(firstChapter(pageText)).length > 0) {
+    messages.push('a spec in the Document Overview is not shown in the document');
+  }
+  const allowedCode = new RegExp(`^HEX\\.${topic.topicCode}\\.\\d{3}$`);
+  const wrongCodes = findSpecCodes(pageText).filter(specCode => !allowedCode.test(specCode));
+  return [...messages, ...wrongCodes.map(code => `${code}: a code on this page must look like HEX.${topic.topicCode}.001`)];
 }
 
 /** Finds mistakes on the index page: in its links to the topics and its list of statuses. */
-function checkIndex(index: string, topics: Topic[]): string[] {
-  const links = findAll(index.split(/^== /m)[1] ?? '', /xref:([^[]+)\[/g);
-  const problems = duplicates(links).map(file => `more than one link to ${file} in the Document Overview`);
-  for (const file of new Set(links)) {
-    if (!topics.some(topic => topic.file === file)) {
-      problems.push(`the row of ${file} in the table must have a title, a topic and a code`);
+function checkIndexPage(indexText: string, topics: Topic[]): string[] {
+  const linkedFileNames = findFirstGroups(firstChapter(indexText), /xref:([^[]+)\[/g);
+  const messages = findDuplicates(linkedFileNames).map(fileName => `more than one link to ${fileName} in the Document Overview`);
+  for (const fileName of new Set(linkedFileNames)) {
+    if (!topics.some(({ pageFileName }) => pageFileName === fileName)) {
+      messages.push(`the row of ${fileName} in the table must have a title, a topic and a code`);
     }
   }
-  const statuses = findAll(index, /^(\w.*?):: /gm).map(status => status.toLowerCase());
-  if (statuses.join() !== STATUSES.join()) {
-    problems.push(`the only list with '::' must be the statuses ${STATUSES.join(', ')}, but it has: ${statuses.join(', ')}`);
+  const listedStatuses = findFirstGroups(indexText, /^(\w.*?):: /gm).map(status => status.toLowerCase()).join(', ');
+  const expectedStatuses = ALLOWED_STATUSES.join(', ');
+  if (listedStatuses !== expectedStatuses) {
+    messages.push(`the only list with '::' must be the statuses ${expectedStatuses}, but it has: ${listedStatuses}`);
   }
-  if (codesOn(index).length) problems.push('a spec must be on the page of its topic');
-  return problems;
+  if (findSpecCodes(indexText).length > 0) messages.push('a spec must be on the page of its topic');
+  return messages;
 }
 
 /** Finds names that two chapters in the document with all specs share. */
 function checkChapterNames(pages: Pages): Problem[] {
-  const names = [...pages].flatMap(([path, text]) => {
-    const chapters = findAll(text, /^\[#([\w-]+)\]\n== /gm);
-    if (path === INDEX) return chapters;
+  const namesInDocument = [...pages].flatMap(([pagePath, pageText]) => {
+    const chapterNames = findFirstGroups(pageText, /^\[#([\w-]+)\]\n== /gm);
+    if (pagePath === INDEX_PATH) return chapterNames;
     // Of a topic, the document leaves out the Document Overview, and the name of a chapter that is the only one.
-    const shown = chapters.filter(name => name !== 'document-overview');
-    return [posix.basename(path, '.adoc'), ...(shown.length > 1 ? shown : [])];
+    const namesAfterOverview = chapterNames.filter(chapterName => chapterName !== OVERVIEW_NAME);
+    const topicName = posix.basename(pagePath, '.adoc');
+    return namesAfterOverview.length > 1 ? [topicName, ...namesAfterOverview] : [topicName];
   });
-  return duplicates(names).map(name => ({ path: INDEX, message: `two chapters in the document have the name '${name}'` }));
+  return findDuplicates(namesInDocument).map(chapterName => ({
+    pagePath: INDEX_PATH,
+    message: `two chapters in the document have the name '${chapterName}'`,
+  }));
 }
 
-/** Finds active specs with a spec below them that is new or changed. */
-function checkOverarching(specs: Spec[]): Problem[] {
-  return specs.filter(parent => parent.status === 'active').flatMap(parent => {
-    const unfinished = specs.filter(spec => spec.parents.includes(parent.code) && ['new', 'changed'].includes(spec.status));
-    return unfinished.map(({ code, status }) => ({
-      path: parent.path,
-      message: `${parent.code}: can't be active, because ${code} is ${status}`,
+/** Finds active overarching specs with a spec below them that is new or changed. */
+function checkOverarchingSpecs(specs: Spec[]): Problem[] {
+  const activeSpecs = specs.filter(spec => spec.status === 'active');
+  const unfinishedSpecs = specs.filter(spec => spec.status === 'new' || spec.status === 'changed');
+  return activeSpecs.flatMap(activeSpec => {
+    const unfinishedChildren = unfinishedSpecs.filter(spec => spec.parentCodes.includes(activeSpec.code));
+    return unfinishedChildren.map(child => ({
+      pagePath: activeSpec.pagePath,
+      message: `${activeSpec.code}: can't be active, because ${child.code} is ${child.status}`,
     }));
   });
 }
 
-/** Finds codes that are used twice, that do not follow the template, or that do not exist. */
-function checkCodes(pages: Pages, specs: Spec[]): Problem[] {
+/** Finds codes that are used twice, and specs that do not follow the template. */
+function checkSpecCodes(pages: Pages, specs: Spec[]): Problem[] {
   const problems: Problem[] = [];
-  const known = new Set<string>();
-  for (const [path, text] of pages) {
-    for (const code of codesOn(text)) {
-      if (known.has(code)) problems.push({ path, message: `${code}: code is used twice` });
-      known.add(code);
-      if (!specs.some(spec => spec.path === path && spec.code === code)) {
-        problems.push({ path, message: `${code}: does not follow the template in ${INDEX}` });
+  const earlierCodes = new Set<string>();
+  for (const [pagePath, pageText] of pages) {
+    for (const specCode of findSpecCodes(pageText)) {
+      if (earlierCodes.has(specCode)) problems.push({ pagePath, message: `${specCode}: code is used twice` });
+      earlierCodes.add(specCode);
+      const followsTemplate = specs.some(spec => spec.pagePath === pagePath && spec.code === specCode);
+      if (!followsTemplate) {
+        problems.push({ pagePath, message: `${specCode}: does not follow the template in ${INDEX_PATH}` });
       }
     }
-  }
-  for (const { path, code, parents } of specs) {
-    const missing = parents.filter(parent => !known.has(parent));
-    problems.push(...missing.map(parent => ({ path, message: `${code}: ${parent} does not exist` })));
   }
   return problems;
 }
 
-/** Returns the number of different codes on the pages. */
-export function countSpecs(pages: Pages): number {
-  return new Set([...pages.values()].flatMap(codesOn)).size;
+/** Finds overarching specs that do not exist. */
+function checkParentCodes(pages: Pages, specs: Spec[]): Problem[] {
+  const existingCodes = [...pages.values()].flatMap(findSpecCodes);
+  return specs.flatMap(({ pagePath, code, parentCodes }) => {
+    const missingCodes = parentCodes.filter(parentCode => !existingCodes.includes(parentCode));
+    return missingCodes.map(missingCode => ({ pagePath, message: `${code}: ${missingCode} does not exist` }));
+  });
 }
 
-/** Finds all mistakes in the pages with specs, which include the index page. */
-export function checkSpecs(pages: Pages): Problem[] {
-  const index = pages.get(INDEX) ?? '';
-  const topics = topicsIn(index);
-  const specs = allSpecs(pages);
-  const messages = (path: string, text: string) => [
-    ...checkStructure(text),
-    ...(path === INDEX ? checkIndex(text, topics) : checkTopic(path, text, topics)),
-    ...specsOn(path, text).flatMap(checkSpec),
-  ];
+/** Finds links on a page to a file or chapter that does not exist. */
+export function checkLinks(pagePath: string, pageText: string, fileExists: (filePath: string) => boolean): Problem[] {
+  const isWebAddress = (link: string) => /^[a-z]+:/.test(link);
+  const pathFromMainFolder = (link: string) => posix.join(posix.dirname(pagePath), link);
+  const fileLinks = findFirstGroups(pageText, /(?:xref|link):([^[\s]+)\[/g).filter(link => !isWebAddress(link));
+  const brokenLinks = fileLinks.filter(link => !fileExists(pathFromMainFolder(link)));
+  const linkedChapters = findFirstGroups(pageText, /<<([^,>]+)/g);
+  const missingChapters = linkedChapters.filter(chapterName => !pageText.includes(`[#${chapterName}]\n`));
   return [
-    ...[...pages].flatMap(([path, text]) => messages(path, text).map(message => ({ path, message }))),
-    ...checkCodes(pages, specs),
+    ...brokenLinks.map(link => ({ pagePath, message: `broken link: ${link}` })),
+    ...missingChapters.map(chapterName => ({ pagePath, message: `link to a missing chapter: ${chapterName}` })),
+  ];
+}
+
+/** Returns the number of different codes on the pages. */
+export function countSpecs(pages: Pages): number {
+  return new Set([...pages.values()].flatMap(findSpecCodes)).size;
+}
+
+/** Finds all mistakes in the pages, which must include the index page. */
+export function checkSpecs(pages: Pages): Problem[] {
+  const topics = readTopics(pages.get(INDEX_PATH) ?? '');
+  const specs = [...pages].flatMap(([pagePath, pageText]) => readSpecsOnPage(pagePath, pageText));
+  const pageProblems = [...pages].flatMap(([pagePath, pageText]) => {
+    const isIndexPage = pagePath === INDEX_PATH;
+    const messages = [
+      ...checkStartOfPage(pageText),
+      ...checkChapters(pageText),
+      ...checkSpecHeadings(pageText),
+      ...(isIndexPage ? checkIndexPage(pageText, topics) : checkTopicPage(pagePath, pageText, topics)),
+    ];
+    return messages.map(message => ({ pagePath, message }));
+  });
+  return [
+    ...pageProblems,
+    ...specs.flatMap(spec => checkSpec(spec).map(message => ({ pagePath: spec.pagePath, message }))),
+    ...checkSpecCodes(pages, specs),
+    ...checkParentCodes(pages, specs),
     ...checkChapterNames(pages),
-    ...checkOverarching(specs),
+    ...checkOverarchingSpecs(specs),
   ];
 }

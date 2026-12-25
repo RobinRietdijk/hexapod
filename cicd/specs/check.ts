@@ -1,27 +1,34 @@
 /** Checks the pages with specs, prints the problems and fails when there are any. */
 import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
-import { exists, listFiles, readContent, readSpecPages, type Problem } from './repository.ts';
-import { checkLinks, checkSpecs, countSpecs, SPEC_FOLDER } from './specs.ts';
+import { fileExists, listFiles, readPages, readTextFile } from './repository.ts';
+import { checkLinks, checkSpecs, countSpecs, SPEC_FOLDER, type Problem } from './specs.ts';
 
-/** Finds out whether the built spec document is made from the current text. */
-function checkSpecDocument(): Problem[] {
-  const build = `${SPEC_FOLDER}/build`;
-  const sources = listFiles(`${SPEC_FOLDER}/*.adoc`, ...['ts', 'js', 'css', 'json', 'svg'].map(type => `${build}/*.${type}`));
-  const hash = createHash('sha256');
-  const byName = (a: string, b: string) => (posix.basename(a) < posix.basename(b) ? -1 : 1);
-  for (const source of sources.sort(byName)) hash.update(readContent(source));
-  const path = `${SPEC_FOLDER}/specification.html`;
-  if (readContent(path).includes(hash.digest('hex'))) return [];
-  return [{ path, message: 'out of date, run: pnpm build-spec' }];
+const BUILD_FOLDER = `${SPEC_FOLDER}/build`;
+const WEB_PAGE_PATH = `${SPEC_FOLDER}/specification.html`;
+
+/** Orders two files by their name, without their folder. */
+function compareFileNames(firstPath: string, secondPath: string): number {
+  return posix.basename(firstPath) < posix.basename(secondPath) ? -1 : 1;
 }
 
-const pages = readSpecPages(SPEC_FOLDER);
+/** Finds out whether the web page with all specs was built from the current files. The build puts their fingerprint in it. */
+function checkWebPageIsCurrent(): Problem[] {
+  const buildFilePatterns = ['ts', 'js', 'css', 'json', 'svg'].map(extension => `${BUILD_FOLDER}/*.${extension}`);
+  const sourcePaths = listFiles(`${SPEC_FOLDER}/*.adoc`, ...buildFilePatterns).sort(compareFileNames);
+  const hash = createHash('sha256');
+  for (const sourcePath of sourcePaths) hash.update(readTextFile(sourcePath));
+  const fingerprint = hash.digest('hex');
+  if (readTextFile(WEB_PAGE_PATH).includes(fingerprint)) return [];
+  return [{ pagePath: WEB_PAGE_PATH, message: 'out of date, run: pnpm build-spec' }];
+}
+
+const pages = readPages(SPEC_FOLDER);
 const problems = [
   ...checkSpecs(pages),
-  ...[...pages].flatMap(([path, text]) => checkLinks(path, text, exists)),
-  ...checkSpecDocument(),
+  ...[...pages].flatMap(([pagePath, pageText]) => checkLinks(pagePath, pageText, fileExists)),
+  ...checkWebPageIsCurrent(),
 ];
-for (const { path, message } of problems) console.log(`${path}: ${message}`);
+for (const { pagePath, message } of problems) console.log(`${pagePath}: ${message}`);
 console.log(`${pages.size} pages, ${countSpecs(pages)} specs, ${problems.length} problems`);
-process.exitCode = problems.length ? 1 : 0;
+process.exitCode = problems.length > 0 ? 1 : 0;
