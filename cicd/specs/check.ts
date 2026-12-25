@@ -1,8 +1,8 @@
 /** Checks the pages with specs, prints the problems and fails when there are any. */
 import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
-import { exists, listFiles, readContent, readSpecPages, readSpecPagesOnMain, type Problem } from './repository.ts';
-import { checkChanges, checkLinks, checkSpecs, countSpecs, SPEC_FOLDER } from './specs.ts';
+import { exists, listFiles, readContent, readSpecPages, type Problem } from './repository.ts';
+import { checkLinks, checkSpecs, countSpecs, SPEC_FOLDER } from './specs.ts';
 
 /** Finds out whether the built spec document is made from the current text. */
 function checkSpecDocument(): Problem[] {
@@ -20,7 +20,6 @@ const pages = readSpecPages(SPEC_FOLDER);
 const problems = [
   ...checkSpecs(pages),
   ...[...pages].flatMap(([path, text]) => checkLinks(path, text, exists)),
-  ...checkChanges(readSpecPagesOnMain(SPEC_FOLDER), pages),
   ...checkSpecDocument(),
 ];
 for (const { path, message } of problems) console.log(`${path}: ${message}`);

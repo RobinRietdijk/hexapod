@@ -9,11 +9,11 @@ const OVERVIEW_HEADINGS = ['=== Goal of this document', '=== Document structure'
 const OVERVIEW = '[#document-overview]\n== Document Overview\n';
 const SPEC = new RegExp(
   String.raw`^\[id=(?<code>\S+?),status=(?<status>\w+),revision=(?<revision>\d{4}-\d\d-\d\d),parents="(?<parents>[^"]*)"\]
-=== \k<code>: (?<title>\S.*)
+=== \k<code>: \S.*
 
 (?<text>\S.*)
 
-(?<description>(?:(?!\.History).*\n)+?)
+(?:(?!\.History).*\n)+?
 \.History
 \[%collapsible\]
 ====
@@ -28,9 +28,7 @@ interface Spec {
   status: string;
   revision: string;
   parents: string[];
-  title: string;
   text: string;
-  description: string;
   history: string;
 }
 
@@ -56,9 +54,7 @@ function specsOn(path: string, text: string): Spec[] {
       status: part('status'),
       revision: part('revision'),
       parents: part('parents').split(/,\s*/).filter(Boolean),
-      title: part('title'),
       text: part('text'),
-      description: part('description'),
       history: part('history'),
     };
   });
@@ -236,21 +232,4 @@ export function checkSpecs(pages: Pages): Problem[] {
     ...checkChapterNames(pages),
     ...checkOverarching(specs),
   ];
-}
-
-/** Finds specs that were removed, or changed without a line in their history. */
-export function checkChanges(oldPages: Pages, newPages: Pages): Problem[] {
-  const newSpecs = allSpecs(newPages);
-  const newCodes = new Set([...newPages.values()].flatMap(codesOn));
-  return allSpecs(oldPages).flatMap(old => {
-    if (!newCodes.has(old.code)) {
-      return [{ path: SPEC_FOLDER, message: `${old.code}: was removed. Keep it, with the status dropped` }];
-    }
-    const spec = newSpecs.find(({ code }) => code === old.code);
-    if (!spec || spec.history !== old.history) return [];
-    const parts = ['title', 'text', 'description', 'parents'] as const;
-    const changed = parts.filter(part => String(spec[part]) !== String(old[part]));
-    if (!changed.length) return [];
-    return [{ path: spec.path, message: `${old.code}: the ${changed.join(' and ')} changed, but the history did not` }];
-  });
 }

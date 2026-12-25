@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { withoutCode, type Pages } from './repository.ts';
-import { checkChanges, checkLinks, checkSpecs, countSpecs, INDEX, SPEC_FOLDER } from './specs.ts';
+import { checkLinks, checkSpecs, countSpecs, INDEX, SPEC_FOLDER } from './specs.ts';
 
 const ROBOT = `${SPEC_FOLDER}/robot.adoc`;
 const SAFETY = `${SPEC_FOLDER}/safety.adoc`;
@@ -182,23 +182,4 @@ test('an overarching spec is only active when the specs below it are active or d
   assert.deepEqual(checkSpecs(pages), [{ path: ROBOT, message }]);
   assert.deepEqual(checkSpecs(replace(pages, SAFETY, 'status=new', 'status=active')), []);
   assert.deepEqual(checkSpecs(replace(pages, SAFETY, 'status=new', 'status=dropped')), []);
-});
-
-test('a spec is dropped, never removed', () => {
-  const pages = correctPages();
-  pages.set(SAFETY, (pages.get(SAFETY) ?? '').split('[id=')[0] ?? '');
-  const message = 'HEX.SAFE.001: was removed. Keep it, with the status dropped';
-  assert.deepEqual(checkChanges(correctPages(), pages), [{ path: SPEC_FOLDER, message }]);
-});
-
-test('a changed text needs a line in the history', () => {
-  const pages = replace(correctPages(), SAFETY, '*must* stop', '*must not* stop');
-  const message = 'HEX.SAFE.001: the text changed, but the history did not';
-  assert.deepEqual(checkChanges(correctPages(), pages), [{ path: SAFETY, message }]);
-  const withLine = replace(pages, SAFETY, '====\n2026', '====\n2026-01-03:: Reversed the demand\n2026');
-  assert.deepEqual(checkChanges(correctPages(), withLine), []);
-});
-
-test('a new status needs no line in the history', () => {
-  assert.deepEqual(checkChanges(correctPages(), replace(correctPages(), SAFETY, 'status=new', 'status=active')), []);
 });

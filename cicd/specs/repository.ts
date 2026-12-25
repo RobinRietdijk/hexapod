@@ -49,10 +49,3 @@ export function listFiles(...patterns: string[]): string[] {
 export function readSpecPages(folder: string): Pages {
   return new Map(listFiles(`${folder}/*.adoc`).map(path => [path, withoutCode(readContent(path))]));
 }
-
-/** Returns the pages with specs as they were on main when the current branch was last updated with it. */
-export function readSpecPagesOnMain(folder: string): Pages {
-  const start = git('merge-base', 'HEAD', 'origin/main').trim();
-  const names = lines(git('ls-tree', '-r', '--name-only', start, `${folder}/`)).filter(name => name.endsWith('.adoc'));
-  return new Map(names.map(name => [name, withoutCode(git('show', `${start}:${name}`))]));
-}

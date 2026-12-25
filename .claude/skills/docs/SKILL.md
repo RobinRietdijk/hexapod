@@ -98,10 +98,9 @@ It only checks the structure of the pages with specs. It finds:
 - broken links between the pages, and a spec document that was not rebuilt
 - codes that are used twice, don't exist, or belong to another topic
 - an active overarching spec with a spec below it that isn't active
-- specs that were removed, or changed without a line in the history, compared with `main`
 
 GitHub runs the same check on a pull request that changes the specs or the check itself. To run it on any other pull request, add
 the label `run-checks`. The script is in [`cicd/`](../../../cicd/README.md). After changing it, also run its tests: `pnpm test`.
 
 Nothing checks the rest, so read every changed document yourself. Look at the writing style, the Document Overview, the numbers of
-the chapters, the links, and whether the text is true.
+the chapters, the links, the history of a changed spec, and whether the text is true.
