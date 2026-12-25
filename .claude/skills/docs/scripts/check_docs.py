@@ -1,6 +1,5 @@
 """Checks the links, the format of the specs and the tone of the documents. Run it from the main folder of the repo."""
 
-import hashlib
 import re
 import subprocess
 import sys
@@ -123,19 +122,13 @@ def check_specs(pages):
 
 
 def check_spec_document(pages):
-    """Returns the problems with the built document: a page that is not included, or a document that was not rebuilt."""
+    """Returns a problem for every page that the built document does not include."""
     index = SPECS / "README.adoc"
     problems = [
         (page, f"not in the table of {index}")
         for page in pages
         if page != index and f"| xref:{page.name}[" not in read_text(index)
     ]
-    build = SPECS / "build"
-    sources = pages + [path for path in build.iterdir() if path.suffix in (".ts", ".js", ".css", ".json", ".svg")]
-    content = b"".join(path.read_bytes().replace(b"\r\n", b"\n") for path in sorted(sources, key=lambda path: path.name))
-    document = SPECS / "specification.html"
-    if hashlib.sha256(content).hexdigest() not in document.read_text(encoding="utf-8"):
-        problems.append((document, f"out of date, run: npm run build --prefix {build}"))
     return problems
 
 

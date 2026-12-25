@@ -71,8 +71,12 @@ A new topic gets its own `.adoc` page. Copy the start of an existing page, and a
 
 ## Building the spec document
 
-The text is in the `.adoc` pages in `documents/spec/`. Never edit `specification.html` or `specification.pdf`: they are built from
-the text. After every change to a page or to `documents/spec/build/`, build them again and commit them with the change:
+The text is in the `.adoc` pages in `documents/spec/`. GitHub builds the web page and the PDF from it:
+
+- **On every pull request:** they are attached to the run of the *Spec document* check, under *Artifacts*. A failed build is a failed check.
+- **After every merge to `main`:** they replace the files on the release *Latest spec*, which the READMEs link to.
+
+Never commit the built files. To build them yourself, in `out/spec/`, which Git ignores:
 
 ```bash
 npm ci --prefix documents/spec/build
@@ -80,8 +84,8 @@ npm run build --prefix documents/spec/build
 ```
 
 The build needs Node.js. The first time, also run `npx playwright install chromium` in `documents/spec/build/`, for the browser that
-makes the PDF. Add `-- --separate` to the last command to also get a document per topic, in `out/spec/`. Git ignores that folder.
-Look at the web page and the PDF after changing a style or template.
+makes the PDF. Add `-- --separate` to the last command to also get a document per topic. Look at the web page and the PDF after
+changing a style or template.
 
 ## Check
 
@@ -92,4 +96,4 @@ python3 .claude/skills/docs/scripts/check_docs.py
 ```
 
 It finds broken links, missing Document Overviews, wrong chapter numbers, incomplete specs, codes that are used twice or don't exist,
-pages missing from the spec document, a spec document that was not rebuilt, and informal words. It can't see whether the text is true, so read that yourself.
+pages missing from the spec document, and informal words. It can't see whether the text is true, so read that yourself.

@@ -5,6 +5,3 @@
 *.zip   filter=lfs diff=lfs merge=lfs -text
 *.png   filter=lfs diff=lfs merge=lfs -text
 *.jpg   filter=lfs diff=lfs merge=lfs -text
-# The spec document is kept out of LFS, so that it can be read without it.
-documents/spec/specification.pdf -text -diff linguist-generated
-documents/spec/specification.html -text -diff linguist-generated
