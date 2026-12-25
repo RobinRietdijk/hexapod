@@ -6,28 +6,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+from check_specs import SPECS, check_changes, check_specs, pages_on_main, read_text
+
 DOCUMENTS = Path("documents")
-SPECS = DOCUMENTS / "spec"
-STATUSES = ["new", "active", "changed", "dropped"]
 INFORMAL = r"\b(?:we|us|our|you|your|let's|\w+n't|\w+'(?:re|ll|ve))\b"
-SPEC = re.compile(
-    r'''^\[id=(?P<code>\S+?),status=(?P<status>\w+),revision=(?P<revision>\d{4}-\d\d-\d\d),parents="(?P<parents>[^"]*)"\]
-=== (?P=code): \S.*
-
-(?P<text>\S.*)
-
-(?P<description>(?:(?!\.History).*\n)+?)
-\.History
-\[%collapsible\]
-====
-(?P<history>(?:\d{4}-\d\d-\d\d:: .+\n)+)====$''',
-    re.M,
-)
-
-
-def read_text(path):
-    """Returns the text of a page without its code blocks."""
-    return re.sub(r"```.*?```|^----$.*?^----$", "", path.read_text(encoding="utf-8"), flags=re.S | re.M)
 
 
 def heading_anchors(path):
@@ -94,49 +76,15 @@ def check_tone(path):
     return [f"informal word: {word}" for word in re.findall(INFORMAL, text, re.I)]
 
 
-def check_specs(pages):
-    """Returns the number of specs, and the problems in them as pairs of a page and a problem."""
-    problems = []
-    parents = {}
-    for path in pages:
-        text = read_text(path)
-        specs = {spec["code"]: spec for spec in SPEC.finditer(text)}
-        headings = re.findall(r"^=== (HEX\.[^:\s]+)", text, re.M)
-        for code in headings:
-            if code in parents:
-                problems.append((path, f"{code}: code is used twice"))
-            parents[code] = []
-            if code not in specs:
-                problems.append((path, f"{code}: does not follow the template in {SPECS / 'README.adoc'}"))
-                continue
-            spec = specs[code]
-            parents[code] = [(path, parent) for parent in re.split(r",\s*", spec["parents"]) if parent]
-            if "*must" not in spec["text"]:
-                problems.append((path, f"{code}: no must in the spec"))
-            if spec["status"] not in STATUSES:
-                problems.append((path, f"{code}: unknown status '{spec['status']}'"))
-            if not spec["history"].startswith(spec["revision"]):
-                problems.append((path, f"{code}: revision {spec['revision']} is not at the top of the history"))
-    for code, links in parents.items():
-        problems += [(path, f"{code}: {parent} does not exist") for path, parent in links if parent not in parents]
-    return len(parents), problems
-
-
 def check_spec_document(pages):
-    """Returns the problems with the built document: a page that is not included, or a document that was not rebuilt."""
-    index = SPECS / "README.adoc"
-    problems = [
-        (page, f"not in the table of {index}")
-        for page in pages
-        if page != index and f"| xref:{page.name}[" not in read_text(index)
-    ]
+    """Returns a problem when the built document is not made from the current text."""
     build = SPECS / "build"
     sources = pages + [path for path in build.iterdir() if path.suffix in (".ts", ".js", ".css", ".json")]
     content = b"".join(path.read_bytes().replace(b"\r\n", b"\n") for path in sorted(sources, key=lambda path: path.name))
     document = SPECS / "specification.html"
     if hashlib.sha256(content).hexdigest() not in document.read_text(encoding="utf-8"):
-        problems.append((document, f"out of date, run: npm run build --prefix {build}"))
-    return problems
+        return [(document, f"out of date, run: npm run build --prefix {build}")]
+    return []
 
 
 def main():
@@ -144,7 +92,9 @@ def main():
     tracked = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "*.md", "*.adoc"], text=True)
     pages = [path for path in map(Path, tracked.split("\n")) if path.is_file()]
     spec_pages = [path for path in pages if path.suffix == ".adoc"]
-    spec_count, problems = check_specs(spec_pages)
+    spec_texts = {path: read_text(path) for path in spec_pages}
+    spec_count, problems = check_specs(spec_texts)
+    problems += check_changes(pages_on_main(), spec_texts)
     problems += check_spec_document(spec_pages)
     for path in pages:
         found = check_spec_links(path) if path in spec_pages else check_links(path)

@@ -91,5 +91,18 @@ Run this from the main folder, and fix what it reports:
 python3 .claude/skills/docs/scripts/check_docs.py
 ```
 
-It finds broken links, missing Document Overviews, wrong chapter numbers, incomplete specs, codes that are used twice or don't exist,
-pages missing from the spec document, a spec document that was not rebuilt, and informal words. It can't see whether the text is true, so read that yourself.
+It finds broken links, missing Document Overviews, wrong chapter numbers, informal words, and a spec document that was not rebuilt.
+In the specs it also finds:
+
+- everything that doesn't follow the format in `documents/spec/README.adoc`, or that the build would leave out or show wrongly
+- codes that are used twice, don't exist, or belong to another topic
+- an active overarching spec with a spec below it that isn't active
+- specs that were removed, or changed without a line in the history, compared with `main`
+
+It can't see whether the text is true, so read that yourself. GitHub runs the same check on every pull request.
+
+After changing the script, also run its tests:
+
+```bash
+python3 -m unittest discover -s .claude/skills/docs/scripts
+```
