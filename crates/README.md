@@ -1,6 +1,6 @@
-# Software
+# Rust code
 
-The Rust code of the robot. So far it contains one package:
+All Rust code of the robot, with one folder per package. Rust calls a package a crate. So far there is one:
 
 - **[spec-annotation](spec-annotation/src/lib.rs):** the annotation `#[spec("HEX.SAFE.002")]`, which says which
   [specs](../documents/spec/README.adoc) a test proves. It changes nothing in the test, and stops the build when it is written

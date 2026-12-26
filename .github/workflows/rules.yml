@@ -82,7 +82,7 @@ env:
     pnpm-workspace.yaml
   # The Rust code, and everything that is used to build and check it.
   RUST_CHANGES: |-
-    software/
+    crates/
     .github/workflows/
     Cargo.toml
     Cargo.lock
