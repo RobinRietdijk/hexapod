@@ -17,16 +17,17 @@ The format of the specs is defined in xref:README.adoc[Specification].
 [#specs]
 == Specs
 
-[id=HEX.SEC.001,status=new,revision=2026-12-23,parents="HEX.ROB.004"]
+[id=HEX.SEC.001,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
 === HEX.SEC.001: Home network only
 
-The robot *must* only be controllable over SSH on the home network, and *must not* be reachable from the internet.
+The robot *must* only accept connections from the home network.
 
-No person outside the home network may move the robot.
+The robot checks this itself, and does not depend on the settings of the router.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Changed from SSH to every connection, because the robot now also has a web page
 2026-12-23:: First version
 ====
 
@@ -41,4 +42,212 @@ A password can be guessed. A key is a file that is stored on the device of the u
 [%collapsible]
 ====
 2026-12-23:: First version
+====
+
+[id=HEX.SEC.003,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.003: No access from a guest network
+
+Devices on a guest network *must not* be able to connect to the robot.
+
+Guests use this network with devices that are not known.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.004,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.004: Password for the web page
+
+The web page *must* require a password that the user chooses during the installation.
+
+A device stays logged in until the user removes it, so that a stop is not delayed by a password.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.005,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.005: Limit on wrong passwords
+
+After 5 wrong passwords in a row, the robot *must* wait 1 minute before it accepts another attempt.
+
+This makes guessing impractical. It does not affect devices that are already logged in.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.006,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.006: Encrypted connection
+
+The connection between the web page and the robot *must* be encrypted.
+
+The robot makes its own certificate. The browser asks the user to accept it once on each device.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.007,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.007: List of devices
+
+The user *must* be able to see which devices are logged in, and to remove each of them.
+
+A lost phone can then no longer control the robot.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.008,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.008: Forgotten password
+
+A new password *must* only be possible through SSH.
+
+SSH requires a key. The web page therefore has no way around the password.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.009,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.009: Separate SSH keys
+
+Each device that uses SSH *must* have its own key.
+
+One key can then be removed without affecting the other devices.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.010,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.010: Open services
+
+Only the web page, SSH and the service for the name of the robot *must* be reachable over the network.
+
+Every other service is a possible way in.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.011,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.011: Limited rights
+
+The programs of the robot *must not* run with administrator rights.
+
+An error in a program then cannot change the operating system.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.012,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.012: No secrets in the repository
+
+Passwords, keys and details of the Wi-Fi network *must not* be in the repository, and an automatic check *must* verify this.
+
+The repository is public.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.013,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.013: No data about use
+
+The software *must not* send data about its use to others.
+
+The robot is meant for one house, and nobody else needs this data.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.014,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.014: Erasing all data
+
+The user *must* be able to erase all settings, calibrations, logs, maps, recordings, passwords and keys with one command.
+
+This is needed when the robot gets another owner. The command requires a confirmation.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.015,status=new,revision=2026-12-26,parents="HEX.ROB.004, HEX.ROB.003"]
+=== HEX.SEC.015: Access for others in the house
+
+Everyone in the house *must* be able to use the emergency button. Only a person with the password *must* be able to control the robot.
+
+The instructions state that the robot is not a toy for children to use alone.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.016,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.SEC.016: Wi-Fi
+
+The robot *must* connect to the home network through Wi-Fi.
+
+A cable would limit the distance that the robot can walk.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.017,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.SEC.017: Fixed name
+
+The robot *must* be reachable under the name `hexapod.local`.
+
+An address with numbers can change, and is difficult to remember.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.018,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.SEC.018: Independence from the internet
+
+All functions of the robot and its web page *must* work without an internet connection, except downloading updates.
+
+The robot remains usable when the internet or an external service is unavailable.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
 ====
