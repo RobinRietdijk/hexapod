@@ -18,29 +18,31 @@ The format of the specs is defined in xref:README.adoc[Specification].
 [#overarching-specs]
 == Overarching specs
 
-[id=HEX.ROB.001,status=new,revision=2026-12-23,parents=""]
+[id=HEX.ROB.001,status=new,revision=2026-12-26,parents=""]
 === HEX.ROB.001: Walk around the house
 
-The robot *must* walk on the flat floors of a house, including slippery ones.
+The robot *must* walk on the flat floors of a house, including slippery floors, thin rugs and edges of up to 1 cm.
 
-This is the main goal of the project. Stairs, thresholds and outdoor terrain are out of scope.
+This is the main goal of the project. Stairs and outdoor terrain are out of scope.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Thin rugs and edges of up to 1 cm added, because a house has more than bare floors
 2026-12-23:: First version
 ====
 
-[id=HEX.ROB.002,status=new,revision=2026-12-23,parents=""]
+[id=HEX.ROB.002,status=new,revision=2026-12-26,parents=""]
 === HEX.ROB.002: Controlled by the user
 
-The user *must* be able to control the robot from a computer or a phone.
+The user *must* be able to take over control of the robot at any moment, from a computer or a phone.
 
-Autonomous behaviour is planned for a later version. Remote control is therefore kept simple.
+The robot also walks by itself. A person always has priority over the autonomous behaviour.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Changed from control to taking over control, because the finished robot also walks by itself
 2026-12-23:: First version
 ====
 
@@ -94,4 +96,147 @@ The robot is developed over a long period. Problems must remain solvable during 
 [%collapsible]
 ====
 2026-12-23:: First version
+====
+
+[id=HEX.ROB.007,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.007: Autonomous walking
+
+The robot *must* be able to walk around the house by itself, without a person who steers it.
+
+Remote control is a means of taking over, and not the main use of the finished robot.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.ROB.008,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.008: Exploration
+
+The robot *must* be able to explore the rooms that it can reach, and to remember a map of them.
+
+The map remains available after a restart, so that the robot does not have to start again each time.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.ROB.009,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.009: Perception of the surroundings
+
+The robot *must* perceive people, pets, objects and edges around it, before it walks without a person who steers it.
+
+The type of sensor, such as a camera or lidar, is chosen when this feature is built.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.ROB.010,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.010: Independent charging
+
+The robot *must* be able to find its charging station and to charge itself.
+
+Autonomous behaviour ends when the battery is empty, unless the robot can charge without help.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.ROB.011,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.011: Sound
+
+The robot *must* be able to make sounds, and to understand spoken commands.
+
+Sounds express the mood of the robot and give warnings. The most important spoken command is "stop".
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.ROB.012,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.012: Artificial intelligence
+
+The robot *must* be able to let an AI choose its actions, within the same limits that apply to a user.
+
+An AI can make mistakes. The limits that protect people and the robot therefore never depend on it.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.ROB.013,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.013: Sense of being
+
+The robot *must* give the impression of a living being with a mood of its own.
+
+This spec only states the goal. Its meaning is worked out in separate specs before the feature is built.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.ROB.014,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.014: Replaceable hardware
+
+It *must* be possible to replace each type of hardware with another type, without rewriting the software.
+
+This applies to the servos, the servo boards, the sensors, the battery, the computer of the robot and the number of legs. The current servos may prove too weak, and better parts may become available.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.ROB.015,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.015: Insight into the state of the robot
+
+The robot *must* show the user which of its parts are healthy and which are not.
+
+A problem with one servo or board can then be found without taking the robot apart.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.ROB.016,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.016: Privacy
+
+Images, sound and other data from inside the house *must not* leave the house without the permission of the user.
+
+The robot has cameras and microphones, and walks through private rooms.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.ROB.017,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.017: Instructions
+
+There *must* be instructions for building the robot, for using it and for solving problems, which a person who did not build the robot can follow.
+
+This also proves that all knowledge about the robot has been written down.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
 ====
