@@ -5,7 +5,7 @@ because GitHub only looks there.
 
 - `specs/`: checks the structure of the pages in [documents/spec](../documents/spec/README.adoc). The files that end in `.test.ts`
   test the script itself.
-- `reviews/`: the instructions for the [reviews by Claude](#reviews-by-claude). There is no script in it.
+- `reviews/`: the instructions for the [reviews by Claude](#reviews-by-claude).
 
 The scripts are in TypeScript, and every command first checks the types. They need Node.js 26 and pnpm. Run
 them from the main folder:
