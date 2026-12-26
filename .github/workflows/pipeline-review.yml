@@ -98,6 +98,7 @@ jobs:
           if [ -n "$forbidden" ]; then echo "Not allowed: $forbidden"; exit 1; fi
       - name: Install Claude Code
         run: curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_VERSION"
+      # When this fails, the answer stays empty. The next step and the job 'post' then report it on the pull request.
       # Claude can only read and search the files. It starts without memory, settings, skills and plugins.
       - name: Write the review
         working-directory: ${{ env.REVIEW_FOLDER }}/files
@@ -156,8 +157,9 @@ jobs:
           {
             echo "## $title"
             echo
-            # GitHub refuses comments of more than 65,536 characters.
+            # GitHub refuses comments of more than 65,536 characters. The rest is for the title and the last line.
             head -c 60000 review.md
+            if [ "$(wc -c < review.md)" -gt 60000 ]; then echo; echo; echo "**The rest of this review was too long to show.**"; fi
             echo
             echo
             echo "---"

@@ -1,7 +1,7 @@
 # The rules that say when a job runs. Every job refers to them by name, so that the pipelines stay readable.
 # Names
 # - The name says when the rule applies, such as spec_change_on_pull_request.
-# - A job runs by itself, unless the name says 'manual' or 'never'.
+# - A job runs by itself, unless the name says 'manual' or 'never'. The reviews can also be started by hand, with a label.
 #
 # Use
 # - A job runs when at least one of its rules applies.
@@ -25,14 +25,14 @@ on:
         description: Every pull request.
         value: ${{ github.event_name == 'pull_request' }}
       manual_on_pull_request:
-        description: A pull request with the label run-checks. GitHub has no button for this, so adding the label starts the job.
+        description: A pull request with the label run-checks, for as long as it has that label. GitHub has no button for this.
         value: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-checks') }}
       spec_change_on_pull_request:
         description: A pull request that changes one of the SPEC_CHANGES below.
         value: ${{ jobs.changes.outputs.specs }}
       review_on_pull_request:
         description: >-
-          A pull request that is opened or no longer a draft, or that gets the label review. Not every push, because the reviews use
+          A pull request that is opened or no longer a draft, or at the moment it gets the label review. Not every push, because the reviews use
           the limits of the Claude subscription. Not a pull request from a fork, because GitHub gives that no access to the token.
         value: >-
           ${{ github.event_name == 'pull_request' &&

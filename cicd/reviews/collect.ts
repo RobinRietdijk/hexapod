@@ -6,10 +6,10 @@
 import { appendFileSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import {
-  listChangedFiles, listFiles, MAIN_FOLDER, readChanges, readOldTextFile, readTextFile, type ChangedFile,
+  listChangedFiles, listFiles, MAIN_FOLDER, readChanges, readTextFile, readTextFileOnMain, type ChangedFile,
 } from '../repository.ts';
 import {
-  chooseReviews, findChangedSpecCodes, isCode, isSpecPage, isVisible, removeHistory, type ReviewName,
+  chooseReviews, isCode, isSpecPage, isVisible, listChangedSpecs, makeVisibleText, type ReviewName,
 } from './selection.ts';
 
 const OUTPUT_FOLDER = join(MAIN_FOLDER, 'out/reviews');
@@ -24,9 +24,9 @@ function writeTextFile(fullPath: string, text: string): void {
 function describeChangedFiles(changedFiles: ChangedFile[]): string {
   const lines = changedFiles.map(({ filePath, status }) => {
     if (!isSpecPage(filePath) || status === 'deleted') return `${filePath} (${status})`;
-    const oldPageText = status === 'added' ? '' : readOldTextFile(filePath);
-    const specCodes = findChangedSpecCodes(oldPageText, readTextFile(filePath));
-    return `${filePath} (${status}): ${specCodes.join(', ') || 'no specs changed'}`;
+    const oldPageText = status === 'added' ? '' : readTextFileOnMain(filePath);
+    const changedSpecs = listChangedSpecs(oldPageText, readTextFile(filePath));
+    return `${filePath} (${status}): ${changedSpecs.join(', ') || 'no specs changed'}`;
   });
   return `${lines.join('\n')}\n`;
 }
@@ -36,7 +36,7 @@ function collectReview(reviewName: ReviewName, changedFiles: ChangedFile[]): voi
   const reviewFolder = join(OUTPUT_FOLDER, reviewName);
   const visibleFolder = join(reviewFolder, 'files');
   for (const filePath of listFiles().filter(filePath => isVisible(reviewName, filePath))) {
-    writeTextFile(join(visibleFolder, filePath), removeHistory(readTextFile(filePath)));
+    writeTextFile(join(visibleFolder, filePath), makeVisibleText(filePath, readTextFile(filePath)));
   }
   const visibleChanges = changedFiles.filter(({ filePath }) => isVisible(reviewName, filePath));
   writeTextFile(join(visibleFolder, 'changed-files.txt'), describeChangedFiles(visibleChanges));

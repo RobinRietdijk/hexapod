@@ -1,15 +1,20 @@
 /** Decides which reviews a pull request gets, and which files each reviewer may see. */
 import { basename, extname } from 'node:path/posix';
-import type { ChangedFile } from '../repository.ts';
+import { removeCodeBlocks, type ChangedFile } from '../repository.ts';
 
+/**
+ * - cold-read: can a stranger understand the code?
+ * - spec-check: is the code correct, and does it do what the specs say?
+ * - spec-read: are the specs themselves clear and complete?
+ */
 export type ReviewName = 'cold-read' | 'spec-check' | 'spec-read';
 
 const CODE_EXTENSIONS = ['.rs', '.py', '.ts', '.js'];
-const CODE_FILE_NAMES = ['Cargo.toml', 'package.json'];
+const CODE_FILE_NAMES = ['Cargo.toml', 'package.json', 'tsconfig.json'];
 
-/** Returns whether a file is code or a test. Everything that is not on this list stays hidden from the reviewers. */
+/** Returns whether a file is code or a test, outside the folders that explain the project or instruct Claude. */
 export function isCode(filePath: string): boolean {
-  if (filePath.startsWith('.claude/')) return false;
+  if (/(^|\/)\.claude\/|^documents\/project\//.test(filePath)) return false;
   if (/^\.github\/workflows\/[^/]+\.yml$/.test(filePath)) return true;
   return CODE_EXTENSIONS.includes(extname(filePath)) || CODE_FILE_NAMES.includes(basename(filePath));
 }
@@ -27,7 +32,7 @@ export function chooseReviews(changedFiles: ChangedFile[]): ReviewName[] {
   return reviewNames;
 }
 
-/** Returns whether the reviewer may see a file. */
+/** Returns whether the reviewer may see a file. Everything that is not code or a page with specs is hidden from all reviewers. */
 export function isVisible(reviewName: ReviewName, filePath: string): boolean {
   if (reviewName === 'cold-read') return isCode(filePath);
   if (reviewName === 'spec-read') return isSpecPage(filePath);
@@ -39,15 +44,22 @@ export function removeHistory(pageText: string): string {
   return pageText.replace(/^\.History\n\[%collapsible\]\n====\n.*?^====\n?/gms, '');
 }
 
-/** Returns the text of every spec on a page, by its code. The history is left out. */
+/** Returns the text of a file as the reviewers see it. Only pages with specs differ from the real file. */
+export function makeVisibleText(filePath: string, fileText: string): string {
+  return isSpecPage(filePath) ? removeHistory(fileText) : fileText;
+}
+
+/** Returns the text of every spec on a page, by its code. The history is left out, and so is the template of a spec. */
 function readSpecTexts(pageText: string): Map<string, string> {
-  const specTexts = removeHistory(pageText).split(/^(?=\[id=)/m).slice(1);
+  const specTexts = removeHistory(removeCodeBlocks(pageText)).split(/^(?=\[id=)/m).slice(1);
   return new Map(specTexts.map(specText => [/^\[id=([^,\]]+)/.exec(specText)?.[1] ?? '', specText.trim()]));
 }
 
-/** Returns the codes of the specs that are new on a page or have another text than before. */
-export function findChangedSpecCodes(oldPageText: string, newPageText: string): string[] {
+/** Returns the codes of the specs that differ between two versions of a page. A deleted spec is marked. */
+export function listChangedSpecs(oldPageText: string, newPageText: string): string[] {
   const oldSpecTexts = readSpecTexts(oldPageText);
   const newSpecTexts = readSpecTexts(newPageText);
-  return [...newSpecTexts.keys()].filter(specCode => newSpecTexts.get(specCode) !== oldSpecTexts.get(specCode));
+  const newOrChangedCodes = [...newSpecTexts.keys()].filter(code => newSpecTexts.get(code) !== oldSpecTexts.get(code));
+  const deletedCodes = [...oldSpecTexts.keys()].filter(code => !newSpecTexts.has(code));
+  return [...newOrChangedCodes, ...deletedCodes.map(code => `${code} (deleted)`)];
 }

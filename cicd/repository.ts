@@ -5,6 +5,9 @@ import { join } from 'node:path';
 
 export const MAIN_FOLDER = join(import.meta.dirname, '..');
 
+/** The version of main in the commit in which GitHub merged a pull request with main. */
+const MAIN_COMMIT = 'HEAD^1';
+
 /** The text of every page, by the path of its file. */
 export type Pages = Map<string, string>;
 
@@ -53,20 +56,25 @@ export function readPages(folderPath: string): Pages {
   return new Map(pagePaths.map(pagePath => [pagePath, removeCodeBlocks(readTextFile(pagePath))]));
 }
 
-/** Returns the files that differ between the commit before this one and this one. */
+/** Reads one line of 'git diff --name-status': a letter, a tab and a path. */
+export function readChangedFile(line: string): ChangedFile {
+  const [statusLetter, filePath = ''] = line.split('\t');
+  if (statusLetter === 'A') return { filePath, status: 'added' };
+  if (statusLetter === 'D') return { filePath, status: 'deleted' };
+  return { filePath, status: 'changed' };
+}
+
+/** Returns the files that the pull request changes. Only works on the commit in which GitHub merged it with main. */
 export function listChangedFiles(): ChangedFile[] {
-  return runGit('diff', '--name-status', '--no-renames', 'HEAD^1', 'HEAD').map(line => {
-    const [letter, filePath = ''] = line.split('\t');
-    return { filePath, status: letter === 'A' ? 'added' : letter === 'D' ? 'deleted' : 'changed' };
-  });
+  return runGit('diff', '--name-status', '--no-renames', MAIN_COMMIT, 'HEAD').map(readChangedFile);
 }
 
-/** Returns the text that a file had in the commit before this one. */
-export function readOldTextFile(filePath: string): string {
-  return readGitOutput('show', `HEAD^1:${filePath}`).replaceAll('\r\n', '\n');
+/** Returns the text of a file on main. Only works on the commit in which GitHub merged a pull request with main. */
+export function readTextFileOnMain(filePath: string): string {
+  return readGitOutput('show', `${MAIN_COMMIT}:${filePath}`).replaceAll('\r\n', '\n');
 }
 
-/** Returns the changed lines of these files, as shown by git diff. */
+/** Returns the lines of these files that the pull request changes. Only works on the same commit as listChangedFiles. */
 export function readChanges(filePaths: string[]): string {
-  return readGitOutput('diff', '--no-renames', 'HEAD^1', 'HEAD', '--', ...filePaths);
+  return readGitOutput('diff', '--no-renames', MAIN_COMMIT, 'HEAD', '--', ...filePaths);
 }

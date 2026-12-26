@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ChangedFile } from '../repository.ts';
-import { chooseReviews, findChangedSpecCodes, isVisible, removeHistory } from './selection.ts';
+import { chooseReviews, isCode, isVisible, listChangedSpecs, makeVisibleText } from './selection.ts';
 
 const CODE_PATH = 'software/controller/src/lib.rs';
 const SPEC_PATH = 'documents/spec/safety.adoc';
@@ -15,6 +15,8 @@ const HIDDEN_PATHS = [
   '.claude/skills/docs/scripts/check.ts',
   'documents/project/roadmap.md',
   'documents/project/notes.adoc',
+  'documents/project/tool.py',
+  'cad/.claude/tool.py',
 ];
 
 /** Returns a changed file with this path. */
@@ -36,6 +38,14 @@ ${demand}
 ====
 `;
 }
+
+test('code, tests and the files that build them are code', () => {
+  const codePaths = [
+    CODE_PATH, 'cad/leg/build_leg.py', 'cicd/reviews/selection.test.ts', 'documents/spec/build/find.js',
+    'Cargo.toml', 'cicd/package.json', 'cicd/tsconfig.json', '.github/workflows/rules.yml',
+  ];
+  for (const codePath of codePaths) assert.equal(isCode(codePath), true, codePath);
+});
 
 test('changed code gets a cold read and a spec check', () => {
   assert.deepEqual(chooseReviews([createChange(CODE_PATH)]), ['cold-read', 'spec-check']);
@@ -66,14 +76,39 @@ test('only the spec check sees both code and specs', () => {
 test('the history is removed from every spec, and nothing else', () => {
   const pageText = createSpec('HEX.SAFE.001', 'It must stop.', 'Reason one')
     + createSpec('HEX.SAFE.002', 'It must hold.', 'Reason two');
-  const visibleText = removeHistory(pageText);
-  assert.doesNotMatch(visibleText, /History|Reason/);
-  assert.match(visibleText, /It must stop\.[^]*HEX\.SAFE\.002[^]*It must hold\./);
+  const expectedText = `[id=HEX.SAFE.001,status=new,revision=2026-01-01,parents=""]
+=== HEX.SAFE.001: Title
+
+It must stop.
+
+[id=HEX.SAFE.002,status=new,revision=2026-01-01,parents=""]
+=== HEX.SAFE.002: Title
+
+It must hold.
+
+`;
+  assert.equal(makeVisibleText(SPEC_PATH, pageText), expectedText);
+});
+
+test('code stays the same, also when it contains a history', () => {
+  const codeText = createSpec('HEX.SAFE.001', 'It must stop.', 'Reason');
+  assert.equal(makeVisibleText(CODE_PATH, codeText), codeText);
 });
 
 test('new and changed specs are found, and a spec with only another history is not', () => {
   const oldPageText = createSpec('HEX.SAFE.001', 'Same.', 'Old') + createSpec('HEX.SAFE.002', 'Before.', 'Old');
   const newPageText = createSpec('HEX.SAFE.001', 'Same.', 'New') + createSpec('HEX.SAFE.002', 'After.', 'Old')
     + createSpec('HEX.SAFE.003', 'Added.', 'New');
-  assert.deepEqual(findChangedSpecCodes(oldPageText, newPageText), ['HEX.SAFE.002', 'HEX.SAFE.003']);
+  assert.deepEqual(listChangedSpecs(oldPageText, newPageText), ['HEX.SAFE.002', 'HEX.SAFE.003']);
+});
+
+test('a deleted spec is marked', () => {
+  const oldPageText = createSpec('HEX.SAFE.001', 'Same.', 'Old') + createSpec('HEX.SAFE.002', 'Deleted.', 'Old');
+  const newPageText = createSpec('HEX.SAFE.001', 'Same.', 'Old');
+  assert.deepEqual(listChangedSpecs(oldPageText, newPageText), ['HEX.SAFE.002 (deleted)']);
+});
+
+test('the template of a spec is not a spec', () => {
+  const templateText = `----\n${createSpec('HEX.TOPIC.001', 'It must ...', 'First version')}----\n`;
+  assert.deepEqual(listChangedSpecs('', templateText), []);
 });
