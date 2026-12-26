@@ -81,3 +81,29 @@ A cable under tension can come loose or break after many steps.
 ====
 2026-12-23:: First version
 ====
+
+[id=HEX.MOVE.006,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.006: Relaxed legs after a stop
+
+After the stop key is pressed, the robot *must* switch off the power of all servos immediately.
+
+The legs are then relaxed, and the servos do not become warm.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.007,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.007: Pleasant movement
+
+The robot *must* move in a pleasant way.
+
+Abrupt movements look unnatural.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
