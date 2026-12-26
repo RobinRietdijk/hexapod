@@ -27,8 +27,10 @@ cad/tests/                  scripts for small fit-test prints
 stl/leg/                    STLs of the current leg
 stl/tests/                  fit-test prints
 pcb/leg-board/              the leg board: generator, Gerbers, parts list, previews
+crates/                     the Rust code of the robot
 cicd/                       scripts that check pull requests
 package.json, pnpm-*.yaml   the commands and versions of the TypeScript scripts
+Cargo.*, rust-*.toml        the packages, checks and versions of the Rust code
 .github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
 ```
 

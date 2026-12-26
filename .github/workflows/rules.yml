@@ -30,6 +30,12 @@ on:
       spec_change_on_pull_request:
         description: A pull request that changes one of the SPEC_CHANGES below.
         value: ${{ jobs.changes.outputs.specs }}
+      script_change_on_pull_request:
+        description: A pull request that changes one of the SCRIPT_CHANGES below.
+        value: ${{ jobs.changes.outputs.scripts }}
+      rust_change_on_pull_request:
+        description: A pull request that changes one of the RUST_CHANGES below.
+        value: ${{ jobs.changes.outputs.rust }}
       manual_review_on_pull_request:
         description: >-
           A pull request at the moment it gets the label review. It never runs by itself, because the reviews use the limits of the Claude
@@ -67,6 +73,20 @@ env:
     package.json
     pnpm-lock.yaml
     pnpm-workspace.yaml
+  # The scripts of the pipeline, and everything that is used to test them.
+  SCRIPT_CHANGES: |-
+    cicd/
+    .github/workflows/
+    package.json
+    pnpm-lock.yaml
+    pnpm-workspace.yaml
+  # The Rust code, and everything that is used to build and check it.
+  RUST_CHANGES: |-
+    crates/
+    .github/workflows/
+    Cargo.toml
+    Cargo.lock
+    rust-toolchain.toml
 
 jobs:
   # Compares a pull request with main, for the rules about changed files.
@@ -75,19 +95,31 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
-      specs: ${{ steps.specs.outputs.changed }}
+      specs: ${{ steps.changes.outputs.specs }}
+      scripts: ${{ steps.changes.outputs.scripts }}
+      rust: ${{ steps.changes.outputs.rust }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # GitHub merges a pull request with main to test it. The version before that merge shows what changed.
           fetch-depth: 2
           persist-credentials: false
-      - name: Look for changes in the specs
-        id: specs
+      - name: Look for each kind of change
+        id: changes
         if: github.event_name == 'pull_request'
         run: |
-          mapfile -t patterns <<< "$SPEC_CHANGES"
-          files=$(git diff --name-only HEAD^1 HEAD -- "${patterns[@]}")
-          echo "${files:-No changes}"
-          if [ -n "$files" ]; then result=true; else result=false; fi
-          echo "changed=$result" >> "$GITHUB_OUTPUT"
+          # Prints the changed files that match the patterns, and saves whether there are any.
+          find_changes() {
+            local output_name=$1 patterns changed_files
+            mapfile -t patterns <<< "$2"
+            changed_files=$(git diff --name-only HEAD^1 HEAD -- "${patterns[@]}")
+            printf '%s:\n%s\n\n' "$output_name" "${changed_files:-No changes}"
+            if [ -n "$changed_files" ]; then
+              echo "$output_name=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$output_name=false" >> "$GITHUB_OUTPUT"
+            fi
+          }
+          find_changes specs "$SPEC_CHANGES"
+          find_changes scripts "$SCRIPT_CHANGES"
+          find_changes rust "$RUST_CHANGES"
