@@ -1,8 +1,10 @@
 /** Tests for selection.ts. */
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import type { ChangedFile } from '../repository.ts';
-import { chooseReviews, isCode, isVisible, listChangedSpecs, makeVisibleText } from './selection.ts';
+import { chooseReviews, describeChangedSpecs, isCode, isVisible, makeVisibleText } from './selection.ts';
 
 const CODE_PATH = 'software/controller/src/lib.rs';
 const SPEC_PATH = 'documents/spec/safety.adoc';
@@ -31,6 +33,8 @@ function createSpec(specCode: string, demand: string, change: string): string {
 
 ${demand}
 
+The reason for the spec.
+
 .History
 [%collapsible]
 ====
@@ -53,6 +57,14 @@ test('changed code gets a cold read and a spec check', () => {
 
 test('changed specs get a spec read', () => {
   assert.deepEqual(chooseReviews([createChange(SPEC_PATH)]), ['spec-read']);
+});
+
+test('changed code and specs together get all reviews, and each has instructions', () => {
+  const reviewNames = chooseReviews([createChange(CODE_PATH), createChange(SPEC_PATH)]);
+  assert.deepEqual(reviewNames, ['cold-read', 'spec-check', 'spec-read']);
+  for (const reviewName of reviewNames) {
+    assert.ok(existsSync(join(import.meta.dirname, 'prompts', `${reviewName}.md`)), reviewName);
+  }
 });
 
 test('other changes get no review', () => {
@@ -80,10 +92,14 @@ test('empty lines replace the history of every spec, and nothing else changes', 
 === HEX.SAFE.001: Title
 
 It must stop.
+
+The reason for the spec.
 ${'\n'.repeat(6)}[id=HEX.SAFE.002,status=new,revision=2026-01-01,parents=""]
 === HEX.SAFE.002: Title
 
 It must hold.
+
+The reason for the spec.
 ${'\n'.repeat(6)}`;
   assert.equal(makeVisibleText(SPEC_PATH, pageText), expectedText);
 });
@@ -97,16 +113,21 @@ test('new and changed specs are found, and a spec with only another history is n
   const oldPageText = createSpec('HEX.SAFE.001', 'Same.', 'Old') + createSpec('HEX.SAFE.002', 'Before.', 'Old');
   const newPageText = createSpec('HEX.SAFE.001', 'Same.', 'New') + createSpec('HEX.SAFE.002', 'After.', 'Old')
     + createSpec('HEX.SAFE.003', 'Added.', 'New');
-  assert.deepEqual(listChangedSpecs(oldPageText, newPageText), ['HEX.SAFE.002', 'HEX.SAFE.003']);
+  assert.deepEqual(describeChangedSpecs(oldPageText, newPageText), ['HEX.SAFE.002', 'HEX.SAFE.003']);
+});
+
+test('a new chapter does not change the spec above it', () => {
+  const pageText = createSpec('HEX.SAFE.001', 'Same.', 'Old');
+  assert.deepEqual(describeChangedSpecs(pageText, `${pageText}\n[#walking]\n== Walking\n`), []);
 });
 
 test('a deleted spec is marked', () => {
   const oldPageText = createSpec('HEX.SAFE.001', 'Same.', 'Old') + createSpec('HEX.SAFE.002', 'Deleted.', 'Old');
   const newPageText = createSpec('HEX.SAFE.001', 'Same.', 'Old');
-  assert.deepEqual(listChangedSpecs(oldPageText, newPageText), ['HEX.SAFE.002 (deleted)']);
+  assert.deepEqual(describeChangedSpecs(oldPageText, newPageText), ['HEX.SAFE.002 (deleted)']);
 });
 
 test('the template of a spec is not a spec', () => {
   const templateText = `----\n${createSpec('HEX.TOPIC.001', 'It must ...', 'First version')}----\n`;
-  assert.deepEqual(listChangedSpecs('', templateText), []);
+  assert.deepEqual(describeChangedSpecs('', templateText), []);
 });

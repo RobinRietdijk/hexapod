@@ -10,7 +10,7 @@ on:
         required: true
 
 jobs:
-  # Checks the structure of the pages with specs, and tests the script that does it.
+  # Checks the structure of the pages with specs, and tests all scripts in cicd/.
   specs:
     name: Specs
     if: >-
@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: 26.15.1
       - run: pnpm install --frozen-lockfile
-      - name: Check the types, and test the script
+      - name: Check the types, and test the scripts
         run: pnpm test
       - name: Check the specs
         run: pnpm check-specs

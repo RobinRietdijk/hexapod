@@ -20,7 +20,9 @@ export interface ChangedFile {
 /** Runs a git command in the main folder and returns its output. */
 function readGitOutput(...gitArguments: string[]): string {
   const maxBuffer = 100 * 1024 * 1024;
-  return execFileSync('git', gitArguments, { cwd: MAIN_FOLDER, encoding: 'utf8', maxBuffer });
+  // Without this option, git writes special characters in a path as codes.
+  const allArguments = ['-c', 'core.quotePath=false', ...gitArguments];
+  return execFileSync('git', allArguments, { cwd: MAIN_FOLDER, encoding: 'utf8', maxBuffer });
 }
 
 /** Runs a git command in the main folder and returns the lines of its output. */
@@ -56,8 +58,8 @@ export function readPages(folderPath: string): Pages {
   return new Map(pagePaths.map(pagePath => [pagePath, removeCodeBlocks(readTextFile(pagePath))]));
 }
 
-/** Reads one line of 'git diff --name-status': a letter, a tab and a path. */
-export function readChangedFile(line: string): ChangedFile {
+/** Returns the path and status in one line of 'git diff --name-status': a letter, a tab and a path. */
+export function parseChangedFile(line: string): ChangedFile {
   const [statusLetter, filePath = ''] = line.split('\t');
   if (statusLetter === 'A') return { filePath, status: 'added' };
   if (statusLetter === 'D') return { filePath, status: 'deleted' };
@@ -66,7 +68,7 @@ export function readChangedFile(line: string): ChangedFile {
 
 /** Returns the files that the pull request changes. Only works on the commit in which GitHub merged it with main. */
 export function listChangedFiles(): ChangedFile[] {
-  return runGit('diff', '--name-status', '--no-renames', MAIN_COMMIT, 'HEAD').map(readChangedFile);
+  return runGit('diff', '--name-status', '--no-renames', MAIN_COMMIT, 'HEAD').map(parseChangedFile);
 }
 
 /** Returns the text of a file on main. Only works on the commit in which GitHub merged a pull request with main. */
@@ -74,7 +76,7 @@ export function readTextFileOnMain(filePath: string): string {
   return readGitOutput('show', `${MAIN_COMMIT}:${filePath}`).replaceAll('\r\n', '\n');
 }
 
-/** Returns the lines of these files that the pull request changes. Only works on the same commit as listChangedFiles. */
-export function readChanges(filePaths: string[]): string {
+/** Returns the diff of these files between main and the pull request. Only works on the same commit as listChangedFiles. */
+export function readDiff(filePaths: string[]): string {
   return readGitOutput('diff', '--no-renames', MAIN_COMMIT, 'HEAD', '--', ...filePaths);
 }

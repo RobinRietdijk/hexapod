@@ -6,10 +6,10 @@
 import { appendFileSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import {
-  listChangedFiles, listFiles, MAIN_FOLDER, readChanges, readTextFile, readTextFileOnMain, type ChangedFile,
+  listChangedFiles, listFiles, MAIN_FOLDER, readDiff, readTextFile, readTextFileOnMain, type ChangedFile,
 } from '../repository.ts';
 import {
-  chooseReviews, isCode, isSpecPage, isVisible, listChangedSpecs, makeVisibleText, type ReviewName,
+  chooseReviews, describeChangedSpecs, isCode, isSpecPage, isVisible, makeVisibleText, type ReviewName,
 } from './selection.ts';
 
 const OUTPUT_FOLDER = join(MAIN_FOLDER, 'out/reviews');
@@ -23,9 +23,10 @@ function writeTextFile(fullPath: string, text: string): void {
 /** Returns one line per changed file that the reviewer may see. A line about specs also names the changed specs. */
 function describeChangedFiles(changedFiles: ChangedFile[]): string {
   const lines = changedFiles.map(({ filePath, status }) => {
-    if (!isSpecPage(filePath) || status === 'deleted') return `${filePath} (${status})`;
+    if (!isSpecPage(filePath)) return `${filePath} (${status})`;
     const oldPageText = status === 'added' ? '' : readTextFileOnMain(filePath);
-    const changedSpecs = listChangedSpecs(oldPageText, readTextFile(filePath));
+    const newPageText = status === 'deleted' ? '' : readTextFile(filePath);
+    const changedSpecs = describeChangedSpecs(oldPageText, newPageText);
     return `${filePath} (${status}): ${changedSpecs.join(', ') || 'no specs changed'}`;
   });
   return `${lines.join('\n')}\n`;
@@ -42,7 +43,7 @@ function collectReview(reviewName: ReviewName, changedFiles: ChangedFile[]): voi
   writeTextFile(join(visibleFolder, 'changed-files.txt'), describeChangedFiles(visibleChanges));
   if (reviewName === 'spec-check') {
     const changedCodePaths = changedFiles.map(({ filePath }) => filePath).filter(isCode);
-    writeTextFile(join(visibleFolder, 'changes.diff'), readChanges(changedCodePaths));
+    writeTextFile(join(visibleFolder, 'changes.diff'), readDiff(changedCodePaths));
   }
   copyFileSync(join(import.meta.dirname, 'prompts', `${reviewName}.md`), join(reviewFolder, 'prompt.md'));
 }

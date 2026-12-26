@@ -55,12 +55,14 @@ export function makeVisibleText(filePath: string, fileText: string): string {
 
 /** Returns the text of every spec on a page, by its code. The history is left out, and so is the template of a spec. */
 function readSpecTexts(pageText: string): Map<string, string> {
-  const specTexts = removeHistory(removeCodeBlocks(pageText)).split(/^(?=\[id=)/m).slice(1);
+  const startOfSpecOrChapter = /^(?=\[id=|\[#[\w-]+\]\n== )/m;
+  const pageParts = removeHistory(removeCodeBlocks(pageText)).split(startOfSpecOrChapter);
+  const specTexts = pageParts.filter(pagePart => pagePart.startsWith('[id='));
   return new Map(specTexts.map(specText => [/^\[id=([^,\]]+)/.exec(specText)?.[1] ?? '', specText.trim()]));
 }
 
 /** Returns the codes of the specs that differ between two versions of a page. A deleted spec is marked. */
-export function listChangedSpecs(oldPageText: string, newPageText: string): string[] {
+export function describeChangedSpecs(oldPageText: string, newPageText: string): string[] {
   const oldSpecTexts = readSpecTexts(oldPageText);
   const newSpecTexts = readSpecTexts(newPageText);
   const newOrChangedCodes = [...newSpecTexts.keys()].filter(code => newSpecTexts.get(code) !== oldSpecTexts.get(code));

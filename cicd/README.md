@@ -29,7 +29,8 @@ can be understood without an explanation. Each review is a comment on the pull r
 | Spec read | specs changed | all specs, and the codes of the changed ones | contradictions, demands that can't be tested, unclear wording and gaps |
 
 - **Start:** the reviews run when a pull request is opened or is no longer a draft. To run them again, add the label `review`. GitHub
-  takes the label off again. They don't run after a push, because they use the limits of the Claude subscription.
+  takes the label off again. After a push, wait until the checks have started, or GitHub can miss the label.
+  The reviews don't run after a push, because they use the limits of the Claude subscription.
 - **Hidden from every reviewer:** the text of the pull request, commit messages, issues, other reviews, `CLAUDE.md`, the skills, the
   READMEs of the parts, `documents/project/` and the history of each spec. `reviews/selection.ts` lists what is visible. Everything
   else is hidden.
