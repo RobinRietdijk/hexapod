@@ -17,55 +17,59 @@ The format of the specs is defined in xref:README.adoc[Specification].
 [#specs]
 == Specs
 
-[id=HEX.MOVE.001,status=new,revision=2026-12-23,parents="HEX.ROB.001"]
-=== HEX.MOVE.001: Rest position
+[id=HEX.MOVE.001,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.001: Lying position
 
-The robot *must* be able to go to a rest position.
+The robot *must* have a lying position, in which its body rests on the floor and the servos carry no weight.
 
-The rest position is a known and safe position in which every movement can start and end.
-
-.History
-[%collapsible]
-====
-2026-12-23:: First version
-====
-
-[id=HEX.MOVE.002,status=new,revision=2026-12-23,parents="HEX.ROB.001"]
-=== HEX.MOVE.002: Move a foot to a chosen point
-
-Each leg *must* be able to move its foot to a point the user chooses. The foot *must* end within 1 cm of that point.
-
-Walking consists of a series of foot positions. This spec is therefore the basis of every movement.
+The servos can be switched off in this position without a fall.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Changed from a rest position to a lying position, so that the servos carry no weight during rest
 2026-12-23:: First version
 ====
 
-[id=HEX.MOVE.003,status=new,revision=2026-12-23,parents="HEX.ROB.001"]
-=== HEX.MOVE.003: Repeat a walking step
+[id=HEX.MOVE.002,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.002: Accuracy of a foot
 
-Each leg *must* be able to repeat a walking step until the user stops it.
+Each leg *must* be able to place its foot within 1 cm of any point within its reach.
 
-In a walking step, the foot is lifted, moved forward, lowered and pushed back.
+The distance of 1 cm is a maximum for every point, and not an average. Walking consists of a series of foot positions. This spec is therefore the basis of every movement.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Changed to every point within reach, because walking uses the whole reach
 2026-12-23:: First version
 ====
 
-[id=HEX.MOVE.004,status=new,revision=2026-12-23,parents="HEX.ROB.001"]
+[id=HEX.MOVE.003,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.003: Continuous walking
+
+The robot *must* keep walking in the chosen direction until it is stopped or reaches its goal.
+
+In a walking step, a foot is lifted, moved, lowered and pushed back.
+
+.History
+[%collapsible]
+====
+2026-12-26:: Changed from the step of one leg to walking with the whole robot
+2026-12-23:: First version
+====
+
+[id=HEX.MOVE.004,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
 === HEX.MOVE.004: Endurance of 10 minutes
 
-Each leg *must* repeat the walking step for 10 minutes without a servo failing, hitting its end stop or getting too hot.
+The robot *must* be able to walk for 10 minutes without a break, without a servo failing, hitting its end stop or getting too hot.
 
 A servo is too hot when a finger cannot be kept on it. A thermometer is therefore not required.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Changed from the step of one leg to walking with the whole robot
 2026-12-23:: First version
 ====
 
@@ -80,4 +84,407 @@ A cable under tension can come loose or break after many steps.
 [%collapsible]
 ====
 2026-12-23:: First version
+====
+
+[id=HEX.MOVE.006,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.006: Standing position
+
+The robot *must* have a standing position, in which all feet are on the floor and the body is level.
+
+Every walk starts and ends in this position. The height depends on the legs, and is set in the file that describes the robot.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.007,status=new,revision=2026-12-26,parents="HEX.ROB.001, HEX.ROB.003"]
+=== HEX.MOVE.007: Lying and standing from any position
+
+The robot *must* be able to go to the lying and the standing position from every position that it can reach.
+
+On the way, the parts do not touch each other and no foot hits the floor.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.008,status=new,revision=2026-12-26,parents="HEX.ROB.001, HEX.ROB.003"]
+=== HEX.MOVE.008: Calm standing up
+
+Going from the lying to the standing position *must* take between 2 and 4 seconds.
+
+The intended time is 3 seconds. A faster movement puts a high load on the servos, and a slower one keeps them loaded for longer.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.009,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.MOVE.009: One coordinate system
+
+All positions that the user sees or enters *must* be measured from the middle of the body, as the distances forward, left and up.
+
+A negative number means the opposite direction. One system for all legs is easier to understand and to draw than a separate one per leg. The simulator can show the three axes.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.010,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.MOVE.010: Position of a foot
+
+The position of a foot *must* be the position of the very tip that touches the floor, with the tip cap fitted.
+
+Without a fixed point, a measured distance can differ by the thickness of the cap.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.011,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.011: Route of a foot
+
+A foot *must* travel to a point in a straight line when that is possible, and otherwise by a detour.
+
+A straight line is the easiest to predict. A detour is needed when a part of the line is out of reach or leads through another part of the robot.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.012,status=new,revision=2026-12-26,parents="HEX.ROB.001, HEX.ROB.003"]
+=== HEX.MOVE.012: Complete route checked in advance
+
+The robot *must* check the whole route of a movement to a point before it starts to move.
+
+A leg then never stops halfway because the rest of the route turns out to be impossible. The command is refused when no safe route is found.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.013,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.013: Walking speed
+
+The highest walking speed *must* be limited only by the size of the steps and the safe speed and strength of the servos.
+
+The robot walks as fast as it safely can. The speed is not stated as a number, because it changes with other servos or legs.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.014,status=new,revision=2026-12-26,parents="HEX.ROB.001, HEX.ROB.002"]
+=== HEX.MOVE.014: Adjustable speed
+
+The user *must* be able to set the speed of all movements, from 10% to 100% of the highest safe speed.
+
+One setting applies to all movements.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.015,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.MOVE.015: Speed after a start
+
+After every start, the speed *must* be 50% of the highest safe speed.
+
+The first movements then leave time to react when something is wrong.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.016,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.MOVE.016: Gentle movements
+
+Every movement *must* speed up and slow down gradually, except after a stop command.
+
+Sudden movements wear out the gears and can make the robot slip.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.017,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.MOVE.017: Movement from the current position
+
+The user *must* be able to move a foot over a distance from its current position.
+
+An example is "20 mm up from here". This is easier than calculating the new position.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.018,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.MOVE.018: Movement of one joint
+
+The user *must* be able to move one joint to an angle.
+
+This helps to find the cause of a problem. The safe limits also apply here.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.019,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.MOVE.019: Movement of one leg
+
+The user *must* be able to move one leg while the robot lies down, or stands steadily on its other legs.
+
+In all other states, the robot needs the leg to stay upright.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.020,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.MOVE.020: New command during a movement
+
+While the robot walks, it *must* follow a new steering command. Every other movement command *must* be refused until the current movement has ended.
+
+Commands that wait for their turn could make the robot move at an unexpected moment.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.021,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.021: Repeatability
+
+When a foot goes to the same point 10 times, all its end positions *must* be within 5 mm of each other.
+
+Large differences indicate play in the joints or a worn servo.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.022,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.MOVE.022: Fixed movements
+
+The robot *must* be able to play fixed movements, and the user *must* be able to add new ones as files.
+
+Examples are waving and stretching. A file contains a name and a series of positions.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.023,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.023: All directions
+
+The robot *must* be able to walk forward, backward and sideways, to turn on the spot, and to combine these movements.
+
+Walking diagonally and walking in a curve are examples of a combination.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.024,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.024: Straight walking
+
+Without correction by sensors, the robot *must* deviate at most 20 cm to the side after walking 2 metres straight ahead.
+
+This number is an estimate, until it can be measured on the first robot that walks.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.025,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.MOVE.025: Walking a set distance
+
+The robot *must* be able to walk a set distance and to turn over a set angle.
+
+Examples are 50 cm forward and 90° to the left.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.026,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.026: Lifting height
+
+While the robot walks, each foot *must* be lifted high enough to step over an edge of 1 cm.
+
+The edge follows from the house. All other measurements of a step depend on the legs, and are set in the file that describes the robot.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.027,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.MOVE.027: Adjustable steps
+
+The user *must* be able to set the length, the height and the duration of a step.
+
+A step that does not fit the reach or the highest safe speed is refused.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.028,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.028: Straight push
+
+While a foot pushes the robot forward, it *must* stay within 1 cm of a straight line at a constant height.
+
+A foot that deviates slips over the floor or moves the body up and down.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.029,status=new,revision=2026-12-26,parents="HEX.ROB.001, HEX.ROB.003"]
+=== HEX.MOVE.029: Soft landing
+
+A foot *must* slow down before it touches the floor.
+
+This limits noise, wear and damage to the floor.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.030,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.030: Level body
+
+While the robot walks on a flat floor, its body *must* stay level within 5° and *must not* move up or down by more than 1 cm.
+
+A steady body carries sensors and cameras better.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.031,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.MOVE.031: Movement of the body
+
+The robot *must* be able to raise, lower, tilt and turn its body while its feet stay in place.
+
+This also gives the robot a posture that shows its mood.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.032,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.MOVE.032: Calm end of a walk
+
+When the user stops steering, the robot *must* finish its step and end in the standing position.
+
+This is the normal end of a walk. The stop command is meant for danger.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.033,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.033: Extra weight
+
+The robot *must* be able to walk with at least 300 grams of extra weight.
+
+This leaves room for cameras and other sensors.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.034,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.MOVE.034: Rest without a command
+
+When the robot has received no command for 5 minutes, it *must* lie down and switch off its servos.
+
+A message appears 30 seconds in advance. The servos would otherwise get warm and use the battery without a purpose.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.035,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.035: Feet on the floor
+
+While the robot walks, at least three feet *must* be on the floor at any time.
+
+Three feet are the minimum for a steady stand.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.036,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.036: Slow and steady walk
+
+The robot *must* have a slower way of walking in which only one foot is lifted at a time.
+
+This is steadier on a slippery floor, and divides the weight over more legs.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
 ====
