@@ -17,42 +17,45 @@ The format of the specs is defined in xref:README.adoc[Specification].
 [#specs]
 == Specs
 
-[id=HEX.CTRL.001,status=new,revision=2026-12-23,parents="HEX.ROB.002"]
-=== HEX.CTRL.001: Text program over SSH
+[id=HEX.CTRL.001,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.001: Web page of the robot
 
-The user *must* control the robot by typing commands in a text program on the Raspberry Pi, opened over SSH.
+The user *must* be able to control the robot through a web page that the robot itself provides on the home network.
 
-SSH provides secure access to the Raspberry Pi from another device. Remote control is kept limited, because autonomous behaviour is planned for a later version.
+Nothing has to be installed on the computer or the phone. The page is only available while the robot is on.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Changed from a text program to a web page. The text program is now HEX.CTRL.006
 2026-12-23:: First version
 ====
 
-[id=HEX.CTRL.002,status=new,revision=2026-12-23,parents="HEX.ROB.002"]
+[id=HEX.CTRL.002,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
 === HEX.CTRL.002: Use from computer and phone
 
-The program *must* work from a computer, and from a phone with an SSH app.
+Every function of the web page *must* be usable on a computer and on a phone with a screen that is 360 pixels wide.
 
-A phone has a small screen and no physical keyboard. Commands and lines of text are therefore kept short.
+This is the width of a small phone.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Changed from the text program to the web page, with a measurable screen width
 2026-12-23:: First version
 ====
 
-[id=HEX.CTRL.003,status=new,revision=2026-12-23,parents="HEX.ROB.002, HEX.ROB.003"]
-=== HEX.CTRL.003: Stop key
+[id=HEX.CTRL.003,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.003: Stop button
 
-One key *must* stop the robot at any moment, without pressing Enter.
+While the robot moves, one tap on the stop button or one press of the space bar *must* stop it.
 
-An emergency leaves no time to type a command.
+An emergency leaves no time for a second action. In the text program, the space bar has the same function.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: The web page added. One action is enough in both ways of control
 2026-12-23:: First version
 ====
 
@@ -69,15 +72,432 @@ The user does not need to memorise commands or consult a manual.
 2026-12-23:: First version
 ====
 
-[id=HEX.CTRL.005,status=new,revision=2026-12-23,parents="HEX.ROB.002, HEX.ROB.003"]
-=== HEX.CTRL.005: Visible stop key
+[id=HEX.CTRL.005,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.005: Visible stop button
 
-The program *must* always show which key is the stop key.
+The stop button *must* be visible at all times on every part of the web page, without scrolling.
 
-An emergency leaves no time to look up a key.
+An emergency leaves no time to look for a button. The text program always shows that the space bar is the stop key.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Changed from the stop key in the text program to the stop button on the web page
 2026-12-23:: First version
+====
+
+[id=HEX.CTRL.006,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.006: Complete text program
+
+Everything that the user can command or set on the web page *must* also be possible in a text program over SSH, which opens with the command `hexapod`.
+
+The text program shows the state, the health and the logs as text. Graphs, the 3D view and camera images are only available on the page.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.007,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.007: Parts of the web page
+
+The web page *must* have separate parts for control, health, statistics, logs and settings.
+
+Each part then remains small enough for a phone.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.008,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.008: First view
+
+The web page *must* open with the control part, with a message at the top when something needs attention.
+
+A problem is then noticed before the robot is used.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.009,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.009: State that is always visible
+
+Every part of the web page *must* show whether the servos are on, what the robot is doing, who is in control, the charge of the battery, and whether there is a problem.
+
+This information determines whether it is safe to give a command.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.010,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.010: Steering on the web page
+
+The user *must* be able to steer with a joystick on the screen or with the arrow keys. The robot *must* walk only while the joystick or a key is held.
+
+Releasing the control is the most natural way to end a walk.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.011,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.011: Steering in the text program
+
+In the text program, each press of an arrow key *must* change the direction, and the robot *must* continue until the direction changes or it is stopped.
+
+A terminal does not report that a key is released. Holding a key can therefore not be used.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.012,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.012: Game controller
+
+The web page *must* accept a game controller that is connected to the computer or the phone of the user.
+
+A physical stick is more precise than a joystick on a screen.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.013,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.013: Speed during a walk
+
+The user *must* be able to change the speed while the robot walks. The change *must* start with the next step.
+
+A change in the middle of a step can make the robot lose its balance.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.014,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.014: Warning for a lost connection
+
+When the connection is lost, the web page *must* show a warning within 2 seconds and disable all its buttons until the connection is restored.
+
+A button that seems to work but has no effect is dangerous.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.015,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.015: State after reconnecting
+
+After the connection is restored, the web page *must* show the state of the robot, the reason why it stopped, and what the user can do.
+
+The robot may have stopped or lain down in the meantime.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.016,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.006"]
+=== HEX.CTRL.016: Web page without the controller
+
+The web page *must* remain available when the program that moves the robot has failed.
+
+The health of the parts and the last logs are most needed at that moment.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.017,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.017: One user in control
+
+Only one device at a time *must* be able to control the robot. Other devices *must* be able to watch and to stop it.
+
+Commands from two devices at once would lead to unexpected movements.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.018,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.018: Taking over from another device
+
+The user *must* be able to take over control from another device with one button. The robot *must* stop first.
+
+An example is changing from a computer to a phone.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.019,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.CTRL.019: Confirmation of harmful actions
+
+Switching off the servos while the robot stands, and overwriting a calibration, *must* require a confirmation.
+
+Other actions have no confirmation. A confirmation that appears too often is no longer read.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.020,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.020: Switching off the servos
+
+The user *must* be able to switch off the servos without letting the robot lie down first.
+
+This is a separate button. A robot that stands then falls.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.021,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.021: Shutting down
+
+The user *must* be able to shut down the robot with one button: the robot lies down, the servos switch off, and the computer of the robot shuts down.
+
+Cutting the power without shutting down can damage files.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.022,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.022: Checking a movement in advance
+
+The user *must* be able to check whether the robot can reach a point or make a step, without moving it.
+
+The answer is available before the command is given.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.023,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.023: Question about an unlikely number
+
+When a number is out of range because of an extra zero, the robot *must* ask whether the number without that zero was meant, and *must not* move before the user confirms.
+
+An example is 2000 instead of 200. All other numbers that are out of range are refused.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.024,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.024: Drawing of the feet
+
+The web page *must* show the positions of the feet in a drawing of the robot, marked as calculated.
+
+Most servos do not report their position. The drawing shows where the feet should be.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.025,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.025: Live 3D view
+
+The web page *must* be able to show the robot in 3D while it moves, marked as calculated positions.
+
+This is the same view as in the simulator.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.026,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.026: Refresh rate
+
+While the robot moves, the web page *must* refresh its state at least twice per second.
+
+An older state is misleading during a movement.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.027,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.027: Units of input
+
+The user *must* be able to enter lengths in millimetres, angles in degrees and times in seconds, as a number without a unit. The unit *must* be shown next to the number.
+
+These are the same units as in the messages.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.028,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.028: Precision of numbers
+
+Lengths *must* be shown in whole millimetres, and angles and times with one decimal.
+
+More digits suggest a precision that the robot does not have.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.029,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.029: Decimal sign
+
+The robot *must* accept both the point and the comma as decimal sign.
+
+Both are in use, and a wrong reading would change the number.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.030,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.030: Names of the legs
+
+The legs *must* have names that state their place, such as "front left".
+
+A number or a letter would have to be looked up.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.031,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.031: Names of the joints
+
+The joints *must* be named coxa (hip), femur (upper leg) and tibia (lower leg), with the plain word shown in messages.
+
+These are the usual names for robots with legs.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.032,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.032: Problems not shown by colour only
+
+A problem *must not* be shown by a colour only.
+
+A word or a symbol is also visible to a person who does not see the difference between the colours.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.033,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.033: Supported browsers
+
+The web page *must* work in the newest versions of Chrome, Edge, Firefox and Safari.
+
+These cover the usual computers and phones.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.034,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.034: Form of text commands
+
+A text command *must* consist of short English words without spaces, such as `walk-forward-50`. The most used commands *must* also have a version of one letter.
+
+The space bar is the stop key, and has no other function in the text program.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.035,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.035: Help per command
+
+The list of commands *must* use one line per command that fits on a phone. The help for one command, such as `help-foot`, *must* show its details with an example.
+
+A list with all details would not fit on a small screen.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.036,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.036: Unknown command
+
+After an unknown command, the robot *must not* move, and the text program *must* suggest the command that is most similar.
+
+Carrying out a guess would be unexpected.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.CTRL.037,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.CTRL.037: Typing aids
+
+The text program *must* repeat earlier commands with the arrow-up key while the robot stands still, complete command names with the Tab key, and ignore the difference between capital and small letters.
+
+These functions work in the same way in a normal terminal. While the robot walks, the arrow keys steer.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
 ====
