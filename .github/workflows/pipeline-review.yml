@@ -53,8 +53,7 @@ jobs:
       - name: Write the review
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # Hides the token above from the commands that Claude runs. They still get the token below, which can only read.
-          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: 1
+          # The commands that Claude runs use this token, which can only read. Claude Code refuses commands that would show the token above.
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
@@ -71,6 +70,8 @@ jobs:
           jq '{is_error, num_turns, duration_ms, total_cost_usd, usage, modelUsage, permission_denials}' answer.json
           jq --raw-output 'if .is_error then "This review could not be made: \(.result // "unknown error")" else .result // empty end' answer.json \
             | sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/(e-mail address removed)/g' > review.md
+          # The instructions tell Claude to answer like this when it can't read the pull request.
+          sed -i 's/^REVIEW FAILED:/**This review could not be made:**/' review.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: review-output

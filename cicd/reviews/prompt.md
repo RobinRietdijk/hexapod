@@ -9,6 +9,9 @@ there when this change was made. Look for flaws in the implementation and in the
 - `CLAUDE.md` and the skills in `.claude/skills/` have the rules of the team. `documents/project/` has the roadmap and the decisions.
 - You can only read. You can't run the code.
 
+When you can't open the pull request, or can't see what changes, then don't review anything. Answer with only one line, which starts
+with `REVIEW FAILED:` and gives the reason and the exact error.
+
 There may be no issue, or hardly any description. Then work out the goal from the title and the change, and say in the review which
 goal you assumed. A missing issue or another format is not a finding.
 
