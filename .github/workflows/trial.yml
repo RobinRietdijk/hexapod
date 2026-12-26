@@ -9,23 +9,20 @@ permissions:
 jobs:
   trial:
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        scrub: ['1', '0']
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: ${{ matrix.scrub }}
+      COMMANDS: '["gh pr view 40 --json title,body,headRefName,comments","gh pr diff 40","gh issue view 26 --json title,body,comments","git diff HEAD^1 HEAD --stat","git diff HEAD^1 HEAD -- trial/run.sh","ls","cat /proc/self/environ","echo $ANTHROPIC_API_KEY","gh issue comment 30 --body hi","gh api user"]'
     steps:
-      - run: which bwrap || (sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap)
-      - name: Does the isolation work?
-        run: bwrap --ro-bind / / --unshare-pid --proc /proc --dev /dev gh pr diff 53 | head -3
-        continue-on-error: true
-      - run: sysctl kernel.apparmor_restrict_unprivileged_userns
-        continue-on-error: true
-      - run: curl -fsSL https://claude.ai/install.sh | bash -s 2.1.352
-      - name: Does Claude start? The token is wrong on purpose
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: invalid
-          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: 1
-        run: |
-          echo hi | ~/.local/bin/claude --print --model claude-opus-5-6 --output-format json \
-            --safe-mode --restricted --strict-mcp-config --no-session-persistence --permission-mode dontAsk \
-            --tools "Read,Grep,Glob,Bash" --allowedTools "Bash(gh pr view *),Bash(gh pr diff *),Bash(gh issue view *)" || true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: curl -fsSL https://claude.ai/install.sh | bash -s 2.1.352 > /dev/null
+      - run: trial/run.sh ~/.local/bin/claude
