@@ -27,6 +27,10 @@ Together, the specs define what the finished robot must do. They are the source 
 | Movement of the robot and its legs
 | `MOVE`
 
+| xref:hardware.adoc[Hardware]
+| Servos, calibration, power, body and legs
+| `HW`
+
 | xref:control.adoc[Control]
 | Control by the user
 | `CTRL`

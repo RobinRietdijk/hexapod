@@ -1,0 +1,525 @@
+= Hardware
+:goal: the demands on the servos, the power, the body and the legs
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document defines {goal}.
+
+=== Document structure
+
+* <<specs,Specs>>, topic code `HW`
+
+The format of the specs is defined in xref:README.adoc[Specification].
+
+[#specs]
+== Specs
+
+[id=HEX.HW.001,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.001: Voltage of the servos
+
+The servos *must not* receive a higher voltage than the maker of their type allows.
+
+The voltage is set per type. It is 6 V for the MG996R.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.002,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.002: Separate power for the computer
+
+The computer of the robot and the servos *must* each have their own voltage converter.
+
+Servos cause drops in the voltage that would restart the computer. Only the ground wires are connected.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.003,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.003: Servo boards
+
+The computer of the robot *must* control the servos through two PCA9685 boards on one I2C connection, one for the legs on the left and one for the legs on the right.
+
+These boards are available, and each has 16 outputs. Another type only requires a change to this spec and to one part of the software.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.004,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HW.004: Outputs per leg
+
+Each leg *must* use three outputs next to each other on a servo board.
+
+This makes a wiring error easy to see. The file that describes the robot states which output belongs to which servo.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.005,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.005: No servo current through the servo board
+
+The current of the servos *must not* run through a servo board.
+
+The boards are not made for the current of 18 servos, and would overheat.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.006,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.006: Wire for switching off the servos
+
+The guard *must* be able to switch off the signals of both servo boards through a separate wire.
+
+This also works when the I2C connection has failed. The wire is connected to the "output enable" pin.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.007,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.007: Battery on the robot
+
+The robot *must* run on a rechargeable battery that it carries itself.
+
+The type is chosen after the current of the robot has been measured.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.008,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.008: Operating time
+
+The robot *must* be usable for 1 hour on one battery, including the rests that protect the servos.
+
+With 10 minutes of walking and 5 minutes of rest, this is about 40 minutes of walking.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.009,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.009: Replacing the battery
+
+The user *must* be able to replace the battery without tools, within 1 minute.
+
+A battery wears out, and a second one extends the operating time.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.010,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.010: Charging with a cable
+
+The user *must* be able to charge the battery with a cable while it is in the robot.
+
+The charging station is a later addition. The cable also remains useful when the station fails.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.011,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.011: Servos off while charging with a cable
+
+While the charging cable is connected, the servos *must* be off.
+
+The robot could otherwise trip over the cable or pull it loose.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.012,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.012: Protection of the battery
+
+The battery *must* be protected against overcharging, deep discharge, too high a current, a short circuit and overheating, without the help of the software.
+
+A battery that is misused can catch fire.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.013,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.HW.013: Measuring the battery
+
+The robot *must* measure and show the remaining charge of the battery.
+
+The user can then plan when to charge.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.014,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.014: Main fuse
+
+There *must* be a main fuse close to the battery.
+
+Every wire behind the fuse is then protected.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.015,status=new,revision=2026-12-26,parents="HEX.ROB.003, HEX.ROB.006"]
+=== HEX.HW.015: Short circuit in one leg
+
+A short circuit in one leg *must* only switch off the power of that leg, and the robot *must* show which leg it is.
+
+With only a main fuse, the whole robot would switch off without a visible cause.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.016,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.016: Protection against reversed connection
+
+It *must not* be possible to connect the plus and minus of the battery the wrong way round.
+
+The connector fits in one way only.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.017,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.017: Covered power contacts
+
+All contacts and wires that carry power *must* be covered.
+
+A metal object could otherwise cause a short circuit.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.018,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.018: Calibration before use
+
+A servo without a valid calibration *must* only move for the calibration itself.
+
+Without a calibration, the software does not know the real angle of the joint.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.019,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.019: Accuracy of the calibration
+
+After calibration, a joint *must* be within 1° of the requested angle.
+
+This is measured with a printed angle gauge.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.020,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.HW.020: Guided calibration
+
+The web page and the text program *must* guide the user through the calibration step by step, and move one servo at a time in steps of 1° or 5°.
+
+The result is saved when the user confirms it.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.021,status=new,revision=2026-12-26,parents="HEX.ROB.001, HEX.ROB.003"]
+=== HEX.HW.021: Measured range of a joint
+
+The range of each joint *must* be measured during the calibration, and *must* be used up to the safety margin.
+
+The servo, the printed parts and the body determine how far a joint can turn. A larger range allows larger steps.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.022,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.022: Calibration after a replacement
+
+After a servo is replaced, the robot *must not* walk until all servos of that leg have been calibrated again.
+
+Replacing one servo can also change the position of the others. The user reports the replacement, because the software cannot detect it.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.023,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HW.023: Storage of the calibration
+
+The calibration *must* be kept in a readable file with the date per servo, and a copy of the previous file *must* be kept.
+
+A bad calibration can then be undone.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.024,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.024: Damaged calibration
+
+When the calibration is damaged or impossible, the robot *must not* move. It *must* state which value is wrong, and offer to restore the previous one.
+
+A wrong calibration can push a joint against its end stop.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.025,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.025: Middle of the servo travel
+
+The middle of the travel of a servo *must* be straight out for the coxa. For the femur and the tibia, it *must* be halfway between the lying position and the highest point of a step.
+
+The travel of a servo is limited, and is then available on both sides.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.026,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.026: Width while walking
+
+While it walks, the robot *must not* be wider than 60 cm from foot to foot.
+
+This leaves room to walk between furniture.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.027,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.027: Doorways
+
+The robot *must* be able to walk straight ahead through an opening of 70 cm.
+
+This leaves 5 cm on each side.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.028,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.028: Play in a leg
+
+With the servos on, the tip of a leg *must not* move more than 1 cm when it is gently pushed and pulled.
+
+More play makes the position of the foot unreliable.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.029,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.029: Secured screws
+
+Every screw in a joint *must* be secured against coming loose.
+
+Vibration loosens screws. Examples are lock nuts and thread glue.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.030,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.030: Cables away from moving parts
+
+A cable *must not* be able to get between moving parts, in any position of the legs.
+
+A trapped cable can break or cause a short circuit.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.031,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.031: Protection of fingers
+
+The joints *must* be shaped so that a finger does not easily fit between moving parts, and the instructions *must* warn about this.
+
+The servos are strong enough to hurt a finger.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.032,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.032: Flexible feet
+
+The feet *must* have a tip of flexible material.
+
+Hard plastic slips on a smooth floor. TPU is a suitable material.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.033,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.033: No marks on the floor
+
+The feet *must not* leave marks or scratches on the floor.
+
+The robot walks on the floors of a home.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.034,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.034: Quiet enough for the evening
+
+The robot *must* be quiet enough to walk in the evening without disturbing others in the house.
+
+This is a goal without a number. The owner judges whether it is met. The sound depends mostly on the type of servo.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.035,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.035: Heat-resistant parts at the servos
+
+Printed parts that touch a servo *must* be made of PETG or a material that resists more heat. Other parts may be made of PLA.
+
+PLA becomes soft at about 55 °C, and a servo can get warm.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.036,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HW.036: Repairs without soldering where possible
+
+A repair *must* only require soldering when a connector or a screw is not possible.
+
+Plugs and screws are faster, and can be undone.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.037,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.HW.037: Conditions of use
+
+The robot *must* work indoors in dry rooms, between 10 °C and 30 °C, and out of prolonged direct sunlight.
+
+Sunlight can heat dark plastic until it becomes soft.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.038,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HW.038: Dust and hair
+
+Hair *must not* be able to wind itself around a joint in normal use, and the electronics *must* be covered.
+
+Dust and pet hair collect on the floor.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HW.039,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HW.039: Available parts
+
+Every part *must* be printable on a printer with a volume of 256 x 256 x 256 mm, or be for sale to private buyers from more than one shop.
+
+A part from only one shop can make the robot impossible to repair. The volume is that of the Bambu Lab X1C.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
