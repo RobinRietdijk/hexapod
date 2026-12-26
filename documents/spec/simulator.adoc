@@ -30,28 +30,225 @@ A movement is easier to assess visually than from a list of angles.
 2026-12-23:: First version
 ====
 
-[id=HEX.SIM.002,status=new,revision=2026-12-23,parents="HEX.ROB.005"]
+[id=HEX.SIM.002,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
 === HEX.SIM.002: Simulation of every movement
 
-The user *must* be able to try every movement in the simulator before the real robot does it.
+Every movement that the robot can make *must* also be possible in the simulator.
 
-No movement may exist on the real robot only.
+No movement may exist on the real robot only. Trying a movement in the simulator first is possible, but not required.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Written as a demand on the simulator, with the same meaning
 2026-12-23:: First version
 ====
 
-[id=HEX.SIM.003,status=new,revision=2026-12-23,parents="HEX.ROB.005"]
+[id=HEX.SIM.003,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
 === HEX.SIM.003: Same movement as the real robot
 
-The simulator and the real robot *must* make the same movement for the same command.
+For the same command, the simulator and the robot *must* calculate the same positions at the same moments.
 
 A test in the simulator is only meaningful when the real robot behaves in the same way.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Limited to the calculated positions, because the real movement also depends on the floor and the servos
 2026-12-23:: First version
+====
+
+[id=HEX.SIM.004,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.004: Separate program
+
+The simulator *must* be a separate program on the computer of the user, and *must not* be part of the software on the robot.
+
+The robot does not need the simulator to walk. The simulator works while the robot is off.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.005,status=new,revision=2026-12-26,parents="HEX.ROB.005, HEX.ROB.006"]
+=== HEX.SIM.005: Same controller
+
+The simulator *must* use the same controller as the robot, without changes, with a simulated servo board instead of the real one.
+
+Two versions would slowly become different, and the simulator would then prove nothing.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.006,status=new,revision=2026-12-26,parents="HEX.ROB.005, HEX.ROB.002"]
+=== HEX.SIM.006: Same way of control
+
+The simulated robot *must* be controlled with the same web page and text program as the real robot. The web page *must* show it in 3D.
+
+The user learns one way of control, and each part is built once.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.007,status=new,revision=2026-12-26,parents="HEX.ROB.003, HEX.ROB.005"]
+=== HEX.SIM.007: Difference between simulator and robot
+
+The web page and the text program *must* always show in a fixed place whether they control the simulator or the real robot. The web page of the simulator *must* have another background colour.
+
+A command that is meant for the simulator could otherwise move the real robot.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.008,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.008: Complete physics
+
+The simulator *must* simulate weight, balance, slipping and falling.
+
+A calculation of positions alone does not show that a robot falls over.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.009,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.009: Agreement with reality
+
+After 2 metres of walking with the same commands, the real robot *must* end within 20 cm of the position in the simulator.
+
+This number is an estimate, until it can be measured on the first robot that walks.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.010,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.010: Real appearance
+
+The simulator *must* show the parts of the robot as in the CAD files, simplified where needed.
+
+Contact between parts is then visible.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.011,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.011: View from all sides
+
+The user *must* be able to turn and zoom the view, and to return to the normal view with one key.
+
+A foot can be hidden behind the body.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.012,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.012: Additional lines in the view
+
+The simulator *must* be able to show a grid on the floor, the paths of the feet, the area that each foot can reach and the three axes. The user *must* be able to switch each of them on and off.
+
+All lines at once make the view unclear.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.013,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.013: Joint close to its limit
+
+The simulator *must* show which joint is close to its limit, and which limit it is.
+
+The joint changes colour, and a message names the limit.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.014,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.014: Load of each servo
+
+The simulator *must* show an estimate of the load of each servo, and of the highest weight that the servos can carry.
+
+This shows in advance whether a type of servo is strong enough.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.015,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.015: Simulated house
+
+The simulator *must* have rooms with walls and obstacles that the simulated sensors can detect.
+
+Autonomous walking can then be tried without a risk to the house.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.016,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.016: Use of the calibration
+
+The simulator *must* be able to load the calibration of the real robot, and *must* also work without it.
+
+A problem with a calibration can then be repeated in the simulator.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.017,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.017: Smooth view
+
+The simulator *must* show at least 30 pictures per second on the computer of the user.
+
+A lower number makes fast movements difficult to follow.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SIM.018,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+=== HEX.SIM.018: Pause and slow motion
+
+The user *must* be able to pause the simulation, and to play it at a quarter of the speed.
+
+Errors in a step are often too fast to see.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
 ====
