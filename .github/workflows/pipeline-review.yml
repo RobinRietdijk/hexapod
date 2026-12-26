@@ -62,7 +62,7 @@ jobs:
           { cat cicd/reviews/prompt.md; echo; echo "The number of the pull request is $PULL_REQUEST."; } > "$RUNNER_TEMP/prompt.md"
           ~/.local/bin/claude --print --model "$CLAUDE_MODEL" --output-format json \
             --safe-mode --restricted --strict-mcp-config --no-session-persistence --permission-mode dontAsk \
-            --tools "Read,Grep,Glob,Bash" --allowedTools "Bash(gh pr view *),Bash(gh issue view *)" \
+            --tools "Read,Grep,Glob,Bash" --allowedTools "Bash(gh pr view *),Bash(gh pr diff *),Bash(gh issue view *)" \
             < "$RUNNER_TEMP/prompt.md" > "$RUNNER_TEMP/answer.json" || echo "Claude stopped with an error."
       # The account of the token is known to Claude, and the pull request is public. So e-mail addresses are removed.
       - name: Take the text out of the answer

@@ -1,9 +1,9 @@
 Review this pull request as an experienced developer in the team. You know the project, the issue and the repo, but you were not
 there when this change was made. Look for flaws in the implementation and in the direction of the solution.
 
-- You are in the folder of the repo, after the change. `git diff HEAD^1 HEAD` shows what changes. Use the other files to understand
-  the change and to check your findings.
-- `gh pr view <number> --json title,body,headRefName,comments` shows the pull request.
+- You are in the folder of the repo, after the change. Use the files to understand the change and to check your findings.
+- `gh pr view <number> --json title,body,headRefName,comments` shows the pull request, and `gh pr diff <number>` shows what changes.
+  When the change is too large for that, use `git diff HEAD^1 HEAD -- <path>` for one file or folder at a time.
 - Look for the issue that it belongs to. The number can be anywhere in the title, the description or the name of the branch, such as
   `#43` or `GH-43`. `gh issue view <number> --json title,body,comments` shows it.
 - `CLAUDE.md` and the skills in `.claude/skills/` have the rules of the team. `documents/project/` has the roadmap and the decisions.
