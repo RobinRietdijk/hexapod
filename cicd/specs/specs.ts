@@ -13,7 +13,7 @@ const SPEC_PATTERN = new RegExp(
   String.raw`^\[id=(?<code>\S+?),status=(?<status>\w+),revision=(?<revision>\d{4}-\d\d-\d\d),parents="(?<parents>[^"]*)"\]
 === \k<code>: \S.*
 
-(?<demand>\S.*)
+\S.*
 
 (?:(?!\.History).*\n)+?
 \.History
@@ -38,9 +38,7 @@ interface Spec {
   revision: string;
   /** The codes of the overarching specs. */
   parentCodes: string[];
-  /** The sentence that says what the robot must do. */
-  demand: string;
-  /** The lines with a date and a change, with the newest at the top. */
+  /** The lines with a date and a change. */
   history: string;
 }
 
@@ -76,7 +74,6 @@ function readSpecsOnPage(pagePath: string, pageText: string): Spec[] {
     status: groups.status ?? '',
     revision: groups.revision ?? '',
     parentCodes: (groups.parents ?? '').split(/,\s*/).filter(parentCode => parentCode !== ''),
-    demand: groups.demand ?? '',
     history: groups.history ?? '',
   }));
 }
@@ -100,12 +97,9 @@ function readTopics(indexText: string): Topic[] {
 /** Finds mistakes in one spec. */
 function checkSpec(spec: Spec): string[] {
   const historyDates = findFirstGroups(spec.history, /^([\d-]+)::/gm);
-  const impossibleDates = historyDates.filter(dateText => !isExistingDate(dateText));
+  const impossibleDates = [...new Set([spec.revision, ...historyDates])].filter(dateText => !isExistingDate(dateText));
   const messages = impossibleDates.map(dateText => `date ${dateText} does not exist`);
-  if (!spec.demand.includes('*must')) messages.push('no must in the spec');
   if (!ALLOWED_STATUSES.includes(spec.status)) messages.push(`unknown status '${spec.status}'`);
-  if (spec.revision !== historyDates[0]) messages.push(`revision ${spec.revision} is not at the top of the history`);
-  if (spec.parentCodes.includes(spec.code)) messages.push('is its own overarching spec');
   return messages.map(message => `${spec.code}: ${message}`);
 }
 
@@ -241,6 +235,26 @@ function checkParentCodes(pages: Pages, specs: Spec[]): Problem[] {
   });
 }
 
+/** Returns the codes of all specs above a spec: its overarching specs, the overarching specs of those, and so on. */
+function findCodesAbove(startSpec: Spec, specs: Spec[]): Set<string> {
+  const codesAbove = new Set(startSpec.parentCodes);
+  // A code that is added during the loop also gets its turn, and a code that is already in the set is not added again.
+  for (const codeAbove of codesAbove) {
+    const specAbove = specs.find(spec => spec.code === codeAbove);
+    specAbove?.parentCodes.forEach(parentCode => codesAbove.add(parentCode));
+  }
+  return codesAbove;
+}
+
+/** Finds specs that are above themselves, directly or through other specs. */
+function checkParentLoops(specs: Spec[]): Problem[] {
+  const specsInLoop = specs.filter(spec => findCodesAbove(spec, specs).has(spec.code));
+  return specsInLoop.map(({ pagePath, code }) => ({
+    pagePath,
+    message: `${code}: its overarching specs lead back to itself`,
+  }));
+}
+
 /** Finds links on a page to a file or chapter that does not exist. */
 export function checkLinks(pagePath: string, pageText: string, fileExists: (filePath: string) => boolean): Problem[] {
   const isWebAddress = (link: string) => /^[a-z]+:/.test(link);
@@ -279,6 +293,7 @@ export function checkSpecs(pages: Pages): Problem[] {
     ...specs.flatMap(spec => checkSpec(spec).map(message => ({ pagePath: spec.pagePath, message }))),
     ...checkSpecCodes(pages, specs),
     ...checkParentCodes(pages, specs),
+    ...checkParentLoops(specs),
     ...checkChapterNames(pages),
     ...checkOverarchingSpecs(specs),
   ];

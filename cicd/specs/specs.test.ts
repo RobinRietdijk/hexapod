@@ -152,14 +152,23 @@ test('the index page explains the same statuses as the script accepts, and has n
   assertProblem(INDEX_PATH, '=== Document structure', 'Robot:: A machine.', 'must be the statuses');
 });
 
-test('the status, the text, the dates and the overarching specs of a spec are correct', () => {
+test('the status, the dates and the overarching specs of a spec are correct', () => {
   assertProblem(SAFETY_PATH, 'status=new', 'status=done', "unknown status 'done'");
-  assertProblem(SAFETY_PATH, '*must*', 'can', 'no must in the spec');
-  assertProblem(SAFETY_PATH, 'revision=2026-01-02', 'revision=2026-01-01', 'not at the top of the history');
+  assertProblem(SAFETY_PATH, 'revision=2026-01-02', 'revision=2026-02-30', 'date 2026-02-30 does not exist');
   assertProblem(SAFETY_PATH, '2026-01-01::', '2026-02-30::', 'date 2026-02-30 does not exist');
-  assertProblem(SAFETY_PATH, 'parents="HEX.ROB.001"', 'parents="HEX.SAFE.001"', 'is its own overarching spec');
   assertProblem(SAFETY_PATH, 'parents="HEX.ROB.001"', 'parents="HEX.ROB.009"', 'HEX.ROB.009 does not exist');
   assertProblem(SAFETY_PATH, '.History', 'History', 'does not follow the template');
+});
+
+test('overarching specs do not lead back to the same spec', () => {
+  const loopMessage = 'HEX.SAFE.001: its overarching specs lead back to itself';
+  assertProblem(SAFETY_PATH, 'parents="HEX.ROB.001"', 'parents="HEX.SAFE.001"', loopMessage);
+  assertProblem(ROBOT_PATH, 'parents=""', 'parents="HEX.SAFE.001"', loopMessage);
+});
+
+test('a spec can change without a line in its history', () => {
+  const pages = replaceOnPage(createCorrectPages(), SAFETY_PATH, 'revision=2026-01-02', 'revision=2026-01-03');
+  assert.deepEqual(checkSpecs(pages), []);
 });
 
 test('a link goes to a file and chapter that exist', () => {

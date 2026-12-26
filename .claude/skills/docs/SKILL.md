@@ -97,6 +97,7 @@ It only checks the structure of the pages with specs. It finds:
 - everything that doesn't follow the format in `documents/spec/README.adoc`, or that the build would leave out or show wrongly
 - broken links between the pages, and a spec document that was not rebuilt
 - codes that are used twice, don't exist, or belong to another topic
+- overarching specs that lead back to the same spec
 - an active overarching spec with a spec below it that isn't active
 
 GitHub runs the same check on a pull request that changes the specs or the check itself. To run it on any other pull request, add
