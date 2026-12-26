@@ -17,10 +17,21 @@ propose. Until the owner decides, continue only with work that doesn't depend on
 
 ## Readable code
 
-- Use clear names and small functions that do one thing. Someone who reads a function must understand it without comments.
+- Write small functions that do one thing. Someone who reads a function must understand it without comments.
 - Write names, comments and messages in simple English.
 - Give every function a documentation comment, as described below.
 - Keep comments inside functions rare. When code needs one to be understood, first try to make the code clearer.
+
+## Names
+
+A name says what the value is or what the function does. A call or signature must be clear without reading the body.
+
+- Give values that belong together matching names: `oldText` and `newText`, not `old` and `text`.
+- Avoid vague names such as `text`, `data` or `value` when a more precise one exists.
+- Avoid abbreviations, unless everyone knows them.
+- Put the unit in the name when the type doesn't show it.
+
+Before the work is done, read every name again as someone who doesn't know the code. Rename every name that isn't clear right away.
 
 ## Documentation comments
 
@@ -82,4 +93,5 @@ Work is only done when all three pass. If one can't run, say so in the pull requ
 - Use the latest LTS version of all software, or the latest stable version when there is no LTS. Look the version up, don't
   trust memory.
 - Pin every version, and commit the lock file.
+- Use pnpm for TypeScript, never npm. All packages share the lock file in the main folder.
 - Update software in its own pull request, without other changes.

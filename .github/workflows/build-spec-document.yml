@@ -1,0 +1,34 @@
+# Builds the web page and the PDF with all specs, and attaches them to the run as the artifact 'specification'.
+# Both child pipelines use it, so that a pull request tests the same build that is published.
+name: Build the spec document
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The version of pnpm is in package.json.
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.15.1
+      - run: pnpm install --frozen-lockfile
+      - name: Install the browser that makes the PDF
+        run: pnpm --filter spec-build exec playwright install --with-deps chromium
+      - name: Build the web page and the PDF
+        run: pnpm build-spec
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: specification
+          path: out/spec/
+          if-no-files-found: error

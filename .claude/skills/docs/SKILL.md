@@ -73,27 +73,40 @@ A new topic gets its own `.adoc` page. Copy the start of an existing page, and a
 
 The text is in the `.adoc` pages in `documents/spec/`. GitHub builds the web page and the PDF from it:
 
-- **On every pull request:** they are attached to the run of the *Spec document* check, under *Artifacts*. A failed build is a failed check.
+- **On every pull request:** when the specs change, both files are attached to the run of the pipeline, under *Artifacts*. A failed build
+  is a failed check.
 - **After every merge to `main`:** they replace the files on the release *Latest spec*, which the READMEs link to.
 
 Never commit the built files. To build them yourself, in `out/spec/`, which Git ignores:
 
 ```bash
-npm ci --prefix documents/spec/build
-npm run build --prefix documents/spec/build
+pnpm install
+pnpm build-spec
 ```
 
-The build needs Node.js. The first time, also run `npx playwright install chromium` in `documents/spec/build/`, for the browser that
-makes the PDF. Add `-- --separate` to the last command to also get a document per topic. Look at the web page and the PDF after
-changing a style or template.
+The build needs Node.js and pnpm. The first time, also run `pnpm --filter spec-build exec playwright install chromium`, for the
+browser that makes the PDF. Add `--separate` to the last command to also get a document per topic. Look at the web
+page and the PDF after changing a style or template.
 
 ## Check
 
-Run this from the main folder, and fix what it reports:
+After a change in `documents/spec/`, run this from the main folder, and fix what it reports:
 
 ```bash
-python3 .claude/skills/docs/scripts/check_docs.py
+pnpm install
+pnpm check-specs
 ```
 
-It finds broken links, missing Document Overviews, wrong chapter numbers, incomplete specs, codes that are used twice or don't exist,
-pages missing from the spec document, and informal words. It can't see whether the text is true, so read that yourself.
+It only checks the structure of the pages with specs. It finds:
+
+- everything that doesn't follow the format in `documents/spec/README.adoc`, or that the build would leave out or show wrongly
+- broken links between the pages
+- codes that are used twice, don't exist, or belong to another topic
+- overarching specs that lead back to the same spec
+- an active overarching spec with a spec below it that isn't active
+
+GitHub runs the same check on a pull request that changes the specs or the check itself. To run it on any other pull request, add
+the label `run-checks`. The script is in [`cicd/`](../../../cicd/README.md). After changing it, also run its tests: `pnpm test`.
+
+Nothing checks the rest, so read every changed document yourself. Look at the writing style, the Document Overview, the numbers of
+the chapters, the links, the history of a changed spec, and whether the text is true.

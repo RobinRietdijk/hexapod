@@ -11,10 +11,10 @@ import { closeBrowser, writePdf } from './pdf.ts';
 const OUTPUT_FOLDER = join(SPEC_FOLDER, '../../out/spec');
 
 /** Writes a web page and the PDF made from it, both with the given name. */
-async function writeDocument(name: string, html: string): Promise<void> {
+async function writeDocument(documentName: string, webPage: string): Promise<void> {
   await mkdir(OUTPUT_FOLDER, { recursive: true });
-  await writeFile(join(OUTPUT_FOLDER, `${name}.html`), html);
-  await writePdf(html, join(OUTPUT_FOLDER, `${name}.pdf`));
+  await writeFile(join(OUTPUT_FOLDER, `${documentName}.html`), webPage);
+  await writePdf(webPage, join(OUTPUT_FOLDER, `${documentName}.pdf`));
 }
 
 const main = await readPage('README');
