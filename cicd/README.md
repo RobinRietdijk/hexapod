@@ -26,10 +26,10 @@ specs are followed. The review is a comment on the pull request. It is advice, a
 - **Start:** add the label `review` to a pull request. GitHub takes the label off when the review starts, and adding it again gives a
   new review. After a push, wait until the checks have started, or GitHub can miss the label. A review never starts by itself,
   because it uses the limits of the Claude subscription.
-- **Visible:** all files of the repo, the diff, the title and description of the pull request, and the issues it belongs to. An issue
-  belongs to it when the title starts with its code, such as `GH-43`, or the description says `Closes #43` or `Part of #43`.
-- **Fresh eyes:** the reviewer doesn't get the conversation in which the change was made, commit messages, comments or other reviews.
-  So it judges the result, not the reasoning of the author.
+- **Access:** Claude can read all files of the repo, the pull request, and the issues. It can't change anything, or run the code.
+- **Any format works:** Claude looks for the issue by itself. Without an issue or a description, it says which goal it assumed.
+- **Fresh eyes:** the reviewer doesn't know the conversation in which the change was made. So it judges the result, not the reasoning
+  of the author.
 - **Instructions:** the text that the reviewer gets is in `reviews/prompt.md`.
 - **Token:** the secret `CLAUDE_CODE_OAUTH_TOKEN` is valid for one year. To replace it, run `claude setup-token` and save the new token
   in the settings of the repo, under *Secrets and variables*, *Actions*.

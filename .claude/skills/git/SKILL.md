@@ -33,7 +33,7 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 
 - Before opening or updating it, use the docs skill to bring the documents up to date.
 - Start the description with the goal: what must be true after the merge, and which limits apply. The reviewer checks the change
-  against it, and knows only the description, the issue and the files of the repo. So leave nothing out that is only known from a conversation.
+  against it, and knows only the pull request, the issue and the files of the repo. So leave nothing out that is only known from a conversation.
 - Say what is not done yet or was solved in another way than the issue asks, and why.
 - GitHub links `GH-43` to the issue, but does not close it. Write `Closes #43` when the issue is finished, `Part of #43` when it is not.
 - Keep the issue in step with the pull request. Each time you open the pull request or push to it, edit the issue's
