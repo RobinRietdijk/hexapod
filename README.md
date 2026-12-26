@@ -26,6 +26,9 @@ cad/tests/                  scripts for small fit-test prints
 stl/leg/                    STLs of the current leg
 stl/tests/                  fit-test prints
 pcb/leg-board/              the leg board: generator, Gerbers, parts list, previews
+cicd/                       scripts that check pull requests
+package.json, pnpm-*.yaml   the commands and versions of the TypeScript scripts
+.github/workflows/          the pipeline: pipeline.yml starts the checks, rules.yml says when they run
 ```
 
 STL, ZIP and PNG files are stored with Git LFS. Run `git lfs install` once before cloning.
