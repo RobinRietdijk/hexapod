@@ -1,22 +1,11 @@
-/** Decides which pull requests Claude reviews, and what it may see of the repo. */
-import { extname } from 'node:path/posix';
+/** Decides what the reviewer may see of the repo. */
 
 /** What explains the choices in this project, or gives Claude instructions. The reviewer must judge without knowing it. */
 const HIDDEN_PATHS = [/(^|\/)CLAUDE(\.local)?\.md$/, /(^|\/)\.claude\//, /^documents\/project\//];
 
-/** Files that say little or nothing as text, such as drawings and generated files. They don't start a review. */
-const EXTENSIONS_WITHOUT_REVIEW = [
-  '.md', '.png', '.jpg', '.svg', '.stl', '.3mf', '.step', '.blend', '.zip', '.woff2',
-];
-
 /** Returns whether the reviewer may see a file. */
 export function isVisible(filePath: string): boolean {
   return !HIDDEN_PATHS.some(hiddenPath => hiddenPath.test(filePath));
-}
-
-/** Returns whether a pull request that changes these files gets a review: not when it only changes READMEs, images and the like. */
-export function needsReview(changedFilePaths: string[]): boolean {
-  return changedFilePaths.some(filePath => isVisible(filePath) && !EXTENSIONS_WITHOUT_REVIEW.includes(extname(filePath)));
 }
 
 /**

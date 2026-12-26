@@ -1,7 +1,7 @@
 # The rules that say when a job runs. Every job refers to them by name, so that the pipelines stay readable.
 # Names
 # - The name says when the rule applies, such as spec_change_on_pull_request.
-# - A job runs by itself, unless the name says 'manual' or 'never'. The reviews can also be started by hand, with a label.
+# - A job runs by itself, unless the name says 'manual' or 'never'.
 #
 # Use
 # - A job runs when at least one of its rules applies.
@@ -30,18 +30,14 @@ on:
       spec_change_on_pull_request:
         description: A pull request that changes one of the SPEC_CHANGES below.
         value: ${{ jobs.changes.outputs.specs }}
-      review_on_pull_request:
+      manual_review_on_pull_request:
         description: >-
-          A pull request that is opened or no longer a draft, or at the moment it gets the label review. Not every push, because the reviews use
-          the limits of the Claude subscription. Not a pull request from a fork, because GitHub gives that no access to the token.
-          A pull request that is opened with the label gets one review, because GitHub reports the label separately.
+          A pull request at the moment it gets the label review. It never runs by itself, because the reviews use the limits of the Claude
+          subscription. Not a pull request from a fork, because GitHub gives that no access to the token.
         value: >-
           ${{ github.event_name == 'pull_request' &&
           github.event.pull_request.head.repo.full_name == github.repository &&
-          ((github.event.action == 'opened' && !github.event.pull_request.draft &&
-          !contains(github.event.pull_request.labels.*.name, 'review')) ||
-          github.event.action == 'ready_for_review' ||
-          (github.event.action == 'labeled' && github.event.label.name == 'review')) }}
+          github.event.action == 'labeled' && github.event.label.name == 'review' }}
 
       # Main
       on_main:

@@ -19,15 +19,16 @@ pnpm check-specs
 
 ## Reviews by Claude
 
-Claude reviews a pull request like a reviewer from outside: is the change correct and free of bugs? It doesn't know the choices behind
-the project. The review is a comment on the pull request. It is advice, and never blocks a merge.
+Claude reviews a pull request like a reviewer from outside: does it reach its goal, and is the change correct and free of bugs? It
+doesn't know the choices behind the project. The review is a comment on the pull request. It is advice, and never blocks a merge.
 
-- **Start:** the review runs when a pull request is opened or is no longer a draft. To run it again, add the label `review`. GitHub
-  takes the label off again. After a push, wait until the checks have started, or GitHub can miss the label. It doesn't run after a
-  push, because reviews use the limits of the Claude subscription. A pull request with only READMEs or images gets no review.
-- **Visible:** the diff and the files of the repo.
-- **Hidden:** everything that explains the choices: `CLAUDE.md`, `.claude/`, `documents/project/`, the history of each spec, the text of
-  the pull request, commit messages, issues and other reviews. The list of hidden files is in `reviews/selection.ts`.
+- **Start:** add the label `review` to a pull request. GitHub takes the label off when the review starts, and adding it again gives a
+  new review. After a push, wait until the checks have started, or GitHub can miss the label. A review never starts by itself,
+  because it uses the limits of the Claude subscription.
+- **Visible:** the title and description of the pull request, the issues it belongs to, the diff, and the files of the repo. An issue
+  belongs to it when the title starts with its code, such as `GH-43`, or the description says `Closes #43` or `Part of #43`.
+- **Hidden:** everything that explains the choices: `CLAUDE.md`, `.claude/`, `documents/project/`, the history of each spec,
+  commit messages, comments and other reviews. The list of hidden files is in `reviews/selection.ts`.
 - **Instructions:** the text that the reviewer gets is in `reviews/prompt.md`.
 - **Token:** the secret `CLAUDE_CODE_OAUTH_TOKEN` is valid for one year. To replace it, run `claude setup-token` and save the new token
   in the settings of the repo, under *Secrets and variables*, *Actions*.

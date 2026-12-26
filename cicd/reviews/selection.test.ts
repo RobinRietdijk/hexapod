@@ -1,7 +1,7 @@
 /** Tests for selection.ts. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isVisible, makeVisibleText, needsReview } from './selection.ts';
+import { isVisible, makeVisibleText } from './selection.ts';
 
 const SPEC_PATH = 'documents/spec/safety.adoc';
 
@@ -35,16 +35,6 @@ test('files that explain the choices in the project are hidden', () => {
 test('all other files are visible', () => {
   const visiblePaths = ['README.md', 'cad/leg/README.md', SPEC_PATH, 'software/src/lib.rs', '.github/workflows/rules.yml'];
   for (const filePath of visiblePaths) assert.equal(isVisible(filePath), true, filePath);
-});
-
-test('code, specs and settings get a review', () => {
-  const reviewedPaths = [SPEC_PATH, 'software/src/lib.rs', 'pnpm-lock.yaml', '.github/workflows/rules.yml', 'pcb/BOM.csv'];
-  for (const filePath of reviewedPaths) assert.equal(needsReview([filePath]), true, filePath);
-  assert.equal(needsReview(['README.md', 'software/src/lib.rs']), true);
-});
-
-test('only READMEs, images or hidden files get no review', () => {
-  assert.equal(needsReview(['cad/leg/README.md', 'cad/leg/images/leg.png', 'stl/leg/femur.stl', '.claude/tool.ts']), false);
 });
 
 test('empty lines replace the history of a spec, and nothing else changes', () => {

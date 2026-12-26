@@ -1,14 +1,16 @@
 /**
- * Collects what the reviewer gets, in out/review/: its instructions, the diff, and the files it may see.
+ * Collects what the reviewer gets, in out/review/: its instructions, the goal of the pull request, the diff, and the files
+ * it may see.
  *
  * Must run on the commit in which GitHub merged the pull request with main. The commit before it is then main.
  */
-import { appendFileSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import {
   compareFolders, listChangedFiles, listFiles, MAIN_FOLDER, readFile, readFileOnMain, type ChangedFile,
 } from '../repository.ts';
-import { isVisible, makeVisibleText, needsReview } from './selection.ts';
+import { collectGoalPages } from './goal.ts';
+import { isVisible, makeVisibleText } from './selection.ts';
 
 const OUTPUT_FOLDER = join(MAIN_FOLDER, 'out/review');
 const VISIBLE_FOLDER = join(OUTPUT_FOLDER, 'files');
@@ -38,14 +40,13 @@ function createVisibleDiff(changedFiles: ChangedFile[]): string {
 rmSync(OUTPUT_FOLDER, { recursive: true, force: true });
 const changedFiles = listChangedFiles().filter(({ filePath }) => isVisible(filePath));
 const visibleDiff = createVisibleDiff(changedFiles);
-// The diff is empty when only hidden text changed.
-const isNeeded = visibleDiff !== '' && needsReview(changedFiles.map(({ filePath }) => filePath));
-if (isNeeded) {
-  for (const filePath of listFiles().filter(isVisible)) {
-    writeVisibleFile(join(VISIBLE_FOLDER, 'repo'), filePath, readFile(filePath));
-  }
-  writeFileSync(join(VISIBLE_FOLDER, 'changes.diff'), visibleDiff);
-  copyFileSync(join(import.meta.dirname, 'prompt.md'), join(OUTPUT_FOLDER, 'prompt.md'));
+if (visibleDiff === '') throw new Error('There is nothing to review: the reviewer may not see any of the changes.');
+for (const filePath of listFiles().filter(isVisible)) {
+  writeVisibleFile(join(VISIBLE_FOLDER, 'repo'), filePath, readFile(filePath));
 }
-console.log(isNeeded ? `Review of ${changedFiles.length} changed files` : 'No review, because no code or specs changed');
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `needed=${isNeeded}\n`);
+writeFileSync(join(VISIBLE_FOLDER, 'changes.diff'), visibleDiff);
+// Without GitHub, there is no pull request to read.
+const goalPages = process.env.GITHUB_EVENT_PATH ? collectGoalPages(process.env.GITHUB_EVENT_PATH) : new Map<string, string>();
+for (const [fileName, pageText] of goalPages) writeFileSync(join(VISIBLE_FOLDER, fileName), pageText);
+copyFileSync(join(import.meta.dirname, 'prompt.md'), join(OUTPUT_FOLDER, 'prompt.md'));
+console.log(`Review of ${changedFiles.length} changed files`);

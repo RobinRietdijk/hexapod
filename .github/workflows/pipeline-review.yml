@@ -1,9 +1,10 @@
 # The child pipeline in which Claude reviews a pull request, without knowing anything about the choices behind it.
-# The main pipeline, pipeline.yml, starts it. The review is advice: it never blocks a merge.
+# The main pipeline, pipeline.yml, starts it when a pull request gets the label review. The review is advice: it never blocks a merge.
 #
 # The review uses three separate machines, so that the reviewer can't find more than it is given:
 # 1. collect copies the files that the reviewer may see. cicd/reviews/selection.ts decides which files are left out.
-# 2. review starts Claude with only those files and the diff. It has no access to the repo or to GitHub.
+# 2. review starts Claude with only those files, the diff, the description of the pull request and its issues. It has no access to
+#    the repo or to GitHub.
 # 3. post puts the result on the pull request.
 name: Review
 
@@ -26,18 +27,17 @@ env:
   CLAUDE_MODEL: claude-opus-5-6
 
 jobs:
-  # Decides whether a review is needed, and makes an artifact with the instructions, the diff and the files.
+  # Makes an artifact with everything that the reviewer gets. Fails when the reviewer may see nothing of the change.
   collect:
     name: Collect
     if: >-
-      fromJSON(inputs.rules).review_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual_review_on_pull_request == 'true' ||
       fromJSON(inputs.rules).never == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
-    outputs:
-      needed: ${{ steps.collect.outputs.needed }}
+      issues: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,10 +51,11 @@ jobs:
           node-version: 26.15.1
       - run: pnpm install --frozen-lockfile
       - name: Copy the files that the reviewer may see
-        id: collect
+        env:
+          # To read the issues of the pull request.
+          GH_TOKEN: ${{ github.token }}
         run: pnpm collect-review
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.collect.outputs.needed == 'true'
         with:
           name: review-input
           path: out/review/
@@ -65,7 +66,6 @@ jobs:
   review:
     name: Review
     needs: collect
-    if: needs.collect.outputs.needed == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     env:
@@ -113,7 +113,7 @@ jobs:
   post:
     name: Post
     needs: [collect, review]
-    if: ${{ !cancelled() && needs.collect.result == 'success' && needs.collect.outputs.needed == 'true' }}
+    if: ${{ !cancelled() && needs.collect.result == 'success' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -164,7 +164,7 @@ jobs:
   remove-label:
     name: Remove the label
     if: >-
-      (github.event.action == 'labeled' && fromJSON(inputs.rules).review_on_pull_request == 'true') ||
+      fromJSON(inputs.rules).manual_review_on_pull_request == 'true' ||
       fromJSON(inputs.rules).never == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
