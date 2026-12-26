@@ -1,0 +1,129 @@
+# The child pipeline in which Claude reviews a pull request with fresh eyes: it knows the repo, but not the conversation in which
+# the change was made.
+# The main pipeline, pipeline.yml, starts it when a pull request gets the label review. The review is advice: it never blocks a merge.
+#
+# The review uses two separate machines, so that the text of a pull request can't make Claude change anything:
+# 1. review starts Claude. It can read the repo, the pull request and the issues, but it can't write to them.
+# 2. post puts the result on the pull request.
+name: Review
+
+on:
+  workflow_call:
+    inputs:
+      rules:
+        description: The rules that apply, from rules.yml.
+        type: string
+        required: true
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        description: The token of the Claude subscription. It is valid for one year. 'claude setup-token' makes a new one.
+        required: true
+
+permissions: {}
+
+env:
+  CLAUDE_VERSION: 2.1.352
+  CLAUDE_MODEL: claude-opus-5-6
+
+jobs:
+  # Lets Claude write the review.
+  review:
+    name: Review
+    if: >-
+      fromJSON(inputs.rules).manual_review_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # GitHub merges a pull request with main to test it. The version before that merge shows what changed.
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install Claude Code
+        run: curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_VERSION"
+      # When this fails, the answer stays empty. The job 'post' then reports it on the pull request.
+      # --tools and --allowedTools: Claude can read and search files, and run commands that only read. All other commands are refused.
+      # --restricted: it can only read files in the folder of the repo, and it ignores settings.
+      # --safe-mode: it starts without memory, skills and plugins. It reads the rules of the repo as files.
+      - name: Write the review
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Hides the token above from the commands that Claude runs. They still get the token below, which can only read.
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: 1
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          { cat cicd/reviews/prompt.md; echo; echo "The number of the pull request is $PULL_REQUEST."; } > "$RUNNER_TEMP/prompt.md"
+          ~/.local/bin/claude --print --model "$CLAUDE_MODEL" --output-format json \
+            --safe-mode --restricted --strict-mcp-config --no-session-persistence --permission-mode dontAsk \
+            --tools "Read,Grep,Glob,Bash" --allowedTools "Bash(gh pr view *),Bash(gh pr diff *),Bash(gh issue view *)" \
+            < "$RUNNER_TEMP/prompt.md" > "$RUNNER_TEMP/answer.json" || echo "Claude stopped with an error."
+      # The account of the token is known to Claude, and the pull request is public. So e-mail addresses are removed.
+      - name: Take the text out of the answer
+        working-directory: ${{ runner.temp }}
+        run: |
+          jq '{is_error, num_turns, duration_ms, total_cost_usd, usage, modelUsage, permission_denials}' answer.json
+          jq --raw-output 'if .is_error then "This review could not be made: \(.result // "unknown error")" else .result // empty end' answer.json \
+            | sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/(e-mail address removed)/g' > review.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: review-output
+          path: ${{ runner.temp }}/review.md
+          if-no-files-found: error
+
+  # Puts the review on the pull request as a comment, or says there that it could not be made.
+  post:
+    name: Post
+    needs: review
+    if: ${{ !cancelled() && needs.review.result != 'skipped' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+      COMMIT: ${{ github.event.pull_request.head.sha }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: review-output
+      - name: Post the review
+        run: |
+          if ! grep -q '[^[:space:]]' review.md; then echo "This review could not be made. [Open the run]($RUN) to see why." > review.md; fi
+          {
+            echo "## Review by Claude"
+            echo
+            # GitHub refuses comments of more than 65,536 characters, which is at least as many bytes. The rest is for the title and the last line.
+            head -c 60000 review.md
+            if [ "$(wc -c < review.md)" -gt 60000 ]; then echo; echo; echo "**The rest of this review was too long to show.**"; fi
+            echo
+            echo
+            echo "---"
+            echo "_Advice from $CLAUDE_MODEL about $COMMIT. It hasn't seen the conversations behind this change. [Run]($RUN)_"
+          } > comment.md
+          gh api "$COMMENTS" --field body=@comment.md --jq .html_url
+
+  # Takes the label off again, so that adding it once more starts a new review.
+  remove-label:
+    name: Remove the label
+    if: >-
+      fromJSON(inputs.rules).manual_review_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LABEL: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/review
+    steps:
+      - run: gh api --method DELETE "$LABEL" --silent

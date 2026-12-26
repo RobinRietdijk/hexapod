@@ -5,7 +5,7 @@
 name: Pipeline
 
 on:
-  # Every new or changed pull request. A label also starts it, for the rule manual_on_pull_request.
+  # Every new or changed pull request. A label also starts it, for the rules manual_on_pull_request and manual_review_on_pull_request.
   pull_request:
     types: [opened, reopened, synchronize, labeled]
   # Every merge to main.
@@ -33,6 +33,27 @@ jobs:
     with:
       rules: ${{ toJSON(needs.rules.outputs) }}
 
+  # Lets Claude review a pull request when it gets the label review. This is advice, so the ruleset of the repo does not require it.
+  review:
+    name: Review
+    needs: rules
+    if: >-
+      needs.rules.outputs.manual_review_on_pull_request == 'true' ||
+      needs.rules.outputs.never == 'true'
+    # Only the newest review of a pull request continues, because reviews use the limits of the subscription.
+    concurrency:
+      group: review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+    uses: ./.github/workflows/pipeline-review.yml
+    with:
+      rules: ${{ toJSON(needs.rules.outputs) }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
   # Publishes what is built from the newest version of main.
   publish:
     name: Publish
@@ -40,7 +61,7 @@ jobs:
     if: >-
       needs.rules.outputs.on_main == 'true' ||
       needs.rules.outputs.never == 'true'
-    # A child pipeline can't get more permissions than it is given here. Only this one can write to the repo.
+    # A child pipeline can't get more permissions than it is given here. Only this one can write to the files of the repo.
     permissions:
       actions: read
       contents: write
