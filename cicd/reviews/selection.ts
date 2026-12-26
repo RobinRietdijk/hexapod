@@ -39,9 +39,13 @@ export function isVisible(reviewName: ReviewName, filePath: string): boolean {
   return isCode(filePath) || isSpecPage(filePath);
 }
 
-/** Returns a page with specs without the history of each spec, which contains the reasons for earlier choices. */
-export function removeHistory(pageText: string): string {
-  return pageText.replace(/^\.History\n\[%collapsible\]\n====\n.*?^====\n?/gms, '');
+/**
+ * Returns a page with specs without the history of each spec, which contains the reasons for earlier choices.
+ *
+ * Empty lines take its place, so that the line numbers in a review are right.
+ */
+function removeHistory(pageText: string): string {
+  return pageText.replace(/^\.History\n\[%collapsible\]\n====\n.*?^====$/gms, history => history.replace(/.+/g, ''));
 }
 
 /** Returns the text of a file as the reviewers see it. Only pages with specs differ from the real file. */

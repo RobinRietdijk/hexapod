@@ -34,10 +34,12 @@ on:
         description: >-
           A pull request that is opened or no longer a draft, or at the moment it gets the label review. Not every push, because the reviews use
           the limits of the Claude subscription. Not a pull request from a fork, because GitHub gives that no access to the token.
+          A pull request that is opened with the label gets one review, because GitHub reports the label separately.
         value: >-
           ${{ github.event_name == 'pull_request' &&
           github.event.pull_request.head.repo.full_name == github.repository &&
-          ((github.event.action == 'opened' && !github.event.pull_request.draft) ||
+          ((github.event.action == 'opened' && !github.event.pull_request.draft &&
+          !contains(github.event.pull_request.labels.*.name, 'review')) ||
           github.event.action == 'ready_for_review' ||
           (github.event.action == 'labeled' && github.event.label.name == 'review')) }}
 

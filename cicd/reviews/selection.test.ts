@@ -73,20 +73,18 @@ test('only the spec check sees both code and specs', () => {
   assert.deepEqual([CODE_PATH, SPEC_PATH].map(filePath => isVisible('spec-check', filePath)), [true, true]);
 });
 
-test('the history is removed from every spec, and nothing else', () => {
+test('empty lines replace the history of every spec, and nothing else changes', () => {
   const pageText = createSpec('HEX.SAFE.001', 'It must stop.', 'Reason one')
     + createSpec('HEX.SAFE.002', 'It must hold.', 'Reason two');
   const expectedText = `[id=HEX.SAFE.001,status=new,revision=2026-01-01,parents=""]
 === HEX.SAFE.001: Title
 
 It must stop.
-
-[id=HEX.SAFE.002,status=new,revision=2026-01-01,parents=""]
+${'\n'.repeat(6)}[id=HEX.SAFE.002,status=new,revision=2026-01-01,parents=""]
 === HEX.SAFE.002: Title
 
 It must hold.
-
-`;
+${'\n'.repeat(6)}`;
   assert.equal(makeVisibleText(SPEC_PATH, pageText), expectedText);
 });
 
