@@ -488,3 +488,42 @@ This is steadier on a slippery floor, and divides the weight over more legs.
 ====
 2026-12-26:: First version
 ====
+
+[id=HEX.MOVE.037,status=new,revision=2026-12-26,parents="HEX.ROB.001, HEX.ROB.003"]
+=== HEX.MOVE.037: Contact with the floor
+
+The robot *must* know for each foot whether it stands on something.
+
+On a rug or an edge, a foot lands earlier than calculated. The way of measuring is a design choice.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.038,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+=== HEX.MOVE.038: Correction with the tilt sensor
+
+While the robot walks, it *must* use its tilt sensor to keep its body level and its direction straight.
+
+Rugs and slippery floors make the robot deviate from the calculated movement.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.MOVE.039,status=new,revision=2026-12-26,parents="HEX.ROB.001, HEX.ROB.002"]
+=== HEX.MOVE.039: Walking with a failed leg
+
+When one leg has failed, the robot *must* be able to walk slowly on its other legs, only at the request of the user.
+
+The robot can then be brought to a place where it can be repaired.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
