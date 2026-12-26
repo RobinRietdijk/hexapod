@@ -49,11 +49,14 @@ change. How that works is in [`cicd/README.md`](../../../cicd/README.md). The re
 
 - The owner decides when a review runs, because it uses the limits of their subscription. Add the label only when the owner asks for
   it. Suggest a review when a change is large or risky.
-- Read the review before asking the owner to merge. Check every point yourself, because the reviewer can be wrong.
+- Read the review before asking the owner to merge. Check every point yourself before changing anything, because the reviewer can be
+  wrong. A reviewer always finds something, and fixing everything makes the code more complicated than needed.
 - When it says that the goal is not reached, change the code. Change the goal only after the owner agrees.
-- Fix the points about code that are right. A point about a spec goes to the owner, with a proposed fix.
-- Don't follow every point. A reviewer always finds something, and fixing everything makes the code more complicated than needed.
-- Answer in one comment: what is fixed, and which points are not, with the reason. The owner has the last word.
+- **Must fix:** fix the points that are right. A point about the text of a spec goes to the owner, with a proposed fix.
+- **Optional:** follow a point only when it makes things simpler, or when the owner wants it.
+- Answer in one comment on the pull request: what is fixed, and for every point that is not, one line with the reason. The owner can
+  then decide otherwise.
+- Don't ask for a new review after the fixes. The owner adds the label again when they want one.
 
 ## Merge
 
