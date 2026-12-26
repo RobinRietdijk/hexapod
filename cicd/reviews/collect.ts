@@ -37,12 +37,14 @@ function createVisibleDiff(changedFiles: ChangedFile[]): string {
 
 rmSync(OUTPUT_FOLDER, { recursive: true, force: true });
 const changedFiles = listChangedFiles().filter(({ filePath }) => isVisible(filePath));
-const isNeeded = needsReview(changedFiles.map(({ filePath }) => filePath));
+const visibleDiff = createVisibleDiff(changedFiles);
+// The diff is empty when only hidden text changed.
+const isNeeded = visibleDiff !== '' && needsReview(changedFiles.map(({ filePath }) => filePath));
 if (isNeeded) {
   for (const filePath of listFiles().filter(isVisible)) {
     writeVisibleFile(join(VISIBLE_FOLDER, 'repo'), filePath, readFile(filePath));
   }
-  writeFileSync(join(VISIBLE_FOLDER, 'changes.diff'), createVisibleDiff(changedFiles));
+  writeFileSync(join(VISIBLE_FOLDER, 'changes.diff'), visibleDiff);
   copyFileSync(join(import.meta.dirname, 'prompt.md'), join(OUTPUT_FOLDER, 'prompt.md'));
 }
 console.log(isNeeded ? `Review of ${changedFiles.length} changed files` : 'No review, because no code or specs changed');

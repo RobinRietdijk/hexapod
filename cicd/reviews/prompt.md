@@ -2,8 +2,8 @@ Review this pull request. Is the change correct and free of bugs?
 
 - `changes.diff` shows what changes.
 - The folder `repo` has the files of the repo after the change. Use them to understand the change and to check your findings.
-- You can't run anything or look anything up. A few files of the repo are left out on purpose. A link to a missing file is not a
-  mistake.
+- You can't run anything or look anything up. A few files of the repo are left out on purpose, and empty lines replace the history
+  of every spec in `documents/spec/`. A link to a missing file or a missing history is not a mistake.
 
 Some changes are text instead of code. Then correct means that the text has no mistakes, and doesn't contradict itself or the rest of
 the repo.

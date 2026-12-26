@@ -78,7 +78,7 @@ jobs:
           path: ${{ env.REVIEW_FOLDER }}
       - name: Stop when there is a file that explains the project
         run: |
-          forbidden=$(find "$REVIEW_FOLDER/files" -iname 'CLAUDE*.md' -o -name .claude -o -name .git -o -path '*/documents/project')
+          forbidden=$(find "$REVIEW_FOLDER/files" -name CLAUDE.md -o -name CLAUDE.local.md -o -name .claude -o -name .git -o -path '*/documents/project')
           if [ -n "$forbidden" ]; then echo "Not allowed: $forbidden"; exit 1; fi
           if grep -rn --include='*.adoc' '^\.History' "$REVIEW_FOLDER/files"; then echo "The history must be removed."; exit 1; fi
       - name: Install Claude Code
