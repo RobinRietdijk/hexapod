@@ -11,15 +11,16 @@ A hobby project to build a six-legged walking robot with 3D-printed legs. One le
 
 ## Where it is going
 
-- Spec: what the finished robot must do, as a [PDF](documents/spec/specification.pdf) or as a web page. For the web page, open
-  `documents/spec/specification.html` in a browser. The [source text](documents/spec/README.adoc) is in the same folder.
+- Spec: what the finished robot must do, as a [PDF](https://github.com/RobinRietdijk/hexapod/releases/download/spec-latest/specification.pdf) or a
+  [web page](https://github.com/RobinRietdijk/hexapod/releases/download/spec-latest/specification.html).
+  Download the web page and open it in a browser. The [source text](documents/spec/README.adoc) is in `documents/spec/`.
 - Project: [roadmap](documents/project/roadmap.md), [history](documents/project/history.md) and [lessons](documents/project/lessons.md).
 
 ## Repository layout
 
 ```
 documents/project/          roadmap, history and lessons
-documents/spec/             the spec: source text, web page and PDF
+documents/spec/             the source text of the spec
 documents/spec/build/       script and styles that make the web page and the PDF
 cad/leg/                    the leg: script that builds, checks and exports every printable part
 cad/tests/                  scripts for small fit-test prints
@@ -28,7 +29,7 @@ stl/tests/                  fit-test prints
 pcb/leg-board/              the leg board: generator, Gerbers, parts list, previews
 cicd/                       scripts that check pull requests
 package.json, pnpm-*.yaml   the commands and versions of the TypeScript scripts
-.github/workflows/          the pipeline: pipeline.yml starts the checks, rules.yml says when they run
+.github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
 ```
 
 STL, ZIP and PNG files are stored with Git LFS. Run `git lfs install` once before cloning.

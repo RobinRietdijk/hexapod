@@ -31,12 +31,17 @@ on:
         description: A pull request that changes one of the SPEC_CHANGES below.
         value: ${{ jobs.changes.outputs.specs }}
 
+      # Main
+      on_main:
+        description: Every merge to main.
+        value: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
       # Schedule: no job uses this rule yet.
       scheduled:
         description: A run that GitHub starts at a fixed time.
         value: ${{ github.event_name == 'schedule' }}
 
-      # Branches: no job uses these rules yet.
+      # By hand: no job uses these rules yet.
       manual_on_main:
         description: Somebody starts the pipeline by hand on main.
         value: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}

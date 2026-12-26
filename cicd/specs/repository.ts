@@ -21,7 +21,7 @@ export function fileExists(filePath: string): boolean {
 }
 
 /** Returns the text of a file, with the same line endings on every computer. */
-export function readTextFile(filePath: string): string {
+function readTextFile(filePath: string): string {
   return readFileSync(join(MAIN_FOLDER, filePath), 'utf8').replaceAll('\r\n', '\n');
 }
 

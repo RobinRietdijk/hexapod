@@ -1,8 +1,7 @@
 /** Makes the web pages from the text in the AsciiDoc pages. */
-import { createHash } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
-import { SPEC_FOLDER, type Chapter, type Page, type Spec, type Statuses } from './read.ts';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { type Chapter, type Page, type Spec, type Statuses } from './read.ts';
 
 const BUILD_FOLDER = import.meta.dirname;
 
@@ -139,25 +138,6 @@ async function logoAddress(): Promise<string> {
   return `data:image/svg+xml;base64,${await readFile(join(BUILD_FOLDER, 'logo.svg'), 'base64')}`;
 }
 
-/**
- * Returns a fingerprint of all source text.
- * check_docs.py makes the same one, to find a document that was not rebuilt.
- */
-async function fingerprint(): Promise<string> {
-  const inFolder = async (folder: string, extensions: string[]) =>
-    (await readdir(folder)).filter(name => extensions.includes(extname(name))).map(name => join(folder, name));
-  const files = [
-    ...(await inFolder(SPEC_FOLDER, ['.adoc'])),
-    ...(await inFolder(BUILD_FOLDER, ['.ts', '.js', '.css', '.json', '.svg'])),
-  ];
-  const byName = (a: string, b: string) => (basename(a) < basename(b) ? -1 : 1);
-  const hash = createHash('sha256');
-  for (const file of files.sort(byName)) {
-    hash.update((await readFile(file, 'utf8')).replaceAll('\r\n', '\n'));
-  }
-  return hash.digest('hex');
-}
-
 /** Returns the complete web page of a document. */
 async function renderDocument(content: DocumentContent, allSpecs: Spec[]): Promise<string> {
   const specs = specsIn(content.parts.flatMap(part => part.chapters));
@@ -168,7 +148,6 @@ async function renderDocument(content: DocumentContent, allSpecs: Spec[]): Promi
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<meta name="source" content="${await fingerprint()}">
 <title>${content.label}: ${content.title}</title>
 <link rel="icon" href="${logo}">
 <style>${await stylesheet('fonts.css')}</style>

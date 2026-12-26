@@ -34,12 +34,21 @@ jobs:
       - name: Check the specs
         run: pnpm check-specs
 
+  # Builds the web page and the PDF with all specs. They are attached to the run, under Artifacts.
+  spec-document:
+    name: Spec document
+    if: >-
+      fromJSON(inputs.rules).spec_change_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    uses: ./.github/workflows/build-spec-document.yml
+
   # Combines all jobs above into one result, and says so when no job had to run.
   # The ruleset of the repo requires only this job, because it is the only one that always runs.
   # Add every new job to its needs.
   result:
     name: Result
-    needs: [specs]
+    needs: [specs, spec-document]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5

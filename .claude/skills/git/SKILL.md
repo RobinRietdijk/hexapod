@@ -60,6 +60,7 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
   - **minor:** new or changed function that still fits the parts already made.
   - **patch:** small correction.
 - Use an annotated tag that says what was made from it, and add the version to `documents/project/history.md`.
+- `spec-latest` is not a version. GitHub moves it to the newest `main` after every merge. Never move it by hand.
 
 ## Never without the owner's explicit OK
 

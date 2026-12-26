@@ -8,6 +8,9 @@ on:
   # Every new or changed pull request. A label also starts it, for the rule manual_on_pull_request.
   pull_request:
     types: [opened, reopened, synchronize, labeled]
+  # Every merge to main.
+  push:
+    branches: [main]
   # Add workflow_dispatch here for the first job that is started by hand, and schedule for the first scheduled job.
 
 permissions:
@@ -27,5 +30,20 @@ jobs:
       needs.rules.outputs.on_pull_request == 'true' ||
       needs.rules.outputs.never == 'true'
     uses: ./.github/workflows/pipeline-validate.yml
+    with:
+      rules: ${{ toJSON(needs.rules.outputs) }}
+
+  # Publishes what is built from the newest version of main.
+  publish:
+    name: Publish
+    needs: rules
+    if: >-
+      needs.rules.outputs.on_main == 'true' ||
+      needs.rules.outputs.never == 'true'
+    # A child pipeline can't get more permissions than it is given here. Only this one can write to the repo.
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/pipeline-publish.yml
     with:
       rules: ${{ toJSON(needs.rules.outputs) }}

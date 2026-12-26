@@ -71,8 +71,13 @@ A new topic gets its own `.adoc` page. Copy the start of an existing page, and a
 
 ## Building the spec document
 
-The text is in the `.adoc` pages in `documents/spec/`. Never edit `specification.html` or `specification.pdf`: they are built from
-the text. After every change to a page or to `documents/spec/build/`, build them again and commit them with the change:
+The text is in the `.adoc` pages in `documents/spec/`. GitHub builds the web page and the PDF from it:
+
+- **On every pull request:** when the specs change, both files are attached to the run of the pipeline, under *Artifacts*. A failed build
+  is a failed check.
+- **After every merge to `main`:** they replace the files on the release *Latest spec*, which the READMEs link to.
+
+Never commit the built files. To build them yourself, in `out/spec/`, which Git ignores:
 
 ```bash
 pnpm install
@@ -80,8 +85,8 @@ pnpm build-spec
 ```
 
 The build needs Node.js and pnpm. The first time, also run `pnpm --filter spec-build exec playwright install chromium`, for the
-browser that makes the PDF. Add `--separate` to the last command to also get a document per topic, in `out/spec/`. Git ignores that folder.
-Look at the web page and the PDF after changing a style or template.
+browser that makes the PDF. Add `--separate` to the last command to also get a document per topic. Look at the web
+page and the PDF after changing a style or template.
 
 ## Check
 
@@ -95,7 +100,7 @@ pnpm check-specs
 It only checks the structure of the pages with specs. It finds:
 
 - everything that doesn't follow the format in `documents/spec/README.adoc`, or that the build would leave out or show wrongly
-- broken links between the pages, and a spec document that was not rebuilt
+- broken links between the pages
 - codes that are used twice, don't exist, or belong to another topic
 - overarching specs that lead back to the same spec
 - an active overarching spec with a spec below it that isn't active

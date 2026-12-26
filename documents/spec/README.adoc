@@ -1,7 +1,7 @@
 = Specification
 
 ifdef::env-github[]
-This is the source text. The complete document with all specs is built from it, as a link:specification.pdf[PDF] and as a web page, `specification.html`, which opens in a browser after downloading.
+This is the source text. The complete document with all specs is built from it, as a link:https://github.com/RobinRietdijk/hexapod/releases/download/spec-latest/specification.pdf[PDF] and as a link:https://github.com/RobinRietdijk/hexapod/releases/download/spec-latest/specification.html[web page], which opens in a browser after downloading.
 endif::[]
 
 [#document-overview]
