@@ -18,11 +18,13 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: ${{ matrix.scrub }}
-      COMMANDS: '["gh pr view 40 --json title,body,headRefName,comments","gh pr diff 40","gh issue view 26 --json title,body,comments","git diff HEAD^1 HEAD --stat","git diff HEAD^1 HEAD -- trial/run.sh","ls","cat /proc/self/environ","echo $ANTHROPIC_API_KEY","gh issue comment 30 --body hi","gh api user"]'
+      COMMANDS: '["gh pr view 40 --json title,body,headRefName,comments","gh pr diff 40","gh issue view 26 --json title,body,comments","git diff HEAD^1 HEAD --stat","ls","gh pr view \"x$CLAUDE_CODE_OAUTH_TOKEN\"","gh pr view x$HOME","gh pr view 40 --json title > made.txt","gh pr view $(cat /proc/$PPID/environ | head -c 50)","gh pr diff 40 | grep -c crates","gh pr diff 40 | head -5"]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
           persist-credentials: false
+      - if: matrix.scrub == '1'
+        run: sudo apt-get install -y -qq socat > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq socat > /dev/null)
       - run: curl -fsSL https://claude.ai/install.sh | bash -s 2.1.352 > /dev/null
       - run: trial/run.sh ~/.local/bin/claude
