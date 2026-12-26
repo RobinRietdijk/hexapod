@@ -30,6 +30,9 @@ on:
       spec_change_on_pull_request:
         description: A pull request that changes one of the SPEC_CHANGES below.
         value: ${{ jobs.changes.outputs.specs }}
+      script_change_on_pull_request:
+        description: A pull request that changes one of the SCRIPT_CHANGES below.
+        value: ${{ jobs.changes.outputs.scripts }}
       rust_change_on_pull_request:
         description: A pull request that changes one of the RUST_CHANGES below.
         value: ${{ jobs.changes.outputs.rust }}
@@ -70,6 +73,13 @@ env:
     package.json
     pnpm-lock.yaml
     pnpm-workspace.yaml
+  # The scripts of the pipeline, and everything that is used to test them.
+  SCRIPT_CHANGES: |-
+    cicd/
+    .github/workflows/
+    package.json
+    pnpm-lock.yaml
+    pnpm-workspace.yaml
   # The Rust code, and everything that is used to build and check it.
   RUST_CHANGES: |-
     software/
@@ -86,6 +96,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       specs: ${{ steps.changes.outputs.specs }}
+      scripts: ${{ steps.changes.outputs.scripts }}
       rust: ${{ steps.changes.outputs.rust }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -110,4 +121,5 @@ jobs:
             fi
           }
           find_changes specs "$SPEC_CHANGES"
+          find_changes scripts "$SCRIPT_CHANGES"
           find_changes rust "$RUST_CHANGES"
