@@ -35,6 +35,10 @@ Together, the specs define what the finished robot must do. They are the source 
 | Control by the user
 | `CTRL`
 
+| xref:health.adoc[Health and statistics]
+| State of the parts, statistics and maintenance
+| `HEALTH`
+
 | xref:simulator.adoc[Simulator]
 | Simulation of the robot
 | `SIM`
