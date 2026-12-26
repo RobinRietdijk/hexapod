@@ -40,7 +40,7 @@ jobs:
     if: >-
       needs.rules.outputs.review_on_pull_request == 'true' ||
       needs.rules.outputs.never == 'true'
-    # Only the newest reviews of a pull request continue, because they use the limits of the subscription.
+    # Only the newest review of a pull request continues, because reviews use the limits of the subscription.
     concurrency:
       group: review-${{ github.event.pull_request.number }}
       cancel-in-progress: true

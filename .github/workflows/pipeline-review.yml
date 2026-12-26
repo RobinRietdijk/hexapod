@@ -1,9 +1,9 @@
 # The child pipeline in which Claude reviews a pull request, without knowing anything about the choices behind it.
-# The main pipeline, pipeline.yml, starts it. The reviews are advice: they never block a merge.
+# The main pipeline, pipeline.yml, starts it. The review is advice: it never blocks a merge.
 #
-# Every review uses three separate machines, so that the reviewer can't find more than it is given:
-# 1. collect copies the files that the reviewer may see. The list is in cicd/reviews/selection.ts.
-# 2. review starts Claude with only those files. It has no access to the repo or to GitHub.
+# The review uses three separate machines, so that the reviewer can't find more than it is given:
+# 1. collect copies the files that the reviewer may see. cicd/reviews/selection.ts decides which files are left out.
+# 2. review starts Claude with only those files and the diff. It has no access to the repo or to GitHub.
 # 3. post puts the result on the pull request.
 name: Review
 
@@ -26,7 +26,7 @@ env:
   CLAUDE_MODEL: claude-opus-5-6
 
 jobs:
-  # Chooses the reviews, and makes one artifact per review with its instructions and its files.
+  # Decides whether a review is needed, and makes an artifact with the instructions, the diff and the files.
   collect:
     name: Collect
     if: >-
@@ -37,7 +37,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      reviews: ${{ steps.collect.outputs.reviews }}
+      needed: ${{ steps.collect.outputs.needed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,51 +50,35 @@ jobs:
         with:
           node-version: 26.15.1
       - run: pnpm install --frozen-lockfile
-      - name: Copy the files that each reviewer may see
+      - name: Copy the files that the reviewer may see
         id: collect
-        run: pnpm collect-reviews
+        run: pnpm collect-review
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.collect.outputs.needed == 'true'
         with:
-          name: input-cold-read
-          path: out/reviews/cold-read/
+          name: review-input
+          path: out/review/
           include-hidden-files: true
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: input-spec-check
-          path: out/reviews/spec-check/
-          include-hidden-files: true
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: input-spec-read
-          path: out/reviews/spec-read/
-          include-hidden-files: true
-          if-no-files-found: ignore
+          if-no-files-found: error
 
-  # Lets Claude write one review.
+  # Lets Claude write the review.
   review:
     name: Review
     needs: collect
-    if: needs.collect.outputs.reviews != '[]'
+    if: needs.collect.outputs.needed == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        review: ${{ fromJSON(needs.collect.outputs.reviews) }}
     env:
       # A folder outside the one of the repo, because Claude sees the name of the folder it works in.
       REVIEW_FOLDER: /tmp/review
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: input-${{ matrix.review }}
+          name: review-input
           path: ${{ env.REVIEW_FOLDER }}
       - name: Stop when there is a file that explains the project
         run: |
-          find "$REVIEW_FOLDER/files" -type f
-          forbidden=$(find "$REVIEW_FOLDER/files" -iname '*.md' -o -name .claude -o -name .git -o -path '*/documents/project')
+          forbidden=$(find "$REVIEW_FOLDER/files" -iname 'CLAUDE*.md' -o -name .claude -o -name .git -o -path '*/documents/project')
           if [ -n "$forbidden" ]; then echo "Not allowed: $forbidden"; exit 1; fi
           if grep -rn --include='*.adoc' '^\.History' "$REVIEW_FOLDER/files"; then echo "The history must be removed."; exit 1; fi
       - name: Install Claude Code
@@ -121,26 +105,21 @@ jobs:
             | sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/(e-mail address removed)/g' > review.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: output-${{ matrix.review }}
+          name: review-output
           path: ${{ env.REVIEW_FOLDER }}/review.md
           if-no-files-found: error
 
-  # Puts one review on the pull request as a comment, or says there that it could not be made.
+  # Puts the review on the pull request as a comment, or says there that it could not be made.
   post:
     name: Post
     needs: [collect, review]
-    if: ${{ !cancelled() && needs.collect.result == 'success' && needs.collect.outputs.reviews != '[]' }}
+    if: ${{ !cancelled() && needs.collect.result == 'success' && needs.collect.outputs.needed == 'true' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       pull-requests: write
-    strategy:
-      fail-fast: false
-      matrix:
-        review: ${{ fromJSON(needs.collect.outputs.reviews) }}
     env:
       GH_TOKEN: ${{ github.token }}
-      REVIEW: ${{ matrix.review }}
       COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
       COMMIT: ${{ github.event.pull_request.head.sha }}
       RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -148,17 +127,12 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
-          name: output-${{ matrix.review }}
+          name: review-output
       - name: Post the review
         run: |
-          case "$REVIEW" in
-            cold-read) title="Cold read: can a stranger understand this code?" ;;
-            spec-check) title="Spec check: is this code correct?" ;;
-            spec-read) title="Spec read: are these specs clear and complete?" ;;
-          esac
           if ! grep -q '[^[:space:]]' review.md; then echo "This review could not be made. [Open the run]($RUN) to see why." > review.md; fi
           {
-            echo "## $title"
+            echo "## Review by Claude"
             echo
             # GitHub refuses comments of more than 65,536 characters, which is at least as many bytes. The rest is for the title and the last line.
             head -c 60000 review.md
@@ -166,11 +140,11 @@ jobs:
             echo
             echo
             echo "---"
-            echo "_Advice from $CLAUDE_MODEL about $COMMIT. It saw only the files it needed, and none of the project's choices. [Run]($RUN)_"
+            echo "_Advice from $CLAUDE_MODEL about $COMMIT. It doesn't know the choices behind this project. [Run]($RUN)_"
           } > comment.md
           gh api "$COMMENTS" --field body=@comment.md --jq .html_url
 
-  # Says on the pull request that there are no reviews, when the files for the reviewers could not be collected.
+  # Says on the pull request that there is no review, when the files for the reviewer could not be collected.
   report-failure:
     name: Report a failure
     needs: collect
@@ -184,9 +158,9 @@ jobs:
       COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
       RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - run: gh api "$COMMENTS" --field body="The reviews by Claude could not be made. [Open the run]($RUN) to see why." --jq .html_url
+      - run: gh api "$COMMENTS" --field body="The review by Claude could not be made. [Open the run]($RUN) to see why." --jq .html_url
 
-  # Takes the label off again, so that adding it once more starts new reviews.
+  # Takes the label off again, so that adding it once more starts a new review.
   remove-label:
     name: Remove the label
     if: >-

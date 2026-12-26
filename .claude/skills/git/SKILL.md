@@ -42,15 +42,13 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 ## Reviews by Claude
 
 GitHub lets Claude review every new pull request with code or specs, without knowing the choices behind it. How that works is in
-[`cicd/README.md`](../../../cicd/README.md). The reviews are advice.
+[`cicd/README.md`](../../../cicd/README.md). The review is advice.
 
-- Read them before asking the owner to merge. Check every point yourself, because the reviewer can be wrong.
-- **Cold read:** compare it with what the code should do. If it is wrong or had to guess, make the code clearer. Don't explain it in
-  the pull request.
+- Read it before asking the owner to merge. Check every point yourself, because the reviewer can be wrong.
 - Fix the points about code that are right. A point about a spec goes to the owner, with a proposed fix.
 - Answer in one comment: what is fixed, and which points are not, with the reason. The owner has the last word.
-- After large changes, add the label `review` to get new reviews. Not after every push, because they use the limits of the owner's
-  subscription.
+- After large changes, add the label `review` to get a new review. Not after every push, because reviews use the limits of the
+  owner's subscription.
 
 ## Merge
 

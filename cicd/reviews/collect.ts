@@ -1,58 +1,49 @@
 /**
- * Collects what each reviewer may see, in out/reviews/<name of the review>/.
+ * Collects what the reviewer gets, in out/review/: its instructions, the diff, and the files it may see.
  *
  * Must run on the commit in which GitHub merged the pull request with main. The commit before it is then main.
  */
 import { appendFileSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import {
-  listChangedFiles, listFiles, MAIN_FOLDER, readDiff, readTextFile, readTextFileOnMain, type ChangedFile,
+  compareFolders, listChangedFiles, listFiles, MAIN_FOLDER, readFile, readFileOnMain, type ChangedFile,
 } from '../repository.ts';
-import {
-  chooseReviews, describePageChanges, isCode, isSpecPage, isVisible, makeVisibleText, type ReviewName,
-} from './selection.ts';
+import { isVisible, makeVisibleText, needsReview } from './selection.ts';
 
-const OUTPUT_FOLDER = join(MAIN_FOLDER, 'out/reviews');
+const OUTPUT_FOLDER = join(MAIN_FOLDER, 'out/review');
+const VISIBLE_FOLDER = join(OUTPUT_FOLDER, 'files');
 
-/** Writes a text file, and creates its folder when needed. */
-function writeTextFile(fullPath: string, text: string): void {
+/** Writes a file as the reviewer may see it, and creates its folder when needed. */
+function writeVisibleFile(folderPath: string, filePath: string, content: Buffer): void {
+  const fullPath = join(folderPath, filePath);
+  const visibleText = makeVisibleText(filePath, content.toString());
+  const isUnchanged = visibleText === content.toString();
   mkdirSync(dirname(fullPath), { recursive: true });
-  writeFileSync(fullPath, text);
+  // Writing the original keeps files that are not text intact.
+  writeFileSync(fullPath, isUnchanged ? content : visibleText);
 }
 
-/** Returns one line per changed file that the reviewer may see. A line about a page with specs also says what changed. */
-function describeChangedFiles(changedFiles: ChangedFile[]): string {
-  const lines = changedFiles.map(({ filePath, status }) => {
-    if (!isSpecPage(filePath)) return `${filePath} (${status})`;
-    const oldPageText = status === 'added' ? '' : readTextFileOnMain(filePath);
-    const newPageText = status === 'deleted' ? '' : readTextFile(filePath);
-    const pageChanges = describePageChanges(oldPageText, newPageText);
-    return `${filePath} (${status}): ${pageChanges.join(', ') || 'only the history of specs'}`;
-  });
-  return `${lines.join('\n')}\n`;
-}
-
-/** Creates the folder for one reviewer: the instructions, and apart from those the files it may see. */
-function collectReview(reviewName: ReviewName, changedFiles: ChangedFile[]): void {
-  const reviewFolder = join(OUTPUT_FOLDER, reviewName);
-  const visibleFolder = join(reviewFolder, 'files');
-  for (const filePath of listFiles().filter(filePath => isVisible(reviewName, filePath))) {
-    writeTextFile(join(visibleFolder, filePath), makeVisibleText(filePath, readTextFile(filePath)));
+/** Returns the diff between the visible version of the changed files on main and in the pull request. */
+function createVisibleDiff(changedFiles: ChangedFile[]): string {
+  const comparisonFolder = join(MAIN_FOLDER, 'out/review-comparison');
+  rmSync(comparisonFolder, { recursive: true, force: true });
+  for (const folderName of ['a', 'b']) mkdirSync(join(comparisonFolder, folderName), { recursive: true });
+  for (const { filePath, status } of changedFiles) {
+    if (status !== 'added') writeVisibleFile(join(comparisonFolder, 'a'), filePath, readFileOnMain(filePath));
+    if (status !== 'deleted') writeVisibleFile(join(comparisonFolder, 'b'), filePath, readFile(filePath));
   }
-  const visibleChanges = changedFiles.filter(({ filePath }) => isVisible(reviewName, filePath));
-  writeTextFile(join(visibleFolder, 'changed-files.txt'), describeChangedFiles(visibleChanges));
-  if (reviewName === 'spec-check') {
-    const changedCodePaths = changedFiles.map(({ filePath }) => filePath).filter(isCode);
-    writeTextFile(join(visibleFolder, 'changes.diff'), readDiff(changedCodePaths));
-  }
-  copyFileSync(join(import.meta.dirname, 'prompts', `${reviewName}.md`), join(reviewFolder, 'prompt.md'));
+  return compareFolders(comparisonFolder, 'a', 'b');
 }
 
 rmSync(OUTPUT_FOLDER, { recursive: true, force: true });
-const changedFiles = listChangedFiles();
-const reviewNames = chooseReviews(changedFiles);
-for (const reviewName of reviewNames) collectReview(reviewName, changedFiles);
-console.log(`Reviews: ${reviewNames.join(', ') || 'none, because no code or specs changed'}`);
-if (process.env.GITHUB_OUTPUT) {
-  appendFileSync(process.env.GITHUB_OUTPUT, `reviews=${JSON.stringify(reviewNames)}\n`);
+const changedFiles = listChangedFiles().filter(({ filePath }) => isVisible(filePath));
+const isNeeded = needsReview(changedFiles.map(({ filePath }) => filePath));
+if (isNeeded) {
+  for (const filePath of listFiles().filter(isVisible)) {
+    writeVisibleFile(join(VISIBLE_FOLDER, 'repo'), filePath, readFile(filePath));
+  }
+  writeFileSync(join(VISIBLE_FOLDER, 'changes.diff'), createVisibleDiff(changedFiles));
+  copyFileSync(join(import.meta.dirname, 'prompt.md'), join(OUTPUT_FOLDER, 'prompt.md'));
 }
+console.log(isNeeded ? `Review of ${changedFiles.length} changed files` : 'No review, because no code or specs changed');
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `needed=${isNeeded}\n`);
