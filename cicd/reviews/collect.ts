@@ -9,7 +9,7 @@ import {
   listChangedFiles, listFiles, MAIN_FOLDER, readDiff, readTextFile, readTextFileOnMain, type ChangedFile,
 } from '../repository.ts';
 import {
-  chooseReviews, describeChangedSpecs, isCode, isSpecPage, isVisible, makeVisibleText, type ReviewName,
+  chooseReviews, describePageChanges, isCode, isSpecPage, isVisible, makeVisibleText, type ReviewName,
 } from './selection.ts';
 
 const OUTPUT_FOLDER = join(MAIN_FOLDER, 'out/reviews');
@@ -20,14 +20,14 @@ function writeTextFile(fullPath: string, text: string): void {
   writeFileSync(fullPath, text);
 }
 
-/** Returns one line per changed file that the reviewer may see. A line about specs also names the changed specs. */
+/** Returns one line per changed file that the reviewer may see. A line about a page with specs also says what changed. */
 function describeChangedFiles(changedFiles: ChangedFile[]): string {
   const lines = changedFiles.map(({ filePath, status }) => {
     if (!isSpecPage(filePath)) return `${filePath} (${status})`;
     const oldPageText = status === 'added' ? '' : readTextFileOnMain(filePath);
     const newPageText = status === 'deleted' ? '' : readTextFile(filePath);
-    const changedSpecs = describeChangedSpecs(oldPageText, newPageText);
-    return `${filePath} (${status}): ${changedSpecs.join(', ') || 'no specs changed'}`;
+    const pageChanges = describePageChanges(oldPageText, newPageText);
+    return `${filePath} (${status}): ${pageChanges.join(', ') || 'only the history of specs'}`;
   });
   return `${lines.join('\n')}\n`;
 }

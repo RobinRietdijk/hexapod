@@ -96,6 +96,7 @@ jobs:
           find "$REVIEW_FOLDER/files" -type f
           forbidden=$(find "$REVIEW_FOLDER/files" -iname '*.md' -o -name .claude -o -name .git -o -path '*/documents/project')
           if [ -n "$forbidden" ]; then echo "Not allowed: $forbidden"; exit 1; fi
+          if grep -rn --include='*.adoc' '^\.History' "$REVIEW_FOLDER/files"; then echo "The history must be removed."; exit 1; fi
       - name: Install Claude Code
         run: curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_VERSION"
       # When this fails, the answer stays empty. The next step and the job 'post' then report it on the pull request.
@@ -116,7 +117,7 @@ jobs:
         working-directory: ${{ env.REVIEW_FOLDER }}
         run: |
           jq '{is_error, num_turns, duration_ms, total_cost_usd, usage, modelUsage}' answer.json
-          jq --raw-output 'if .is_error then "This review could not be made: \(.result)" else .result end' answer.json \
+          jq --raw-output 'if .is_error then "This review could not be made: \(.result // "unknown error")" else .result // empty end' answer.json \
             | sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/(e-mail address removed)/g' > review.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -155,7 +156,7 @@ jobs:
             spec-check) title="Spec check: is this code correct?" ;;
             spec-read) title="Spec read: are these specs clear and complete?" ;;
           esac
-          if [ ! -s review.md ]; then echo "This review could not be made. [Open the run]($RUN) to see why." > review.md; fi
+          if ! grep -q '[^[:space:]]' review.md; then echo "This review could not be made. [Open the run]($RUN) to see why." > review.md; fi
           {
             echo "## $title"
             echo
@@ -173,7 +174,7 @@ jobs:
   report-failure:
     name: Report a failure
     needs: collect
-    if: ${{ !cancelled() && needs.collect.result == 'failure' }}
+    if: ${{ !cancelled() && contains(fromJSON('["failure", "cancelled"]'), needs.collect.result) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:

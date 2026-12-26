@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { ChangedFile } from '../repository.ts';
-import { chooseReviews, describeChangedSpecs, isCode, isVisible, makeVisibleText } from './selection.ts';
+import { chooseReviews, describePageChanges, isCode, isVisible, makeVisibleText } from './selection.ts';
 
 const CODE_PATH = 'software/controller/src/lib.rs';
 const SPEC_PATH = 'documents/spec/safety.adoc';
@@ -46,6 +46,7 @@ The reason for the spec.
 test('code, tests and the files that build them are code', () => {
   const codePaths = [
     CODE_PATH, 'cad/leg/build_leg.py', 'cicd/reviews/selection.test.ts', 'documents/spec/build/find.js',
+    'documents/spec/build/print.css',
     'Cargo.toml', 'cicd/package.json', 'cicd/tsconfig.json', '.github/workflows/rules.yml',
   ];
   for (const codePath of codePaths) assert.equal(isCode(codePath), true, codePath);
@@ -113,21 +114,21 @@ test('new and changed specs are found, and a spec with only another history is n
   const oldPageText = createSpec('HEX.SAFE.001', 'Same.', 'Old') + createSpec('HEX.SAFE.002', 'Before.', 'Old');
   const newPageText = createSpec('HEX.SAFE.001', 'Same.', 'New') + createSpec('HEX.SAFE.002', 'After.', 'Old')
     + createSpec('HEX.SAFE.003', 'Added.', 'New');
-  assert.deepEqual(describeChangedSpecs(oldPageText, newPageText), ['HEX.SAFE.002', 'HEX.SAFE.003']);
+  assert.deepEqual(describePageChanges(oldPageText, newPageText), ['HEX.SAFE.002', 'HEX.SAFE.003']);
 });
 
 test('a new chapter does not change the spec above it', () => {
   const pageText = createSpec('HEX.SAFE.001', 'Same.', 'Old');
-  assert.deepEqual(describeChangedSpecs(pageText, `${pageText}\n[#walking]\n== Walking\n`), []);
+  assert.deepEqual(describePageChanges(pageText, `${pageText}\n[#walking]\n== Walking\n`), ['text outside the specs']);
 });
 
 test('a deleted spec is marked', () => {
   const oldPageText = createSpec('HEX.SAFE.001', 'Same.', 'Old') + createSpec('HEX.SAFE.002', 'Deleted.', 'Old');
   const newPageText = createSpec('HEX.SAFE.001', 'Same.', 'Old');
-  assert.deepEqual(describeChangedSpecs(oldPageText, newPageText), ['HEX.SAFE.002 (deleted)']);
+  assert.deepEqual(describePageChanges(oldPageText, newPageText), ['HEX.SAFE.002 (deleted)']);
 });
 
 test('the template of a spec is not a spec', () => {
   const templateText = `----\n${createSpec('HEX.TOPIC.001', 'It must ...', 'First version')}----\n`;
-  assert.deepEqual(describeChangedSpecs('', templateText), []);
+  assert.deepEqual(describePageChanges('', templateText), ['text outside the specs']);
 });

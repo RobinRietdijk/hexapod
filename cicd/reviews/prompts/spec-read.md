@@ -3,7 +3,7 @@ on purpose: a spec must be clear without an explanation.
 
 - `documents/spec/` contains all specs, one page per topic. `README.adoc` explains their format. The history of each spec is left
   out.
-- `changed-files.txt` lists the pages that a pull request changes, with the codes of the new and changed specs.
+- `changed-files.txt` says which pages a pull request changes, with the codes of the new and changed specs.
 
 Read all pages first, because specs on different pages can affect each other. Then review the new and changed specs. Look for:
 

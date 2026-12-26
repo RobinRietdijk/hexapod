@@ -9,7 +9,7 @@ import { removeCodeBlocks, type ChangedFile } from '../repository.ts';
  */
 export type ReviewName = 'cold-read' | 'spec-check' | 'spec-read';
 
-const CODE_EXTENSIONS = ['.rs', '.py', '.ts', '.js'];
+const CODE_EXTENSIONS = ['.rs', '.py', '.ts', '.js', '.css'];
 const CODE_FILE_NAMES = ['Cargo.toml', 'package.json', 'tsconfig.json'];
 
 /** Returns whether a file is code or a test, outside the folders that explain the project or instruct Claude. */
@@ -61,11 +61,23 @@ function readSpecTexts(pageText: string): Map<string, string> {
   return new Map(specTexts.map(specText => [/^\[id=([^,\]]+)/.exec(specText)?.[1] ?? '', specText.trim()]));
 }
 
-/** Returns the codes of the specs that differ between two versions of a page. A deleted spec is marked. */
-export function describeChangedSpecs(oldPageText: string, newPageText: string): string[] {
+/** Returns the text of a page without its specs, their history and empty lines. */
+function readTextOutsideSpecs(pageText: string): string {
+  let remainingText = removeHistory(pageText);
+  for (const specText of readSpecTexts(pageText).values()) remainingText = remainingText.replace(specText, () => '');
+  return remainingText.replace(/\n+/g, '\n').trim();
+}
+
+/** Returns what differs between two versions of a page: the codes of the specs, and whether other text changed. */
+export function describePageChanges(oldPageText: string, newPageText: string): string[] {
   const oldSpecTexts = readSpecTexts(oldPageText);
   const newSpecTexts = readSpecTexts(newPageText);
   const newOrChangedCodes = [...newSpecTexts.keys()].filter(code => newSpecTexts.get(code) !== oldSpecTexts.get(code));
   const deletedCodes = [...oldSpecTexts.keys()].filter(code => !newSpecTexts.has(code));
-  return [...newOrChangedCodes, ...deletedCodes.map(code => `${code} (deleted)`)];
+  const isOtherTextChanged = readTextOutsideSpecs(oldPageText) !== readTextOutsideSpecs(newPageText);
+  return [
+    ...newOrChangedCodes,
+    ...deletedCodes.map(code => `${code} (deleted)`),
+    ...(isOtherTextChanged ? ['text outside the specs'] : []),
+  ];
 }
