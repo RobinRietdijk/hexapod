@@ -5,9 +5,9 @@
 name: Pipeline
 
 on:
-  # Every new or changed pull request. A label also starts it, for the rule manual_on_pull_request.
+  # Every new or changed pull request. A label also starts it, for the rules manual_on_pull_request and review_on_pull_request.
   pull_request:
-    types: [opened, reopened, synchronize, labeled]
+    types: [opened, reopened, synchronize, ready_for_review, labeled]
   # Every merge to main.
   push:
     branches: [main]
@@ -33,6 +33,22 @@ jobs:
     with:
       rules: ${{ toJSON(needs.rules.outputs) }}
 
+  # Lets Claude review a pull request. This is advice, so the ruleset of the repo does not require it.
+  review:
+    name: Review
+    needs: rules
+    if: >-
+      needs.rules.outputs.review_on_pull_request == 'true' ||
+      needs.rules.outputs.never == 'true'
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/pipeline-review.yml
+    with:
+      rules: ${{ toJSON(needs.rules.outputs) }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
   # Publishes what is built from the newest version of main.
   publish:
     name: Publish
@@ -40,7 +56,7 @@ jobs:
     if: >-
       needs.rules.outputs.on_main == 'true' ||
       needs.rules.outputs.never == 'true'
-    # A child pipeline can't get more permissions than it is given here. Only this one can write to the repo.
+    # A child pipeline can't get more permissions than it is given here. Only this one can write to the files of the repo.
     permissions:
       actions: read
       contents: write

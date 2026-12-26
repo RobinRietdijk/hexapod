@@ -30,6 +30,16 @@ on:
       spec_change_on_pull_request:
         description: A pull request that changes one of the SPEC_CHANGES below.
         value: ${{ jobs.changes.outputs.specs }}
+      review_on_pull_request:
+        description: >-
+          A pull request that is opened or no longer a draft, or that gets the label review. Not every push, because the reviews use
+          the limits of the Claude subscription. Not a pull request from a fork, because GitHub gives that no access to the token.
+        value: >-
+          ${{ github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          ((github.event.action == 'opened' && !github.event.pull_request.draft) ||
+          github.event.action == 'ready_for_review' ||
+          (github.event.action == 'labeled' && github.event.label.name == 'review')) }}
 
       # Main
       on_main:

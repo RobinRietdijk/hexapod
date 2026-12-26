@@ -1,0 +1,182 @@
+# The child pipeline in which Claude reviews a pull request, without knowing anything about the choices behind it.
+# The main pipeline, pipeline.yml, starts it. The reviews are advice: they never block a merge.
+#
+# Every review uses three separate machines, so that the reviewer can't find more than it is given:
+# 1. collect copies the files that the reviewer may see. The list is in cicd/reviews/selection.ts.
+# 2. review starts Claude with only those files. It has no access to the repo or to GitHub.
+# 3. post puts the result on the pull request.
+name: Review
+
+on:
+  workflow_call:
+    inputs:
+      rules:
+        description: The rules that apply, from rules.yml.
+        type: string
+        required: true
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        description: The token of the Claude subscription. It is valid for one year. 'claude setup-token' makes a new one.
+        required: true
+
+permissions: {}
+
+env:
+  CLAUDE_VERSION: 2.1.352
+  CLAUDE_MODEL: claude-opus-5-6
+
+jobs:
+  # Chooses the reviews, and makes one artifact per review with its instructions and its files.
+  collect:
+    name: Collect
+    if: >-
+      fromJSON(inputs.rules).review_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      reviews: ${{ steps.collect.outputs.reviews }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # GitHub merges a pull request with main to test it. The version before that merge shows what changed.
+          fetch-depth: 2
+          persist-credentials: false
+      # The version of pnpm is in package.json.
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.15.1
+      - run: pnpm install --frozen-lockfile
+      - name: Copy the files that each reviewer may see
+        id: collect
+        run: pnpm collect-reviews
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: input-cold-read
+          path: out/reviews/cold-read/
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: input-spec-check
+          path: out/reviews/spec-check/
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: input-spec-read
+          path: out/reviews/spec-read/
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  # Lets Claude write one review.
+  review:
+    name: Review
+    needs: collect
+    if: needs.collect.outputs.reviews != '[]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        review: ${{ fromJSON(needs.collect.outputs.reviews) }}
+    env:
+      # A folder outside the one of the repo, because Claude sees the name of the folder it works in.
+      REVIEW_FOLDER: /tmp/review
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: input-${{ matrix.review }}
+          path: ${{ env.REVIEW_FOLDER }}
+      - name: Stop when there is a file that explains the project
+        run: |
+          find "$REVIEW_FOLDER/files" -type f
+          forbidden=$(find "$REVIEW_FOLDER/files" -iname '*.md' -o -name .claude -o -name .git -o -path '*/documents/project')
+          if [ -n "$forbidden" ]; then echo "Not allowed: $forbidden"; exit 1; fi
+      - name: Install Claude Code
+        run: curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_VERSION"
+      # Claude can only read and search the files. It starts without memory, settings, skills and plugins.
+      - name: Write the review
+        working-directory: ${{ env.REVIEW_FOLDER }}/files
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          ~/.local/bin/claude --print --model "$CLAUDE_MODEL" --output-format json \
+            --safe-mode --restricted --strict-mcp-config --no-session-persistence \
+            --tools "Read,Grep,Glob" --permission-mode dontAsk \
+            < ../prompt.md > ../answer.json || echo "Claude stopped with an error."
+      # The account of the token is known to Claude, and the pull request is public. So e-mail addresses are removed.
+      - name: Take the text out of the answer
+        working-directory: ${{ env.REVIEW_FOLDER }}
+        run: |
+          jq '{is_error, num_turns, duration_ms, total_cost_usd, usage, modelUsage}' answer.json
+          jq --raw-output 'if .is_error then "This review could not be made: \(.result)" else .result end' answer.json \
+            | sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/(e-mail address removed)/g' > review.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: output-${{ matrix.review }}
+          path: ${{ env.REVIEW_FOLDER }}/review.md
+          if-no-files-found: error
+
+  # Puts one review on the pull request as a comment, or says there that it could not be made.
+  post:
+    name: Post
+    needs: [collect, review]
+    if: ${{ !cancelled() && needs.collect.result == 'success' && needs.collect.outputs.reviews != '[]' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        review: ${{ fromJSON(needs.collect.outputs.reviews) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REVIEW: ${{ matrix.review }}
+      COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+      COMMIT: ${{ github.event.pull_request.head.sha }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: output-${{ matrix.review }}
+      - name: Post the review
+        run: |
+          case "$REVIEW" in
+            cold-read) title="Cold read: can a stranger understand this code?" ;;
+            spec-check) title="Spec check: is this code correct?" ;;
+            spec-read) title="Spec read: are these specs clear and complete?" ;;
+          esac
+          if [ ! -s review.md ]; then echo "This review could not be made. [Open the run]($RUN) to see why." > review.md; fi
+          {
+            echo "## $title"
+            echo
+            # GitHub refuses comments of more than 65,536 characters.
+            head -c 60000 review.md
+            echo
+            echo
+            echo "---"
+            echo "_Advice from $CLAUDE_MODEL about $COMMIT. It saw only the files it needed, and none of the project's choices. [Run]($RUN)_"
+          } > comment.md
+          gh api "$COMMENTS" --field body=@comment.md --jq .html_url
+
+  # Takes the label off again, so that adding it once more starts new reviews.
+  remove-label:
+    name: Remove the label
+    if: >-
+      github.event.action == 'labeled' &&
+      fromJSON(inputs.rules).review_on_pull_request == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LABEL: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/review
+    steps:
+      - run: gh api --method DELETE "$LABEL" --silent

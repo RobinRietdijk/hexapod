@@ -1,5 +1,5 @@
 /** Checks the pages with specs, prints the problems and fails when there are any. */
-import { fileExists, readPages } from './repository.ts';
+import { fileExists, readPages } from '../repository.ts';
 import { checkLinks, checkSpecs, countSpecs, SPEC_FOLDER } from './specs.ts';
 
 const pages = readPages(SPEC_FOLDER);

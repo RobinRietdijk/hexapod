@@ -1,6 +1,6 @@
 /** Checks the pages with specs: the format of every spec, and everything the build of the spec document relies on. */
 import { posix } from 'node:path';
-import type { Pages } from './repository.ts';
+import type { Pages } from '../repository.ts';
 
 export const SPEC_FOLDER = 'documents/spec';
 /** The page with the table of all topics and the list of statuses. */
