@@ -13,6 +13,15 @@ pub fn knee_angle_degrees(distance_mm: f64) -> f64 {
     if angle.is_nan() { 90.0 } else { angle }
 }
 
+/// Returns the distance between the hip and the foot that belongs to an angle of the knee.
+pub fn distance_for_knee_angle_mm(angle_degrees: f64) -> f64 {
+    let mut distance_mm = LOWER_LEG_MM - UPPER_LEG_MM;
+    while knee_angle_degrees(distance_mm) < angle_degrees {
+        distance_mm += 0.0001;
+    }
+    distance_mm
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
