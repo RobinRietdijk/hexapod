@@ -227,3 +227,16 @@ The robot has cameras and microphones, and walks through private rooms.
 ====
 2026-12-26:: First version
 ====
+
+[id=HEX.ROB.017,status=new,revision=2026-12-26,parents=""]
+=== HEX.ROB.017: Instructions
+
+There *must* be instructions for building the robot, for using it and for solving problems, which a person who did not build the robot can follow.
+
+This also proves that all knowledge about the robot has been written down.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
