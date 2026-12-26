@@ -1,0 +1,23 @@
+name: Trial of read access
+on:
+  push:
+    branches: [feature/GH-30-read-access-trial]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  trial:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh --version
+      - run: gh pr view 53 --json title,body,headRefName,comments | head -c 300
+      - run: gh issue view 30 --json title,body,comments | head -c 300
+      - run: gh pr view 53 | head -5
+        continue-on-error: true
+      - name: Writing must fail
+        run: if gh issue comment 30 --body "This must not work"; then exit 1; fi
