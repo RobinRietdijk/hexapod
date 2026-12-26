@@ -566,3 +566,55 @@ A robot that holds still can start to move at any moment.
 ====
 2026-12-26:: First version
 ====
+
+[id=HEX.SAFE.043,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.SAFE.043: No floor under a foot
+
+When a foot finds no floor, the robot *must* stop, pull the foot back and give a warning.
+
+This prevents a fall from stairs, also while the user steers.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SAFE.044,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.SAFE.044: Leg against an obstacle
+
+When a leg hits an obstacle, the robot *must* stop that step, put the foot down where possible and give a warning.
+
+Pushing on would damage the leg or the obstacle.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SAFE.045,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.SAFE.045: No progress
+
+When a sensor shows that the robot does not move forward while it walks, the robot *must* stop within 5 seconds and give a warning.
+
+The robot may be slipping or be stuck. This can only be noticed with a sensor that measures the movement.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SAFE.046,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.SAFE.046: Walking without the tilt sensor
+
+After the tilt sensor has failed and the robot has stopped, the robot *must* only walk again after the user confirms a warning.
+
+Walking is still possible without this sensor, but it is less precise and a fall is no longer noticed.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
