@@ -82,15 +82,211 @@ This prevents the memory card from filling up.
 2026-12-23:: First version
 ====
 
-[id=HEX.LOG.006,status=new,revision=2026-12-23,parents="HEX.ROB.006"]
+[id=HEX.LOG.006,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
 === HEX.LOG.006: Date and time in logs
 
-Every line in a log *must* show the date and time.
+Every line in a log *must* show the local date, the time in milliseconds and the time difference with UTC.
 
-The logs show what happened, and in which order.
+The time difference prevents confusion when the clock changes between summer and winter time.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: The precision and the time difference added, so that lines from several programs can be compared
 2026-12-23:: First version
+====
+
+[id=HEX.LOG.007,status=new,revision=2026-12-26,parents="HEX.ROB.006, HEX.ROB.003"]
+=== HEX.LOG.007: Reason of a refusal
+
+Every refusal *must* state what was asked, which limit it exceeds and what is allowed.
+
+The user can then correct the command without guessing.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.008,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.LOG.008: Kinds of messages
+
+Every message *must* be of one kind: debug, information, warning or error.
+
+An error means that something was not done or was stopped.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.009,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.LOG.009: Format of a line
+
+Every message *must* be one line of plain text with the date and time, the kind, the part of the software and the text, in that order. The newest message *must* be the last line of the file.
+
+Example: `2026-12-26 10:15:02.123 +01:00 WARN controller::battery Battery is at 18%`. The file can be followed live in every program that shows text.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.010,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.LOG.010: Three logs per program
+
+Each program *must* keep three logs: one with information, warnings and errors, one with only errors, and one that also contains debug messages.
+
+Example: `controller.log`, `controller.error.log` and `controller.debug.log`.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.011,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.LOG.011: Content of the logs
+
+The logs *must* contain every command, every start and stop with its reason, every refusal, warning and error, and the version of the software.
+
+This is the minimum to find out afterwards what happened.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.012,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.LOG.012: Logging of every servo position
+
+The positions that are sent to the servos *must* only be logged after the user switches this on, and this *must* be off again after a restart.
+
+With 18 servos, this gives 900 lines per second in the debug log.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.013,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.LOG.013: Logs after a crash
+
+Every message *must* be written to the file at once. After a crash, the last messages and the reason of the crash *must* be in the logs.
+
+The last lines before a crash are the most important ones.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.014,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.LOG.014: Codes for errors
+
+Every error *must* have a fixed code, such as `E012`.
+
+The code stays the same when the text is improved, and is easy to search.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.015,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.LOG.015: Repeated messages
+
+The web page and the text program *must* show a message that is repeated without a break once, with a counter.
+
+The files still contain every message.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.016,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.LOG.016: Length of messages
+
+A message *must not* be shortened in a file. The web page *must* show long messages in a short form that can be opened.
+
+A phone has room for about two short lines per message.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.017,status=new,revision=2026-12-26,parents="HEX.ROB.006, HEX.ROB.002"]
+=== HEX.LOG.017: Logs on the web page
+
+The web page *must* show the logs of all programs together, sorted by time. The user *must* be able to follow them live, to filter them by kind, part and time, to search them and to download them.
+
+A problem often involves more than one program.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.018,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.LOG.018: One file for help
+
+The user *must* be able to download one file with the logs, the version, the settings and the calibration.
+
+This file contains what another person or an AI needs to find a problem.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.019,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.LOG.019: No private data in logs
+
+Logs *must not* contain passwords, keys, network names or addresses.
+
+Logs are shared to solve problems.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.020,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.LOG.020: Unknown time
+
+When the robot does not know the correct time, it *must* continue logging and mark that the time may be wrong.
+
+The computer of the robot has no clock that runs without power, and gets the time from the internet.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.LOG.021,status=new,revision=2026-12-26,parents="HEX.ROB.006, HEX.ROB.005"]
+=== HEX.LOG.021: Logs of the simulator
+
+The simulator *must* keep the same logs on the computer of the user, marked as simulator.
+
+A problem in the simulator can then be examined in the same way.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
 ====
