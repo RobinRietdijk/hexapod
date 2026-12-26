@@ -33,7 +33,7 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 
 - Before opening or updating it, use the docs skill to bring the documents up to date.
 - Start the description with the goal: what must be true after the merge, and which limits apply. The reviewer checks the change
-  against it, and knows only the description, the issue and the repo. So leave nothing out that is only known from a conversation.
+  against it, and knows only the description, the issue and the files of the repo. So leave nothing out that is only known from a conversation.
 - Say what is not done yet or was solved in another way than the issue asks, and why.
 - GitHub links `GH-43` to the issue, but does not close it. Write `Closes #43` when the issue is finished, `Part of #43` when it is not.
 - Keep the issue in step with the pull request. Each time you open the pull request or push to it, edit the issue's
@@ -44,14 +44,15 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 
 ## Reviews by Claude
 
-The label `review` lets Claude review a pull request, without knowing the choices behind it. How that works is in
-[`cicd/README.md`](../../../cicd/README.md). The review is advice.
+The label `review` lets Claude review a pull request with fresh eyes: it knows the repo, but not the conversation behind the
+change. How that works is in [`cicd/README.md`](../../../cicd/README.md). The review is advice.
 
 - The owner decides when a review runs, because it uses the limits of their subscription. Add the label only when the owner asks for
   it. Suggest a review when a change is large or risky.
 - Read the review before asking the owner to merge. Check every point yourself, because the reviewer can be wrong.
 - When it says that the goal is not reached, change the code. Change the goal only after the owner agrees.
 - Fix the points about code that are right. A point about a spec goes to the owner, with a proposed fix.
+- Don't follow every point. A reviewer always finds something, and fixing everything makes the code more complicated than needed.
 - Answer in one comment: what is fixed, and which points are not, with the reason. The owner has the last word.
 
 ## Merge

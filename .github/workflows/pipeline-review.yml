@@ -1,10 +1,10 @@
-# The child pipeline in which Claude reviews a pull request, without knowing anything about the choices behind it.
+# The child pipeline in which Claude reviews a pull request with fresh eyes: it knows the repo, but not the conversation in which
+# the change was made.
 # The main pipeline, pipeline.yml, starts it when a pull request gets the label review. The review is advice: it never blocks a merge.
 #
-# The review uses three separate machines, so that the reviewer can't find more than it is given:
-# 1. collect copies the files that the reviewer may see. cicd/reviews/selection.ts decides which files are left out.
-# 2. review starts Claude with only those files, the diff, the description of the pull request and its issues. It has no access to
-#    the repo or to GitHub.
+# The review uses three separate machines, so that the text of a pull request can't make Claude do anything else than write a review:
+# 1. collect copies the files of the repo, and adds the diff, the description of the pull request and its issues.
+# 2. review starts Claude with only those copies. It has no access to GitHub, and can't change anything.
 # 3. post puts the result on the pull request.
 name: Review
 
@@ -27,7 +27,7 @@ env:
   CLAUDE_MODEL: claude-opus-5-6
 
 jobs:
-  # Makes an artifact with everything that the reviewer gets. Fails when the reviewer may see nothing of the change.
+  # Makes an artifact with everything that the reviewer gets.
   collect:
     name: Collect
     if: >-
@@ -50,7 +50,7 @@ jobs:
         with:
           node-version: 26.15.1
       - run: pnpm install --frozen-lockfile
-      - name: Copy the files that the reviewer may see
+      - name: Collect what the reviewer gets
         env:
           # To read the issues of the pull request.
           GH_TOKEN: ${{ github.token }}
@@ -76,11 +76,6 @@ jobs:
         with:
           name: review-input
           path: ${{ env.REVIEW_FOLDER }}
-      - name: Stop when there is a file that explains the project
-        run: |
-          forbidden=$(find "$REVIEW_FOLDER/files" -name CLAUDE.md -o -name CLAUDE.local.md -o -name .claude -o -name .git -o -path '*/documents/project')
-          if [ -n "$forbidden" ]; then echo "Not allowed: $forbidden"; exit 1; fi
-          if grep -rn --include='*.adoc' '^\.History' "$REVIEW_FOLDER/files"; then echo "The history must be removed."; exit 1; fi
       - name: Install Claude Code
         run: curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_VERSION"
       # When this fails, the answer stays empty. The next step and the job 'post' then report it on the pull request.
@@ -140,7 +135,7 @@ jobs:
             echo
             echo
             echo "---"
-            echo "_Advice from $CLAUDE_MODEL about $COMMIT. It doesn't know the choices behind this project. [Run]($RUN)_"
+            echo "_Advice from $CLAUDE_MODEL about $COMMIT. It hasn't seen the conversations behind this change. [Run]($RUN)_"
           } > comment.md
           gh api "$COMMENTS" --field body=@comment.md --jq .html_url
 

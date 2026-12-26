@@ -19,17 +19,17 @@ pnpm check-specs
 
 ## Reviews by Claude
 
-Claude reviews a pull request like a developer in the team who knows the issue, but was not there when the solution was chosen. It looks
-for flaws in the implementation and in the direction of the solution, and checks whether the goal is reached and the specs are
-followed. The review is a comment on the pull request. It is advice, and never blocks a merge.
+Claude reviews a pull request like a developer in the team who knows the project and the issue, but was not there when the change was
+made. It looks for flaws in the implementation and in the direction of the solution, and checks whether the goal is reached and the
+specs are followed. The review is a comment on the pull request. It is advice, and never blocks a merge.
 
 - **Start:** add the label `review` to a pull request. GitHub takes the label off when the review starts, and adding it again gives a
   new review. After a push, wait until the checks have started, or GitHub can miss the label. A review never starts by itself,
   because it uses the limits of the Claude subscription.
-- **Visible:** the title and description of the pull request, the issues it belongs to, the diff, and the files of the repo. An issue
+- **Visible:** all files of the repo, the diff, the title and description of the pull request, and the issues it belongs to. An issue
   belongs to it when the title starts with its code, such as `GH-43`, or the description says `Closes #43` or `Part of #43`.
-- **Hidden:** everything that explains the choices: `CLAUDE.md`, `.claude/`, `documents/project/`, the history of each spec,
-  commit messages, comments and other reviews. The list of hidden files is in `reviews/selection.ts`.
+- **Fresh eyes:** the reviewer doesn't get the conversation in which the change was made, commit messages, comments or other reviews.
+  So it judges the result, not the reasoning of the author.
 - **Instructions:** the text that the reviewer gets is in `reviews/prompt.md`.
 - **Token:** the secret `CLAUDE_CODE_OAUTH_TOKEN` is valid for one year. To replace it, run `claude setup-token` and save the new token
   in the settings of the repo, under *Secrets and variables*, *Actions*.

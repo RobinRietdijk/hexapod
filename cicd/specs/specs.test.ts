@@ -1,7 +1,7 @@
 /** Tests for specs.ts. Every test puts one mistake in a small set of correct pages. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { removeCodeBlocks, type Pages } from '../repository.ts';
+import { removeCodeBlocks, type Pages } from './repository.ts';
 import { checkLinks, checkSpecs, countSpecs, INDEX_PATH, SPEC_FOLDER } from './specs.ts';
 
 const ROBOT_PATH = `${SPEC_FOLDER}/robot.adoc`;
