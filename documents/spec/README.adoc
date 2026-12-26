@@ -9,7 +9,9 @@ endif::[]
 
 === Goal of this document
 
-This document contains all specifications (specs) of the hexapod. Together, the specs define what the finished robot must do. They are the source of truth: every feature that is built must be based on a spec.
+This document contains all specifications (specs) of the hexapod: a six-legged robot that walks around the house by itself, charges itself, and can be taken over by the user at any moment from a computer or a phone.
+
+Together, the specs define what the finished robot must do. They are the source of truth: every feature that is built must be based on a spec.
 
 === Document structure
 
@@ -25,9 +27,17 @@ This document contains all specifications (specs) of the hexapod. Together, the 
 | Movement of the robot and its legs
 | `MOVE`
 
+| xref:hardware.adoc[Hardware]
+| Servos, calibration, power, body and legs
+| `HW`
+
 | xref:control.adoc[Control]
 | Control by the user
 | `CTRL`
+
+| xref:health.adoc[Health and statistics]
+| State of the parts, statistics and maintenance
+| `HEALTH`
 
 | xref:simulator.adoc[Simulator]
 | Simulation of the robot
@@ -84,10 +94,13 @@ Dropped:: No longer applicable. The spec remains in the document, so that its co
 | A title of a few words, in the heading next to the code.
 
 | Spec
-| One demand, in one or two sentences with *must* or *must not*. The text is testable and states what is required, not how it is built.
+| One demand, in one or two sentences with *must* or *must not*. The text is testable and states what is required, not how it is built. How it is built is only part of a spec when several parts of the robot depend on it: which programs exist, how they communicate, the format of their files and the interface to the hardware.
 
 | Description
 | The reason for the spec, the meaning of its terms and, where useful, an example.
+
+| Numbers
+| A number that depends on the hardware, such as a speed or the length of a step, is not part of a spec. The spec states the rule, and the number is set in the file that describes the robot. A number that is still an estimate is marked as an estimate in the description, with the way in which it will be measured.
 
 | Overarching specs
 | The codes of the higher-level specs to which this spec contributes, or _None_.

@@ -1,0 +1,239 @@
+= Health and statistics
+:goal: how the robot must monitor its parts and record statistics
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document defines {goal}.
+
+=== Document structure
+
+* <<specs,Specs>>, topic code `HEALTH`
+
+The format of the specs is defined in xref:README.adoc[Specification].
+
+[#specs]
+== Specs
+
+[id=HEX.HEALTH.001,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HEALTH.001: Health of every part
+
+The robot *must* show the health of its programs, servo boards, servos, battery, sensors, computer, storage and network connection.
+
+The cause of a problem can then be found without taking the robot apart.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.002,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HEALTH.002: Four states
+
+The health of a part *must* be one of four states: healthy, warning, failed or unknown.
+
+A part that cannot be measured is unknown, and is never shown as healthy.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.003,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HEALTH.003: Report per part
+
+Each part *must* report its health every second. A part that is silent for 3 seconds *must* be shown as failed.
+
+Parts of the same program also report separately. A part that hangs is then noticed while the rest continues.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.004,status=new,revision=2026-12-26,parents="HEX.ROB.006, HEX.ROB.003"]
+=== HEX.HEALTH.004: Check of a servo during a movement
+
+The robot *must* measure the current of each servo separately every time that the servo moves, and use it to determine the health of the servo.
+
+No current indicates a servo that is broken or disconnected. A high current for a long time indicates a servo that is blocked. A broken gear is not always visible in the current.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.005,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HEALTH.005: Time of the last check
+
+The robot *must* show when each servo was last checked.
+
+A result from an hour ago says less than a result from the last step.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.006,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HEALTH.006: Stretching a leg
+
+When a servo has not been checked for 10 minutes, its state *must* become unknown, and the robot *must* check it by stretching that leg.
+
+The robot stands on its other legs, lifts the leg and moves its servos.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.007,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HEALTH.007: Moments for stretching
+
+The robot *must* only stretch by itself while it stands with its servos on, nobody steers it and it has not been stopped.
+
+A robot that lies down with its servos off does not start to move for a check. It stretches after it stands up again.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.008,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.006"]
+=== HEX.HEALTH.008: Check on request
+
+The user *must* be able to start a check of one leg, or of all legs one after the other.
+
+This is useful after a repair.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.009,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HEALTH.009: Servo that fails a check
+
+When a servo fails a check, the robot *must* put the leg down if possible, lie down slowly, and not walk until the user has confirmed the message.
+
+A leg that fails during a walk can make the robot fall.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.010,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.006"]
+=== HEX.HEALTH.010: Restart of a failed program
+
+The user *must* be able to restart a failed program from the web page. The servos *must* be off, and *must* stay off until the start command is given.
+
+A restart does not require knowledge of the operating system.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.011,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+=== HEX.HEALTH.011: Signal for a problem
+
+The robot *must* show a problem with a light on its body and on the web page.
+
+The robot does not send messages to a phone or an e-mail address.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.012,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HEALTH.012: Statistics of the robot
+
+The robot *must* record its battery charge, current, energy used, energy per metre, walking time, distance, number of steps, stops, errors, falls, refused commands and lost connections.
+
+The energy per metre shows whether a change to the way of walking is an improvement.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.013,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HEALTH.013: Statistics per servo
+
+For each servo, the robot *must* record the running time, the average and highest current, the number of movements, the number of failed checks and the date of the last calibration.
+
+These numbers show which servo wears out first.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.014,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HEALTH.014: Statistics of the computer
+
+The robot *must* record the temperature, load, free memory and free storage of its computer, and the strength of its Wi-Fi signal.
+
+A slow or hot computer influences the movements.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.015,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HEALTH.015: History of statistics
+
+The robot *must* keep the statistics of the last 30 days with one value per minute, and *must* keep the totals permanently.
+
+The recent values are shown as graphs.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.016,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+=== HEX.HEALTH.016: Reset after a replacement
+
+The user *must* be able to reset the statistics of one servo.
+
+The numbers of an old servo do not apply to a new one.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.017,status=new,revision=2026-12-26,parents="HEX.ROB.003, HEX.ROB.006"]
+=== HEX.HEALTH.017: Reminder of maintenance
+
+After a set number of walking hours, the robot *must* show a reminder of maintenance that lists what to check.
+
+The list contains the screws, the cables, the play in the joints and the feet.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
