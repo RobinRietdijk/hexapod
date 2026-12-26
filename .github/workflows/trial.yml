@@ -14,10 +14,18 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - run: gh --version
-      - run: gh pr view 53 --json title,body,headRefName,comments | head -c 300
-      - run: gh issue view 30 --json title,body,comments | head -c 300
-      - run: gh pr view 53 | head -5
+      - run: which bwrap || (sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap)
+      - name: Does the isolation work?
+        run: bwrap --ro-bind / / --unshare-pid --proc /proc --dev /dev gh pr diff 53 | head -3
         continue-on-error: true
-      - name: Writing must fail
-        run: if gh issue comment 30 --body "This must not work"; then exit 1; fi
+      - run: sysctl kernel.apparmor_restrict_unprivileged_userns
+        continue-on-error: true
+      - run: curl -fsSL https://claude.ai/install.sh | bash -s 2.1.352
+      - name: Does Claude start? The token is wrong on purpose
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: invalid
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: 1
+        run: |
+          echo hi | ~/.local/bin/claude --print --model claude-opus-5-6 --output-format json \
+            --safe-mode --restricted --strict-mcp-config --no-session-persistence --permission-mode dontAsk \
+            --tools "Read,Grep,Glob,Bash" --allowedTools "Bash(gh pr view *),Bash(gh pr diff *),Bash(gh issue view *)" || true
