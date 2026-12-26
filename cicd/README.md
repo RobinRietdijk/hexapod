@@ -20,7 +20,8 @@ pnpm check-specs
 ## Reviews by Claude
 
 Claude reviews a pull request like a developer in the team who knows the issue, but was not there when the solution was chosen. It looks
-for flaws in the implementation and in the direction of the solution, and checks whether the goal is reached and the specs are followed. The review is a comment on the pull request. It is advice, and never blocks a merge.
+for flaws in the implementation and in the direction of the solution, and checks whether the goal is reached and the specs are
+followed. The review is a comment on the pull request. It is advice, and never blocks a merge.
 
 - **Start:** add the label `review` to a pull request. GitHub takes the label off when the review starts, and adding it again gives a
   new review. After a push, wait until the checks have started, or GitHub can miss the label. A review never starts by itself,
