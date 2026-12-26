@@ -43,12 +43,34 @@ jobs:
       fromJSON(inputs.rules).never == 'true'
     uses: ./.github/workflows/build-spec-document.yml
 
+  # Checks the format of the Rust code, looks for mistakes in it with Clippy, and runs all its tests.
+  rust:
+    name: Rust
+    if: >-
+      fromJSON(inputs.rules).rust_change_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the version of Rust from rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Check the format
+        run: cargo fmt --all --check
+      - name: Look for mistakes with Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Run the tests
+        run: cargo test --workspace --locked
+
   # Combines all jobs above into one result, and says so when no job had to run.
   # The ruleset of the repo requires only this job, because it is the only one that always runs.
   # Add every new job to its needs.
   result:
     name: Result
-    needs: [specs, spec-document]
+    needs: [specs, spec-document, rust]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
