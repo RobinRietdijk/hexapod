@@ -63,8 +63,17 @@ Fix the cause of a warning. Silence one only when Clippy is wrong, for that one 
 
 ## Tests
 
-Every spec needs a test or a written check (`HEX.SOFT.005`). Write the test together with the code, and put the code of the
-spec in the test.
+Every spec needs a test or a written check (`HEX.SOFT.005`). Write the test together with the code, and name the
+specs it proves above it:
+
+```rust
+#[spec("HEX.SAFE.002", "HEX.CTRL.003")]
+#[test]
+fn the_leg_stops_when_the_connection_is_lost() {
+```
+
+Name a spec only when the test fails if the robot doesn't meet it. A test that proves no spec has no annotation. To use the
+annotation, add `spec-annotation` to the `dev-dependencies` of the package.
 
 - **Unit tests** cover one function or a small piece of logic. Include the limits and wrong input. They are in the same file as the code.
 - **Integration tests** cover a whole scenario, from input to result, with the parts working together. They are in the `tests/`
@@ -86,7 +95,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-Work is only done when all three pass. If one can't run, say so in the pull request.
+GitHub runs the same checks on every pull request that changes Rust code. Work is only done when all three pass. If one can't run, say so in the pull request.
 
 ## Versions
 
