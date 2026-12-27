@@ -69,7 +69,7 @@ specs it proves above it:
 ```rust
 #[spec("HEX.SAFE.002", "HEX.CTRL.003")]
 #[test]
-fn the_leg_stops_when_the_connection_is_lost() {
+fn the_robot_stops_when_the_stop_key_is_pressed() {
 ```
 
 Name a spec only when the test fails if the robot doesn't meet it. A test that proves no spec has no annotation. To use the

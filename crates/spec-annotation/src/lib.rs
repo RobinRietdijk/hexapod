@@ -13,7 +13,7 @@ use proc_macro::TokenStream;
 ///
 /// #[spec("HEX.SAFE.002", "HEX.CTRL.003")]
 /// #[test]
-/// fn the_leg_stops_when_the_connection_is_lost() {
+/// fn the_robot_stops_when_the_stop_key_is_pressed() {
 ///     // The test itself.
 /// }
 /// ```

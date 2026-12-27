@@ -8,6 +8,7 @@ edition = "2024"
 publish = false
 
 # Clippy reports every function, struct, field and module without a documentation comment.
+# It only looks for the sections about errors and panics on public functions. On private ones it would also ask for them on every test.
 [workspace.lints.clippy]
 missing_docs_in_private_items = "warn"
 missing_errors_doc = "warn"

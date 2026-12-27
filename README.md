@@ -8,6 +8,7 @@ A hobby project to build a six-legged walking robot with 3D-printed legs. One le
 
 - [The leg](cad/leg/README.md): design, sizes and how to build the files. [Assembly](cad/leg/assembly.md) says how to put it together.
 - [The leg board](pcb/leg-board/README.md): design, files and order settings.
+- [The Rust code](crates/README.md): so far only a small package for the tests.
 
 ## Where it is going
 

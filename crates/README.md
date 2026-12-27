@@ -6,6 +6,13 @@ All Rust code of the robot, with one folder per package. Rust calls a package a 
   [specs](../documents/spec/README.adoc) a test proves. It changes nothing in the test, and stops the build when it is written
   wrongly.
 
+A new package needs these lines in its own `Cargo.toml`. Without them, Clippy doesn't report missing documentation comments:
+
+```toml
+[lints]
+workspace = true
+```
+
 Install Rust with [rustup](https://rustup.rs). It reads the version from `rust-toolchain.toml` and installs it by itself. Run the
 checks from the main folder:
 
