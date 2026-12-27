@@ -18,3 +18,10 @@ fn a_test_can_name_several_specs() {}
 fn the_body_of_an_annotated_test_runs() {
     panic!("the body of the test runs");
 }
+
+#[test]
+#[spec("HEX.EXAMPLE.003")]
+#[should_panic(expected = "the body of the test runs")]
+fn the_annotation_can_be_below_the_test_attribute() {
+    panic!("the body of the test runs");
+}

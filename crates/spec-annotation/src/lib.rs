@@ -6,7 +6,8 @@ use proc_macro::TokenStream;
 
 /// Names the specs that a test proves.
 ///
-/// One test can name several specs, and several tests can name the same spec. Put the annotation above `#[test]`:
+/// One test can name several specs, and several tests can name the same spec. The order of `#[spec]` and `#[test]`
+/// doesn't matter:
 ///
 /// ```no_run
 /// use spec_annotation::spec;
@@ -18,21 +19,17 @@ use proc_macro::TokenStream;
 /// }
 /// ```
 ///
-/// The code does not compile when the annotation has no spec, has a wrong code, or is not above a test:
+/// The code does not compile when the annotation has no spec or a wrong code:
 ///
 /// ```compile_fail
 /// use spec_annotation::spec;
 ///
-/// #[spec("HEX.SAFE.002")]
-/// fn this_is_not_a_test() {}
+/// #[spec("SAFE.2")]
+/// fn the_robot_stops() {}
 /// ```
 #[proc_macro_attribute]
 pub fn spec(annotation: TokenStream, function: TokenStream) -> TokenStream {
-    let mistake = find_mistake(
-        &split_into_parts(annotation),
-        &split_into_parts(function.clone()),
-    );
-    match mistake {
+    match find_mistake(&split_into_parts(annotation)) {
         Some(message) => compile_error(&message),
         None => function,
     }
@@ -51,7 +48,7 @@ fn compile_error(message: &str) -> TokenStream {
 }
 
 /// Returns what is wrong with an annotation, or nothing when it is correct.
-fn find_mistake(annotation_parts: &[String], function_parts: &[String]) -> Option<String> {
+fn find_mistake(annotation_parts: &[String]) -> Option<String> {
     if annotation_parts.is_empty() {
         return Some(r#"name at least one spec, such as #[spec("HEX.SAFE.002")]"#.to_owned());
     }
@@ -69,9 +66,6 @@ fn find_mistake(annotation_parts: &[String], function_parts: &[String]) -> Optio
         {
             return Some("put a comma between two specs".to_owned());
         }
-    }
-    if !is_test(function_parts) {
-        return Some("put #[spec] above the #[test] of a test".to_owned());
     }
     None
 }
@@ -94,31 +88,18 @@ fn is_quoted_spec_code(part: &str) -> bool {
         && number.chars().all(|character| character.is_ascii_digit())
 }
 
-/// Returns whether `#[test]` is above the function, below the annotation.
-fn is_test(function_parts: &[String]) -> bool {
-    function_parts
-        .windows(2)
-        .any(|pair| pair[0] == "#" && pair[1] == "[test]")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Returns the parts of a function that is a test.
-    fn test_function_parts() -> Vec<String> {
-        to_parts(&["#", "[test]", "fn", "stops", "()", "{}"])
-    }
 
     /// Turns texts into parts of code.
     fn to_parts(texts: &[&str]) -> Vec<String> {
         texts.iter().map(|&text| text.to_owned()).collect()
     }
 
-    /// Checks that an annotation above a test gives a message that contains the expected text.
+    /// Checks that an annotation gives a message that contains the expected text.
     fn assert_mistake(annotation_parts: &[&str], expected_message: &str) {
-        let message =
-            find_mistake(&to_parts(annotation_parts), &test_function_parts()).unwrap_or_default();
+        let message = find_mistake(&to_parts(annotation_parts)).unwrap_or_default();
         assert!(
             message.contains(expected_message),
             "expected '{expected_message}', got '{message}'"
@@ -132,10 +113,7 @@ mod tests {
             vec![r#""HEX.SAFE.002""#, ",", r#""HEX.CTRL.003""#],
             vec![r#""HEX.SAFE.002""#, ",", r#""HEX.CTRL.003""#, ","],
         ] {
-            assert_eq!(
-                find_mistake(&to_parts(&annotation), &test_function_parts()),
-                None
-            );
+            assert_eq!(find_mistake(&to_parts(&annotation)), None);
         }
     }
 
@@ -173,15 +151,5 @@ mod tests {
     #[test]
     fn there_is_a_comma_between_two_specs() {
         assert_mistake(&[r#""HEX.SAFE.002""#, r#""HEX.CTRL.003""#], "put a comma");
-    }
-
-    #[test]
-    fn the_annotation_is_above_a_test() {
-        let function_parts = to_parts(&["#", "[inline]", "fn", "test", "()", "{}"]);
-        let message = find_mistake(&to_parts(&[r#""HEX.SAFE.002""#]), &function_parts);
-        assert_eq!(
-            message.as_deref(),
-            Some("put #[spec] above the #[test] of a test")
-        );
     }
 }
