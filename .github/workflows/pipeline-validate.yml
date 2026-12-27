@@ -1,4 +1,5 @@
 # The child pipeline with all checks of a pull request. The main pipeline, pipeline.yml, starts it.
+# Every job does one task, so that each one can have its own rules and can be run again on its own.
 name: Validate
 
 on:
@@ -10,7 +11,7 @@ on:
         required: true
 
 jobs:
-  # Checks the structure of the pages with specs, and tests the script that does it.
+  # Checks the structure of the pages with specs.
   specs:
     name: Specs
     if: >-
@@ -29,8 +30,6 @@ jobs:
         with:
           node-version: 26.15.1
       - run: pnpm install --frozen-lockfile
-      - name: Check the types, and test the script
-        run: pnpm test
       - name: Check the specs
         run: pnpm check-specs
 
@@ -43,12 +42,88 @@ jobs:
       fromJSON(inputs.rules).never == 'true'
     uses: ./.github/workflows/build-spec-document.yml
 
+  # Tests the scripts in cicd/, such as the one that checks the specs.
+  script-tests:
+    name: Script tests
+    if: >-
+      fromJSON(inputs.rules).script_change_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The version of pnpm is in package.json.
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.15.1
+      - run: pnpm install --frozen-lockfile
+      - name: Run the tests
+        run: pnpm test
+
+  # Checks the format of the Rust code with rustfmt.
+  rust-format:
+    name: Rust format
+    if: >-
+      fromJSON(inputs.rules).rust_change_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the version of Rust from rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Check the format
+        run: cargo fmt --all --check
+
+  # Looks for mistakes in the Rust code with Clippy.
+  rust-lint:
+    name: Rust lint
+    if: >-
+      fromJSON(inputs.rules).rust_change_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the version of Rust from rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  # Runs all tests of the Rust code.
+  rust-tests:
+    name: Rust tests
+    if: >-
+      fromJSON(inputs.rules).rust_change_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the version of Rust from rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Run the tests
+        run: cargo test --workspace --locked
+
   # Combines all jobs above into one result, and says so when no job had to run.
   # The ruleset of the repo requires only this job, because it is the only one that always runs.
   # Add every new job to its needs.
   result:
     name: Result
-    needs: [specs, spec-document]
+    needs: [specs, spec-document, script-tests, rust-format, rust-lint, rust-tests]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5

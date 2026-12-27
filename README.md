@@ -8,6 +8,7 @@ A hobby project to build a six-legged walking robot with 3D-printed legs. One le
 
 - [The leg](cad/leg/README.md): design, sizes and how to build the files. [Assembly](cad/leg/assembly.md) says how to put it together.
 - [The leg board](pcb/leg-board/README.md): design, files and order settings.
+- [The Rust code](crates/README.md): so far only a small package for the tests.
 
 ## Where it is going
 
@@ -27,8 +28,10 @@ cad/tests/                  scripts for small fit-test prints
 stl/leg/                    STLs of the current leg
 stl/tests/                  fit-test prints
 pcb/leg-board/              the leg board: generator, Gerbers, parts list, previews
+crates/                     the Rust code of the robot
 cicd/                       scripts that check pull requests
 package.json, pnpm-*.yaml   the commands and versions of the TypeScript scripts
+Cargo.*, rust-*.toml        the packages, checks and versions of the Rust code
 .github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
 ```
 
