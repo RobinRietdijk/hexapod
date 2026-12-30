@@ -3,15 +3,34 @@
 # A child pipeline is a file named pipeline-*.yml in this folder. GitHub does not allow another folder.
 # The rules that a child pipeline follows are explained in rules.yml.
 name: Pipeline
+# The name of a run by hand says which job it is. Other runs get their usual name.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} on {1}', inputs.job, github.ref_name) || '' }}
 
 on:
-  # Every new or changed pull request. A label also starts it, for the rule manual_on_pull_request.
+  # Every new or changed pull request.
   pull_request:
-    types: [opened, reopened, synchronize, labeled]
   # Every merge to main.
   push:
     branches: [main]
-  # Add workflow_dispatch here for the first job that is started by hand, and schedule for the first scheduled job.
+  # One job by hand: on GitHub, under Actions, Pipeline, Run workflow. Choose the branch and the job there.
+  # A job in this list has the rule manual, manual_on_branch or manual_on_main, with the same name.
+  workflow_dispatch:
+    inputs:
+      job:
+        description: The job to run
+        type: choice
+        required: true
+        options:
+          - All checks
+          - Specs
+          - Spec document
+          - Script tests
+          - Large files
+          - Rust format
+          - Rust lint
+          - Rust tests
+          - Review by Claude
+  # Add schedule here for the first scheduled job.
 
 permissions:
   contents: read
@@ -22,16 +41,25 @@ jobs:
     name: Rules
     uses: ./.github/workflows/rules.yml
 
-  # Checks whether a pull request can be merged.
+  # Checks whether a pull request can be merged, and main after every merge. Also runs one of its jobs by hand.
   validate:
     name: Validate
     needs: rules
     if: >-
       needs.rules.outputs.on_pull_request == 'true' ||
+      needs.rules.outputs.on_main == 'true' ||
+      needs.rules.outputs.manual != '' ||
       needs.rules.outputs.never == 'true'
+    # Reviews by Claude: only that job uses the last two permissions and the token. The other checks can only read the files.
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
     uses: ./.github/workflows/pipeline-validate.yml
     with:
       rules: ${{ toJSON(needs.rules.outputs) }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
   # Publishes what is built from the newest version of main.
   publish:
@@ -40,7 +68,7 @@ jobs:
     if: >-
       needs.rules.outputs.on_main == 'true' ||
       needs.rules.outputs.never == 'true'
-    # A child pipeline can't get more permissions than it is given here. Only this one can write to the repo.
+    # A child pipeline can't get more permissions than it is given here. Only this one can write to the files of the repo.
     permissions:
       actions: read
       contents: write

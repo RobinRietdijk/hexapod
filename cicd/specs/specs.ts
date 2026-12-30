@@ -3,9 +3,15 @@ import { posix } from 'node:path';
 import type { Pages } from './repository.ts';
 
 export const SPEC_FOLDER = 'documents/spec';
+/** The page with the checks that people do, for specs that no test can prove. */
+export const CHECKS_PATH = 'documents/project/checks.md';
+/** Folders and types of files that have no tests of the robot. A mark in them is only an example, such as in a README or the annotation itself. */
+export const PLACES_WITHOUT_TESTS = ['documents', '.claude', 'cicd/specs', 'cicd/spec-document', 'crates/spec-annotation', '*.md', '*.adoc'];
 /** The page with the table of all topics and the list of statuses. */
 export const INDEX_PATH = `${SPEC_FOLDER}/README.adoc`;
 const ALLOWED_STATUSES = ['new', 'active', 'changed', 'dropped'];
+/** The notes that only the website of the repo shows. The document leaves them out. */
+const HOST_NOTES = /^ifdef::.*?^endif::\[\]$/gms;
 const OVERVIEW_NAME = 'document-overview';
 const OVERVIEW_HEADING = `[#${OVERVIEW_NAME}]\n== Document Overview\n`;
 const OVERVIEW_SUBHEADINGS = ['=== Goal of this document', '=== Document structure'];
@@ -88,6 +94,11 @@ function firstChapter(pageText: string): string {
   return pageText.split(/^== /m)[1] ?? '';
 }
 
+/** Returns the text of a page after its first chapter. */
+function textAfterOverview(pageText: string): string {
+  return pageText.split(/^== /m).slice(2).join('== ');
+}
+
 /** Returns the rows in the table of topics on the index page. */
 function readTopics(indexText: string): Topic[] {
   const rows = indexText.matchAll(/^\| xref:([^[]+)\[(.+)\]\n\| .+\n\| `(\w+)`$/gm);
@@ -107,8 +118,8 @@ function checkSpec(spec: Spec): string[] {
 function checkStartOfPage(pageText: string): string[] {
   const messages: string[] = [];
   if (!/^= \S/.test(pageText)) messages.push('the first line must be the title of the page');
-  const textWithoutGitHubNote = pageText.replace(/^ifdef::.*?^endif::\[\]$/gms, '');
-  const [textBeforeOverview = '', textAfterOverview] = textWithoutGitHubNote.split(OVERVIEW_HEADING);
+  const textWithoutHostNotes = pageText.replace(HOST_NOTES, '');
+  const [textBeforeOverview = '', textAfterOverview] = textWithoutHostNotes.split(OVERVIEW_HEADING);
   if (textAfterOverview === undefined || /^==+ /m.test(textBeforeOverview)) {
     messages.push(`the Document Overview must be the first chapter, with the name [#${OVERVIEW_NAME}]`);
   } else if (/^(?!= |:\w+: )\S/m.test(textBeforeOverview)) {
@@ -121,28 +132,77 @@ function checkStartOfPage(pageText: string): string[] {
 /** Finds chapters without a name, and text directly under a chapter heading, which the build leaves out. */
 function checkChapters(pageText: string): string[] {
   const messages: string[] = [];
-  const chapters = pageText.matchAll(/^(.*)\n== (.+)\n\s*(.*)/gm);
-  for (const [, lineAbove = '', chapterTitle, firstLine = ''] of chapters) {
+  const chapters = pageText.matchAll(/^(.*)\n== (.+)\n(?=\s*(.*(?:\n.*)?))/gm);
+  for (const [, lineAbove = '', chapterTitle, firstLines = ''] of chapters) {
     if (!/^\[#[\w-]+\]$/.test(lineAbove)) {
       messages.push(`chapter '${chapterTitle}' has no name, such as [#name], on the line above it`);
     }
-    if (!/^(=== |\[id=)/.test(firstLine)) {
+    // A chapter can be empty, such as that of a topic without specs yet. The next lines are then the start of another chapter, or nothing.
+    if (!/^(=== |\[id=|\[#[\w-]+\]\n={2,3} |== |$)/.test(firstLines)) {
       messages.push(`text directly under chapter '${chapterTitle}' is not shown in the document`);
     }
   }
   return messages;
 }
 
-/** Finds headings of specs without their code or at the wrong level. */
+/** Finds specs with the code of another project, and headings of specs without their code or at the wrong level. */
 function checkSpecHeadings(pageText: string): string[] {
   const messages: string[] = [];
   for (const [, specCode, nextLine = ''] of pageText.matchAll(/^\[id=([^,\]]+).*\]\n(.*)/gm)) {
+    if (specCode?.startsWith('HEX.') === false) {
+      messages.push(`${specCode}: the code of a spec must start with 'HEX.', or the document does not show it as a spec`);
+    }
     if (!nextLine.startsWith(`=== ${specCode}: `)) {
       messages.push(`${specCode}: the next line must be '=== ${specCode}: Short description'`);
     }
   }
   const codesAtWrongLevel = findFirstGroups(pageText, /^(?:==|====+) (HEX\.[^:\s]+)/gm);
   return [...messages, ...codesAtWrongLevel.map(specCode => `${specCode}: the heading of a spec must start with ===`)];
+}
+
+/** Returns whether a part of the text of a spec is an item of a list. */
+function isListItem(block: string): boolean {
+  return /^\s*(?:[*-]+|\.+|\d+\.) \S|^\S.*:: ?/.test(block);
+}
+
+/** Returns the demand of a spec, the list that is a part of it when the demand ends with a colon, and the blocks below them. */
+function splitDemand(specText: string) {
+  const [demand = '', ...blocksBelow] = specText.trim().split(/\n{2,}/);
+  // The colon can be inside bold or italic text.
+  const endsWithColon = /:[*_]*$/.test(demand);
+  // The history always ends the list, because it isn't an item.
+  const listLength = endsWithColon ? blocksBelow.findIndex(block => !isListItem(block)) : 0;
+  return { demand, endsWithColon, list: blocksBelow.slice(0, listLength), description: blocksBelow.slice(listLength) };
+}
+
+/** Finds a demand on more than one line, without *must* or *must not*, or with a colon but no list, and a list of a demand without a description below it. */
+function checkDemand(specText: string): string[] {
+  const { demand, endsWithColon, list, description } = splitDemand(specText);
+  const messages: string[] = [];
+  if (demand.includes('\n')) messages.push('the demand must be on one line, with an empty line below it');
+  if (!/\*must(?: not)?\*/i.test([demand, ...list].join('\n'))) {
+    messages.push('the demand must have the word *must* or *must not*, between stars');
+  }
+  if (endsWithColon && list.length === 0) messages.push('a demand that ends with a colon must have a list below it');
+  if (list.length > 0 && description[0]?.startsWith('.History')) messages.push('there is no description below the list of the demand');
+  return messages;
+}
+
+/** Finds text after the history of a spec, and headings below its start. The document shows both in the wrong place. */
+function checkSpecContents(pageText: string): string[] {
+  const messages: string[] = [];
+  // The text of a spec ends at the next spec or chapter. A sub-chapter belongs above the first spec.
+  const specTexts = pageText.matchAll(/^=== (HEX\.[^:\s]+).*\n([\s\S]*?)(?=^\[id=|^(?:\[#.*\]\n)?== |(?![\s\S]))/gm);
+  for (const [, specCode, specText = ''] of specTexts) {
+    messages.push(...checkDemand(specText).map(message => `${specCode}: ${message}`));
+    for (const heading of findFirstGroups(specText, /^={3,} (?!HEX\.)(.+)/gm)) {
+      messages.push(`${specCode}: the heading '${heading}' below the start of a spec is shown in the wrong place. Sub-chapters go above the first spec`);
+    }
+    const textAfterHistory = specText.split(/^\.History\n\[%collapsible\]\n====\n[\s\S]*?^====$/m)[1] ?? '';
+    // The document leaves out lines that start with //, because they are comments.
+    if (/^(?!\/\/).*\S/m.test(textAfterHistory)) messages.push(`${specCode}: text after the history is shown in the wrong place`);
+  }
+  return messages;
 }
 
 /** Finds mistakes that only a page of a topic can have, such as a title that differs from the table on the index page. */
@@ -153,7 +213,11 @@ function checkTopicPage(pagePath: string, pageText: string, topics: Topic[]): st
   if (!pageText.startsWith(`= ${topic.title}\n`)) {
     messages.push(`the title must be '${topic.title}', as in the table of ${INDEX_PATH}`);
   }
-  if (!/^:goal: \S/m.test(pageText)) messages.push("no goal under the title, such as ':goal: how the robot must move'");
+  if (!/^:goal: \S/m.test(pageText)) messages.push("no goal under the title, such as ':goal: how the product must be protected'");
+  // A topic can be without specs, but not because a mistake hides them.
+  if (findSpecCodes(pageText).length === 0 && /^\.History$|\bstatus=|^=.*\bHEX\.\w+\.\d/m.test(textAfterOverview(pageText))) {
+    messages.push(`no specs found, but the page has parts of one. Compare it with the template in ${INDEX_PATH}`);
+  }
   if (findSpecCodes(firstChapter(pageText)).length > 0) {
     messages.push('a spec in the Document Overview is not shown in the document');
   }
@@ -169,6 +233,11 @@ function checkIndexPage(indexText: string, topics: Topic[]): string[] {
   for (const fileName of new Set(linkedFileNames)) {
     if (!topics.some(({ pageFileName }) => pageFileName === fileName)) {
       messages.push(`the row of ${fileName} in the table must have a title, a topic and a code`);
+    }
+  }
+  for (const fileName of new Set(linkedFileNames)) {
+    if (!/^[\w-]+\.adoc$/.test(fileName)) {
+      messages.push(`the name of ${fileName} can only have letters without accents, digits, - and _ before .adoc`);
     }
   }
   const listedStatuses = findFirstGroups(indexText, /^(\w.*?):: /gm).map(status => status.toLowerCase()).join(', ');
@@ -235,6 +304,15 @@ function checkParentCodes(pages: Pages, specs: Spec[]): Problem[] {
   });
 }
 
+/** Finds links in the text to specs that do not exist. */
+function checkSpecLinks(pages: Pages): Problem[] {
+  const existingCodes = [...pages.values()].flatMap(findSpecCodes);
+  return [...pages].flatMap(([pagePath, pageText]) => {
+    const missingCodes = findFirstGroups(pageText, /<<(HEX\.[^,>]+)/g).filter(specCode => !existingCodes.includes(specCode));
+    return missingCodes.map(missingCode => ({ pagePath, message: `link to a missing spec: ${missingCode}` }));
+  });
+}
+
 /** Returns the codes of all specs above a spec: its overarching specs, the overarching specs of those, and so on. */
 function findCodesAbove(startSpec: Spec, specs: Spec[]): Set<string> {
   const codesAbove = new Set(startSpec.parentCodes);
@@ -255,17 +333,60 @@ function checkParentLoops(specs: Spec[]): Problem[] {
   }));
 }
 
-/** Finds links on a page to a file or chapter that does not exist. */
+/** Finds links to a file or chapter that does not exist, and links and images that do not work in the built document. Links to specs are not checked. */
 export function checkLinks(pagePath: string, pageText: string, fileExists: (filePath: string) => boolean): Problem[] {
   const isWebAddress = (link: string) => /^[a-z]+:/.test(link);
   const pathFromMainFolder = (link: string) => posix.join(posix.dirname(pagePath), link);
-  const fileLinks = findFirstGroups(pageText, /(?:xref|link):([^[\s]+)\[/g).filter(link => !isWebAddress(link));
-  const brokenLinks = fileLinks.filter(link => !fileExists(pathFromMainFolder(link)));
-  const linkedChapters = findFirstGroups(pageText, /<<([^,>]+)/g);
+  const findFileLinks = (text: string) => findFirstGroups(text, /((?:xref|link):[^[\s]+)\[/g)
+    .map(link => ({ isPageLink: /^xref:.*\.adoc$/.test(link), path: link.replace(/^(?:xref|link):/, '') }))
+    .filter(({ path }) => !isWebAddress(path));
+  const isInSpecFolder = (link: string) => pathFromMainFolder(link).startsWith(`${SPEC_FOLDER}/`);
+  const brokenLinks = findFileLinks(pageText).filter(({ path }) => !fileExists(pathFromMainFolder(path)));
+  // The document is one file, so only links to the pages in it work there.
+  const linksInDocument = findFileLinks(pageText.replace(HOST_NOTES, '')).filter(({ path }) => fileExists(pathFromMainFolder(path)));
+  const deadLinks = linksInDocument.filter(({ isPageLink, path }) => !isPageLink || !isInSpecFolder(path));
+  const images = findFirstGroups(pageText, /image::?([^:[\s](?:[^[\n]*[^[\s])?)\[/g).filter(image => !isWebAddress(image));
+  const outsideImages = images.filter(image => !isInSpecFolder(image));
+  const missingImages = images.filter(image => isInSpecFolder(image) && !fileExists(pathFromMainFolder(image)));
+  const linkedChapters = findFirstGroups(pageText, /<<(?!HEX\.)([^,>]+)/g);
   const missingChapters = linkedChapters.filter(chapterName => !pageText.includes(`[#${chapterName}]\n`));
   return [
-    ...brokenLinks.map(link => ({ pagePath, message: `broken link: ${link}` })),
+    ...brokenLinks.map(({ path }) => ({ pagePath, message: `broken link: ${path}` })),
+    ...deadLinks.map(({ path }) => ({ pagePath, message: `link that does not work in the document, which needs xref: to a page with specs, or a web address: ${path}` })),
+    ...outsideImages.map(image => ({ pagePath, message: `image outside ${SPEC_FOLDER}, which the build cannot read: ${image}` })),
+    ...missingImages.map(image => ({ pagePath, message: `missing image: ${image}` })),
     ...missingChapters.map(chapterName => ({ pagePath, message: `link to a missing chapter: ${chapterName}` })),
+  ];
+}
+
+/** Returns the codes of specs right after each mark. More codes can follow each other, also on the next lines, with only symbols in between. */
+function readTestedCodes(fileText: string, testMarks: string[]): string[] {
+  const textsAfterMarks = testMarks.flatMap(testMark => fileText.split(testMark).slice(1));
+  const codeLists = textsAfterMarks.map(textAfterMark => textAfterMark.match(/^(?:\W*HEX\.\w+\.\w+)+/)?.[0] ?? '');
+  return codeLists.flatMap(codeList => findFirstGroups(codeList, /(HEX\.\w+\.\w+)/g));
+}
+
+/** Returns the codes of specs in the headings of the written checks. */
+function readCheckedCodes(checksText: string): string[] {
+  return findFirstGroups(checksText, /^(#+ .*)$/gm).flatMap(heading => findFirstGroups(heading, /(HEX\.\w+\.\w+)/g));
+}
+
+/** Finds active specs without a test or written check, and tests and checks of specs that do not exist. */
+export function checkProof(pages: Pages, checksText: string, testFiles: Pages, testMarks: string[]): Problem[] {
+  const existingCodes = [...pages.values()].flatMap(findSpecCodes);
+  const provenCodes = [
+    ...readCheckedCodes(checksText).map(specCode => ({ pagePath: CHECKS_PATH, specCode })),
+    ...[...testFiles].flatMap(([pagePath, fileText]) => readTestedCodes(fileText, testMarks).map(specCode => ({ pagePath, specCode }))),
+  ];
+  const activeSpecs = [...pages].flatMap(([pagePath, pageText]) => readSpecsOnPage(pagePath, pageText)).filter(spec => spec.status === 'active');
+  const specsWithoutProof = activeSpecs.filter(spec => !provenCodes.some(({ specCode }) => specCode === spec.code));
+  const unknownCodes = provenCodes.filter(({ specCode }) => !existingCodes.includes(specCode));
+  return [
+    ...specsWithoutProof.map(({ pagePath, code }) => ({
+      pagePath,
+      message: `${code}: is active, but has no test with a mark from cicd/specs/test-marks.ts, and no written check in ${CHECKS_PATH}`,
+    })),
+    ...unknownCodes.map(({ pagePath, specCode }) => ({ pagePath, message: `proves ${specCode}, which does not exist` })),
   ];
 }
 
@@ -284,6 +405,7 @@ export function checkSpecs(pages: Pages): Problem[] {
       ...checkStartOfPage(pageText),
       ...checkChapters(pageText),
       ...checkSpecHeadings(pageText),
+      ...checkSpecContents(pageText),
       ...(isIndexPage ? checkIndexPage(pageText, topics) : checkTopicPage(pagePath, pageText, topics)),
     ];
     return messages.map(message => ({ pagePath, message }));
@@ -293,6 +415,7 @@ export function checkSpecs(pages: Pages): Problem[] {
     ...specs.flatMap(spec => checkSpec(spec).map(message => ({ pagePath: spec.pagePath, message }))),
     ...checkSpecCodes(pages, specs),
     ...checkParentCodes(pages, specs),
+    ...checkSpecLinks(pages),
     ...checkParentLoops(specs),
     ...checkChapterNames(pages),
     ...checkOverarchingSpecs(specs),
