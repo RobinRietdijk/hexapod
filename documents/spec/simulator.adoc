@@ -44,16 +44,17 @@ No movement may exist on the real robot only. Trying a movement in the simulator
 2026-12-23:: First version
 ====
 
-[id=HEX.SIM.003,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+[id=HEX.SIM.003,status=new,revision=2026-12-31,parents="HEX.ROB.005"]
 === HEX.SIM.003: Same movement as the real robot
 
-For the same command, the simulator and the robot *must* calculate the same positions at the same moments.
+For the same command and the same sensor values, the simulator and the robot *must* calculate the same positions at the same moments.
 
 A test in the simulator is only meaningful when the real robot behaves in the same way.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Sensor values added, because the robot corrects its walk with them
 2026-12-26:: Limited to the calculated positions, because the real movement also depends on the floor and the servos
 2026-12-23:: First version
 ====
@@ -97,16 +98,17 @@ The user learns one way of control, and each part is built once.
 2026-12-26:: First version
 ====
 
-[id=HEX.SIM.007,status=new,revision=2026-12-26,parents="HEX.ROB.003, HEX.ROB.005"]
+[id=HEX.SIM.007,status=new,revision=2026-12-31,parents="HEX.ROB.003, HEX.ROB.005"]
 === HEX.SIM.007: Difference between simulator and robot
 
-The web page and the text program *must* always show in a fixed place whether they control the simulator or the real robot. The web page of the simulator *must* have another background colour.
+The web page and the text program *must* always show in a fixed place whether they control the simulator or the real robot.
 
 A command that is meant for the simulator could otherwise move the real robot.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: The background colour is now HEX.SIM.019
 2026-12-26:: First version
 ====
 
@@ -251,4 +253,17 @@ Errors in a step are often too fast to see.
 [%collapsible]
 ====
 2026-12-26:: First version
+====
+
+[id=HEX.SIM.019,status=new,revision=2026-12-31,parents="HEX.ROB.003, HEX.ROB.005"]
+=== HEX.SIM.019: Background colour of the simulator
+
+The web page of the simulator *must* have another background colour than the web page of the real robot.
+
+A colour is noticed sooner than a text.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SIM.007
 ====
