@@ -109,16 +109,17 @@ The type is chosen after the current of the robot has been measured.
 2026-12-26:: First version
 ====
 
-[id=HEX.HW.008,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+[id=HEX.HW.008,status=new,revision=2026-12-31,parents="HEX.ROB.001"]
 === HEX.HW.008: Operating time
 
 The robot *must* be usable for 1 hour on one battery, including the rests that protect the servos.
 
-With 10 minutes of walking and 5 minutes of rest, this is about 40 minutes of walking.
+With 12 minutes of use and 6 minutes of rest, the servos are on for about 40 minutes.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description adapted to the new time limits of the servos
 2026-12-26:: First version
 ====
 
