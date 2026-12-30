@@ -151,16 +151,17 @@ Releasing the control is the most natural way to end a walk.
 2026-12-26:: First version
 ====
 
-[id=HEX.CTRL.011,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+[id=HEX.CTRL.011,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
 === HEX.CTRL.011: Steering in the text program
 
-In the text program, each press of an arrow key *must* change the direction, and the robot *must* continue until the direction changes or it is stopped.
+In the text program, each press of an arrow key *must* change the direction, and the robot *must* continue until the direction changes, the user ends the walk or the robot stops.
 
-A terminal does not report that a key is released. Holding a key can therefore not be used.
+A terminal does not report that a key is released. Holding a key can therefore not be used. The commands `stand` and `lie` end a walk normally.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: The normal end of a walk added, next to a stop
 2026-12-26:: First version
 ====
 
@@ -255,16 +256,17 @@ An example is changing from a computer to a phone.
 2026-12-26:: First version
 ====
 
-[id=HEX.CTRL.019,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+[id=HEX.CTRL.019,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.CTRL.019: Confirmation of harmful actions
 
 Switching off the servos while the robot stands, and overwriting a calibration, *must* require a confirmation.
 
-Other actions have no confirmation. A confirmation that appears too often is no longer read.
+An action only has a confirmation when a spec asks for it. A confirmation that appears too often is no longer read.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description corrected, because other specs also ask for a confirmation
 2026-12-26:: First version
 ====
 
@@ -450,16 +452,17 @@ These cover the usual computers and phones.
 2026-12-26:: First version
 ====
 
-[id=HEX.CTRL.034,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+[id=HEX.CTRL.034,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
 === HEX.CTRL.034: Form of text commands
 
-A text command *must* consist of short English words without spaces, such as `walk-forward-50`. The most used commands *must* also have a version of one letter.
+A text command *must* consist of short English words without spaces, such as `walk-forward-50`.
 
 The space bar is the stop key, and has no other function in the text program.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: The commands of one letter are now HEX.CTRL.038
 2026-12-26:: First version
 ====
 
@@ -489,15 +492,55 @@ Carrying out a guess would be unexpected.
 2026-12-26:: First version
 ====
 
-[id=HEX.CTRL.037,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
-=== HEX.CTRL.037: Typing aids
+[id=HEX.CTRL.037,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
+=== HEX.CTRL.037: Repeating commands
 
-The text program *must* repeat earlier commands with the arrow-up key while the robot stands still, complete command names with the Tab key, and ignore the difference between capital and small letters.
+While the robot stands still, the text program *must* repeat earlier commands with the arrow-up key.
 
-These functions work in the same way in a normal terminal. While the robot walks, the arrow keys steer.
+This works in the same way in a normal terminal. While the robot walks, the arrow keys steer.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: The Tab key is now HEX.CTRL.039, and capital letters HEX.CTRL.040
 2026-12-26:: First version
+====
+
+[id=HEX.CTRL.038,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
+=== HEX.CTRL.038: Commands of one letter
+
+The most used text commands *must* also have a version of one letter.
+
+The list of commands shows which commands have one.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.CTRL.034
+====
+
+[id=HEX.CTRL.039,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
+=== HEX.CTRL.039: Completing commands
+
+The text program *must* complete the name of a command with the Tab key.
+
+This works in the same way in a normal terminal.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.CTRL.037
+====
+
+[id=HEX.CTRL.040,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
+=== HEX.CTRL.040: Capital letters
+
+The text program *must* ignore the difference between capital and small letters in a command.
+
+A phone often starts a line with a capital letter by itself.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.CTRL.037
 ====
