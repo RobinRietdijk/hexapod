@@ -267,3 +267,16 @@ A colour is noticed sooner than a text.
 ====
 2026-12-31:: First version. Separated from HEX.SIM.007
 ====
+
+[id=HEX.SIM.020,status=new,revision=2026-12-31,parents="HEX.ROB.005"]
+=== HEX.SIM.020: Windows and Linux
+
+The simulator *must* work on Windows and on Linux.
+
+The way in which the programs connect and the locations of the files can differ per operating system. The movements are the same.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. The connection between the programs was only described for Linux
+====
