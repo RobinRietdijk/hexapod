@@ -82,16 +82,17 @@ The boards are not made for the current of 18 servos, and would overheat.
 2026-12-26:: First version
 ====
 
-[id=HEX.HW.006,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+[id=HEX.HW.006,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.HW.006: Wire for switching off the servos
 
 The guard *must* be able to switch off the signals of both servo boards through a separate wire.
 
-This also works when the I2C connection has failed. The wire is connected to the "output enable" pin.
+This also works when the I2C connection has failed. The wire is connected to the "output enable" pin. The guard does not run while the computer is frozen, so a separate circuit covers that case.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description extended, because the wire does not cover a computer that freezes
 2026-12-26:: First version
 ====
 
@@ -147,16 +148,17 @@ The charging station is a later addition. The cable also remains useful when the
 2026-12-26:: First version
 ====
 
-[id=HEX.HW.011,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
-=== HEX.HW.011: Servos off while charging with a cable
+[id=HEX.HW.011,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.HW.011: Servos off while the charging cable is connected
 
-While the charging cable is connected, the servos *must* be off.
+While the charging cable is connected, the robot *must not* switch on its servos.
 
 The robot could otherwise trip over the cable or pull it loose.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Connecting the cable while the servos are on is now HEX.HW.040, because the robot would fall
 2026-12-26:: First version
 ====
 
@@ -522,4 +524,30 @@ A part from only one shop can make the robot impossible to repair. The volume is
 [%collapsible]
 ====
 2026-12-26:: First version
+====
+
+[id=HEX.HW.040,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.HW.040: Charging cable connected while the servos are on
+
+When the charging cable is connected while the servos are on, the robot *must* give a warning, lie down slowly and switch off its servos.
+
+The hand of the user is close to the robot at that moment. A robot that walks finishes its step first.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. The robot would fall if its servos were switched off directly
+====
+
+[id=HEX.HW.041,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.HW.041: Start of charging with a cable
+
+Charging with a cable *must* only start after the servos have been switched off.
+
+The battery is then not charged and used by the servos at the same time.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.HW.011
 ====
