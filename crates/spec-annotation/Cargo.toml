@@ -1,0 +1,12 @@
+[package]
+name = "spec-annotation"
+description = "The annotation that says which specs a test proves"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+proc-macro = true
+
+[lints]
+workspace = true
