@@ -217,16 +217,17 @@ The first movements then leave time to react when something is wrong.
 2026-12-26:: First version
 ====
 
-[id=HEX.MOVE.016,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+[id=HEX.MOVE.016,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.MOVE.016: Gentle movements
 
-Every movement *must* speed up and slow down gradually, except after a stop command.
+Every movement *must* speed up and slow down gradually, except after a stop command or an automatic stop.
 
 Sudden movements wear out the gears and can make the robot slip.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Exception extended to an automatic stop, because a fall or a blocked servo also needs a fast stop
 2026-12-26:: First version
 ====
 
