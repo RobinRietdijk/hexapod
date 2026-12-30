@@ -2,10 +2,18 @@
   "name": "cicd",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.30.1",
   "engines": { "node": ">=26" },
   "scripts": {
-    "check-specs": "tsc && node specs/check.ts",
-    "test": "tsc && node --test"
+    "check-types": "tsc && tsc --project spec-document",
+    "test": "pnpm check-types && node --test",
+    "check-specs": "pnpm check-types && node specs/check.ts",
+    "build-spec": "pnpm check-types && node spec-document/build.ts"
+  },
+  "dependencies": {
+    "@asciidoctor/core": "4.4.0",
+    "pdf-lib": "1.17.1",
+    "playwright": "1.63.0"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
