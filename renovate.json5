@@ -1,0 +1,64 @@
+// Renovate opens pull requests with updates of the pinned versions. It works after its app is installed: see cicd/README.md.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['config:recommended', ':semanticCommitsDisabled'],
+
+  // Names that follow the git skill, for work without an issue. Renovate manages every branch that starts like this.
+  branchPrefix: 'feature/renovate-',
+  commitMessageAction: 'Update',
+
+  // Normal updates: once a month, and only versions that are a week old, because mistakes and attacks are often found in the first days.
+  schedule: ['* * 1 * *'],
+  updateNotScheduled: false,
+  minimumReleaseAge: '7 days',
+  // Bring a branch up to date only when that is needed, because every time runs all checks.
+  rebaseWhen: 'conflicted',
+
+  // Leaks in packages: right away, each in its own pull request. The warnings come from osv.dev, which doesn't cover Node.js.
+  // The rules above don't apply to these pull requests.
+  // The warnings of GitHub count too. Neither of the two covers the actions.
+  vulnerabilityAlerts: { enabled: true },
+  osvVulnerabilityAlerts: true,
+
+  // Refresh the packages that other packages use. Renovate can't put this in the same pull request as the monthly updates.
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['* * 1 * *'],
+    // The new lock file has no date of its own. pnpm itself skips versions that are less than a day old.
+    minimumReleaseAge: null,
+  },
+
+  // One issue with all updates. A box in it starts an update without waiting.
+  dependencyDashboard: { enabled: true, title: 'Updates of versions' },
+
+  packageRules: [
+    {
+      description: 'All small updates share one pull request',
+      matchUpdateTypes: ['minor', 'patch', 'digest', 'pinDigest'],
+      groupName: 'monthly versions',
+    },
+    {
+      description: 'An update that can break something only waits in the issue, until the owner ticks its box',
+      matchUpdateTypes: ['major'],
+      dependencyDashboardApproval: true,
+      schedule: ['at any time'],
+    },
+    {
+      description: 'Node.js and its types always have the same main version',
+      matchPackageNames: ['node', 'actions/node-versions', '@types/node'],
+      matchUpdateTypes: ['major'],
+      groupName: 'Node.js',
+    },
+  ],
+
+  customManagers: [
+    {
+      description: 'The version of Claude Code for the reviews',
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.github/workflows/claude-review\\.yml$/'],
+      matchStrings: ['CLAUDE_VERSION: (?<currentValue>\\S+)'],
+      depNameTemplate: '@anthropic-ai/claude-code',
+      datasourceTemplate: 'npm',
+    },
+  ],
+}
