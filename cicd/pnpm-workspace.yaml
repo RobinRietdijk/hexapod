@@ -1,0 +1,5 @@
+# The settings of pnpm for the scripts in this folder. This file also keeps them apart from the packages of the project itself.
+
+# Leave the version of pnpm itself out of the lock file. With it, the file has two parts, and not every tool can read the packages in it
+# to warn about leaks. The version is in package.json, and the pipeline uses exactly that one.
+pmOnFail: ignore

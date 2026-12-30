@@ -4,7 +4,7 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { readPage, readStatuses, SPEC_FOLDER } from './read.ts';
+import { findTopicNames, readPage, readStatuses, SPEC_FOLDER } from './read.ts';
 import { renderAllSpecs, renderTopic } from './render.ts';
 import { closeBrowser, writePdf } from './pdf.ts';
 
@@ -19,8 +19,7 @@ async function writeDocument(documentName: string, webPage: string): Promise<voi
 
 const main = await readPage('README');
 // The table in README.adoc decides which topics are included, and in which order.
-const topicLinks = main.overview.subChapters.map(part => part.html).join('').matchAll(/href="([\w-]+)\.html"/g);
-const topics = await Promise.all([...topicLinks].map(link => readPage(link[1])));
+const topics = await Promise.all(findTopicNames(main).map(name => readPage(name)));
 const statuses = await readStatuses();
 
 await writeDocument('specification', await renderAllSpecs(main, topics, statuses));

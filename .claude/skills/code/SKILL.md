@@ -1,19 +1,13 @@
 ---
 name: code
-description: How code is written, commented, tested and kept up to date in this repo. Use before writing, changing or reviewing any code or script, adding or updating a dependency, or choosing a software version.
+description: How code is written, named, commented and tested in this repo, in any language. Use before writing, changing or reviewing any code or script, adding or updating a dependency, or choosing a software version.
 ---
 
 # Code in this repo
 
 The owner wants to understand the code by reading it, and is learning Rust. Readable code matters more than clever or short code.
 
-## Before writing
-
-Read the specs for the topic in `documents/spec/`. Build only what a spec asks for.
-
-The code follows the specs, never the other way round. If the code doesn't meet a spec, change the code. If a spec seems
-wrong, impossible or missing, don't change it and don't work around it. Tell the owner which spec it is, why, and what fix you
-propose. Until the owner decides, continue only with work that doesn't depend on it.
+Which code is needed, and how it is proven, follows from the specs: use the `specs` skill first.
 
 ## Readable code
 
@@ -35,63 +29,68 @@ Before the work is done, read every name again as someone who doesn't know the c
 
 ## Documentation comments
 
-Every function has one, also a private function. In Rust this is a `///` comment. In Python it is a
-docstring. Structs, enums and modules get one too (`//!` for a module).
-
-Follow the rustdoc conventions:
+Every function has one, also a private function. Classes, types and modules get one too. Use the usual form of the language.
 
 - Start with one sentence that says what the function does. Say why only when the reason isn't obvious.
 - Say what the types don't show, such as units and limits. Don't repeat the types.
-- Add `# Errors` when it returns a `Result`, and `# Panics` when it can panic.
-- Add `# Examples` when the use isn't obvious. `cargo test` runs the examples as tests.
-
-```rust
-/// Returns the average of the given values.
-///
-/// All values must have the same unit. The result has that unit too.
-///
-/// # Errors
-///
-/// Returns [`NoValues`] when the list is empty.
-fn average(values: &[f64]) -> Result<f64, NoValues> {
-```
+- Say which errors it can give.
+- Add an example when the use isn't obvious.
 
 ## Style
 
-Rust code follows the official Rust style, with no rules of our own. `rustfmt` formats it, and Clippy must give no warnings.
-Fix the cause of a warning. Silence one only when Clippy is wrong, for that one line, with the reason next to it.
+Code follows the official style of its language, with no rules of our own. A formatter formats it, and the linter must give no warnings.
+Fix the cause of a warning. Silence one only when the linter is wrong, for that one line, with the reason next to it.
 
 ## Tests
 
-Every spec needs a test or a written check (`HEX.SOFT.005`). Write the test together with the code, and put the code of the
-spec in the test.
+Write the test together with the code.
 
-- **Unit tests** cover one function or a small piece of logic. Include the limits and wrong input. They are in the same file as the code.
-- **Integration tests** cover a whole scenario, from input to result, with the parts working together. They are in the `tests/`
-  folder and use simulated hardware, never the real hardware.
-- **Structure:** keep `main.rs` small and put the logic in a library, so tests can reach it.
+- **Unit tests** cover one function or a small piece of logic. Include the limits and wrong input.
+- **Integration tests** cover a whole scenario, from input to result, with the parts working together. They use a simulation or test data,
+  never the real devices, accounts or data of a user.
+- **One thing per test:** a test covers one functionality, preferably with one check. Its name says which, so that a failure shows what is wrong.
+- **Structure:** keep the start of a program small and put the logic where tests can reach it.
 - **Bugs:** first write a test that fails because of the bug, then fix the bug.
-- **By hand:** where an automatic test isn't possible, do a written check. Write the steps and the result in the pull
-  request.
 
-Never change or remove a test only to make it pass.
+## Rust
 
-## Before the work is done
+The software of the robot is in Rust, with one package per folder in `crates/`. It follows the official Rust style: `rustfmt` formats it, and Clippy must
+give no warnings.
 
-Run all checks, and put the result in the pull request:
+- A documentation comment is a `///` comment, or `//!` for a module. Structs, enums and their fields get one too. Follow the rustdoc conventions:
+  - Add `# Errors` when the function returns a `Result`, and `# Panics` when it can panic.
+  - Add `# Examples` when the use isn't obvious. `cargo test` runs the examples as tests.
 
-```bash
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-```
+  ```rust
+  /// Returns the average of the given values.
+  ///
+  /// All values must have the same unit. The result has that unit too.
+  ///
+  /// # Errors
+  ///
+  /// Returns [`NoValues`] when the list is empty.
+  fn average(values: &[f64]) -> Result<f64, NoValues> {
+  ```
 
-Work is only done when all three pass. If one can't run, say so in the pull request.
+- Unit tests are in the same file as the code. Integration tests are in the `tests/` folder of the package, and use simulated hardware.
+- Keep `main.rs` small and put the logic in a library, so that tests can reach it.
+- Run all checks before the work is done. The pipeline runs the same ones on every pull request that changes Rust code:
+
+  ```bash
+  cargo fmt --all --check
+  cargo clippy --workspace --all-targets -- -D warnings
+  cargo test --workspace
+  ```
+
+## Python and TypeScript
+
+- The CAD and board scripts are in Python. Every function there has a docstring.
+- All other scripts are in TypeScript. Use pnpm for them, never npm.
 
 ## Versions
 
 - Use the latest LTS version of all software, or the latest stable version when there is no LTS. Look the version up, don't
   trust memory.
 - Pin every version, and commit the lock file.
-- Use pnpm for TypeScript, never npm. All packages share the lock file in the main folder.
-- Update software in its own pull request, without other changes.
+- Update software in its own pull request, without other changes. Renovate opens them for the versions it finds. How that works, and
+  what it leaves out, is in [`cicd/README.md`](../../../cicd/README.md#update-the-versions). Add a version that it can't find to `renovate.json5`.
