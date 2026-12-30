@@ -1,9 +1,18 @@
 /** Makes the web pages from the text in the AsciiDoc pages. */
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readdir, readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
 import { type Chapter, type Page, type Spec, type Statuses } from './read.ts';
 
 const BUILD_FOLDER = import.meta.dirname;
+
+/** The types of image that the logo can have, by the end of its file name. */
+const LOGO_TYPES: Record<string, string> = {
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+};
 
 /** A main chapter of a document: one chapter, or a whole topic when the document has all specs. */
 interface Part {
@@ -51,6 +60,11 @@ function overviewWithStatuses(overview: Chapter, statuses: Statuses, specs: Spec
   const title = 'Status of a spec';
   const others = overview.subChapters.filter(part => part.title !== title);
   return { ...overview, subChapters: [...others, { title, html: statusList(statuses, specs) }] };
+}
+
+/** Returns a note for a topic that has no specs yet, and nothing for other topics. */
+function noteAboutSpecs(topic: Page): string {
+  return specsIn(topic.chapters).length > 0 ? '' : '<p>No specs yet.</p>';
 }
 
 /** Returns a part that has only the given chapter. */
@@ -123,6 +137,19 @@ function partSection(part: Part, number: number, allSpecs: Spec[], specAddress: 
   </section>`;
 }
 
+/** The symbols that Asciidoctor writes as a code with a name. It writes all others as a number, such as &#8217;. */
+const SYMBOLS: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"' };
+
+/** Returns the text of a piece of HTML as a string for a stylesheet, which shows the codes of HTML as they are. */
+function toCssString(html: string): string {
+  const text = html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#(\d+);/g, (_, number) => String.fromCodePoint(Number(number)))
+    .replace(/&\w+;/g, code => SYMBOLS[code] ?? code);
+  // These symbols can end the string or the stylesheet.
+  return `"${text.replace(/[\\"<]/g, symbol => `\\${symbol.charCodeAt(0).toString(16)} `)}"`;
+}
+
 /** Reads a stylesheet and puts its fonts inside it, so that the web page is one file. */
 async function stylesheet(name: string): Promise<string> {
   let css = await readFile(join(BUILD_FOLDER, name), 'utf8');
@@ -135,7 +162,18 @@ async function stylesheet(name: string): Promise<string> {
 
 /** Returns the logo as an address that contains the image itself, so that the web page is one file. */
 async function logoAddress(): Promise<string> {
-  return `data:image/svg+xml;base64,${await readFile(join(BUILD_FOLDER, 'logo.svg'), 'base64')}`;
+  const logoFiles = (await readdir(BUILD_FOLDER)).filter(name => name.startsWith('logo.'));
+  const [logoFile = ''] = logoFiles;
+  const type = LOGO_TYPES[extname(logoFile)];
+  if (logoFiles.length !== 1 || !type) {
+    const names = Object.keys(LOGO_TYPES).map(extension => `logo${extension}`).join(', ');
+    throw new Error(`${BUILD_FOLDER} must have one logo, with one of these names: ${names}. Found: ${logoFiles.join(', ') || 'none'}`);
+  }
+  const image = await readFile(join(BUILD_FOLDER, logoFile));
+  if (image.toString('latin1', 0, 30).startsWith('version https://git-lfs')) {
+    throw new Error(`${logoFile} is not downloaded yet. Run 'git lfs pull' first.`);
+  }
+  return `data:${type};base64,${image.toString('base64')}`;
 }
 
 /** Returns the complete web page of a document. */
@@ -151,16 +189,17 @@ async function renderDocument(content: DocumentContent, allSpecs: Spec[]): Promi
 <title>${content.label}: ${content.title}</title>
 <link rel="icon" href="${logo}">
 <style>${await stylesheet('fonts.css')}</style>
+<style>${await stylesheet('colors.css')}</style>
 <style media="screen">${await stylesheet('screen.css')}</style>
 <style media="print">${await stylesheet('print.css')}
-@page { @bottom-left { content: "${content.label}: ${content.title}"; } }</style>
+@page { @bottom-left { content: ${toCssString(`${content.label}: ${content.title}`)}; } }</style>
 </head>
 <body>
 <header>
   <div>
     <p>${content.label}</p>
     <h1>${content.title}</h1>
-    <p>${specs.length} specs, last revised ${lastRevision}</p>
+    <p>${specs.length} specs${lastRevision ? `, last revised ${lastRevision}` : ''}</p>
   </div>
   <img src="${logo}" alt="">
 </header>
@@ -190,15 +229,16 @@ export async function renderAllSpecs(main: Page, topics: Page[], statuses: Statu
     ...topics.map(topic => ({
       id: topic.name,
       title: topic.title,
-      introduction: `<p class="intro">This chapter defines ${topic.goal}.</p>`,
+      introduction: `<p class="intro">This chapter defines ${topic.goal}.</p>${noteAboutSpecs(topic)}`,
       chapters: topic.chapters,
     })),
     ...main.chapters.map(partOfChapter),
   ];
   const content = { label: 'Hexapod', title: main.title, parts, specAddress: (code: string) => `#${code}` };
   const html = await renderDocument(content, allSpecs);
-  // A link to the page of a topic becomes a link to its chapter.
-  return topics.reduce((text, topic) => text.replaceAll(`href="${topic.name}.html"`, `href="#${topic.name}"`), html);
+  // A link to a page becomes a link to its chapter. The index page starts with the Document Overview.
+  const chapterOfPage = [['README', main.overview.id], ...topics.map(topic => [topic.name, topic.name])];
+  return chapterOfPage.reduce((text, [pageName, chapterId]) => text.replaceAll(`href="${pageName}.html"`, `href="#${chapterId}"`), html);
 }
 
 /** Returns the web page with the specs of one topic. Its links to other topics go to their own web page. */
@@ -207,7 +247,11 @@ export async function renderTopic(topic: Page, topics: Page[], statuses: Statuse
   const specAddress = (code: string) => (pageOf(code) === topic ? `#${code}` : `${pageOf(code)?.name}.html#${code}`);
   const overview = overviewWithStatuses(topic.overview, statuses, specsIn(topic.chapters));
   const parts = [overview, ...topic.chapters].map(partOfChapter);
+  parts[parts.length - 1].introduction = noteAboutSpecs(topic);
   const content = { label: 'Hexapod specification', title: topic.title, parts, specAddress };
   const html = await renderDocument(content, specsIn(topics.flatMap(other => other.chapters)));
-  return html.replaceAll('href="README.html"', 'href="specification.html"');
+  return html
+    .replaceAll('href="README.html"', 'href="specification.html"')
+    // A link in the text of a spec can go to a spec of another topic.
+    .replace(/href="#(HEX\.[^"]+)"/g, (_, code: string) => `href="${specAddress(code)}"`);
 }

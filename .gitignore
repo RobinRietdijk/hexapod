@@ -1,6 +1,14 @@
 out/
+node_modules/
+
+# Passwords and keys. An example without real values can be committed.
+.env
+.env.*
+!.env.example
+
+# Files that Python, Blender and Rust make
 __pycache__/
 *.pyc
 *.blend1
 .venv/
-node_modules/
+target/

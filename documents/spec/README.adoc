@@ -56,7 +56,7 @@ This document contains all specifications (specs) of the hexapod. Together, the 
 
 === Reading instructions
 
-The specs describe the finished robot. The specs that apply to an earlier version, such as the working leg, are listed in the GitHub issue for that version.
+The specs describe the finished robot. The specs that apply to an earlier version, such as the working leg, are listed in the issue for that version.
 
 Every chapter with specs starts with a table that links to them. Each spec is shown as a card, with the following parts from top to bottom:
 
@@ -82,16 +82,16 @@ Dropped:: No longer applicable. The spec remains in the document, so that its co
 | Element | Content
 
 | Code
-| `HEX.<topic>.<number>`, such as `HEX.MOVE.001`. `HEX` identifies this repository. Issues, code and tests refer to this code. A code never changes and is never reused.
+| `HEX.<topic>.<number>`, such as `HEX.MOVE.001`. `HEX` identifies this repository. Issues, tests and other work refer to this code. A code never changes and is never reused.
 
 | Short description
 | A title of a few words, in the heading next to the code.
 
 | Spec
-| One demand, in one or two sentences with *must* or *must not*. The text is testable and states what is required, not how it is built.
+| One demand, with *must* or *must not*. The text is testable and states what is required, not how it is built. It is on one line, with an empty line below it. When the text ends with a colon, the list below it is part of the demand.
 
 | Description
-| The reason for the spec, the meaning of its terms and, where useful, an example.
+| The reason for the spec, the meaning of its terms and, where useful, an example. It can link to another spec, as shown in the template. It has no headings: a sub-chapter belongs above the first spec of its chapter.
 
 | Overarching specs
 | The codes of the higher-level specs to which this spec contributes, or _None_.
@@ -103,10 +103,10 @@ Dropped:: No longer applicable. The spec remains in the document, so that its co
 | The date of the last change to the spec, written as `YYYY-MM-DD`.
 
 | History
-| One line per revision, with the change and the reason. The newest revision is at the top. Changes on the same day share one line.
+| The last part of the spec. One line per revision, with the change and the reason. The newest revision is at the top. Changes on the same day share one line.
 |===
 
-An overarching spec can only be active when all specs that link to it are active. A new spec that changes before it is built keeps the status _New_.
+An overarching spec can only be active when all specs that contribute to it are active or dropped. A new spec that changes before it is built keeps the status _New_.
 
 === Template
 
@@ -118,7 +118,7 @@ The card, the overview tables, the contents and the links between specs are gene
 
 The robot *must* ...
 
-The reason for the spec, and the meaning of its terms.
+The reason for the spec, and the meaning of its terms. See also <<HEX.TOPIC.002,another spec>>.
 
 .History
 [%collapsible]
