@@ -82,20 +82,21 @@ A result from an hour ago says less than a result from the last step.
 2026-12-26:: First version
 ====
 
-[id=HEX.HEALTH.006,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
-=== HEX.HEALTH.006: Stretching a leg
+[id=HEX.HEALTH.006,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
+=== HEX.HEALTH.006: Servo without a recent check
 
-When a servo has not been checked for 10 minutes, its state *must* become unknown, and the robot *must* check it by stretching that leg.
+When a servo has not been checked for 10 minutes, its state *must* become unknown.
 
-The robot stands on its other legs, lifts the leg and moves its servos.
+Every movement checks the servos that move. The user can also start a check, as described in HEX.HEALTH.008.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Stretching a leg by itself removed, because every movement already checks the servos and the user may be close to the robot
 2026-12-26:: First version
 ====
 
-[id=HEX.HEALTH.007,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+[id=HEX.HEALTH.007,status=dropped,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.HEALTH.007: Moments for stretching
 
 The robot *must* only stretch by itself while it stands with its servos on, nobody steers it and it has not been stopped.
@@ -105,32 +106,35 @@ A robot that lies down with its servos off does not start to move for a check. I
 .History
 [%collapsible]
 ====
+2026-12-31:: Dropped, because the robot no longer stretches a leg by itself
 2026-12-26:: First version
 ====
 
-[id=HEX.HEALTH.008,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.006"]
+[id=HEX.HEALTH.008,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.006"]
 === HEX.HEALTH.008: Check on request
 
 The user *must* be able to start a check of one leg, or of all legs one after the other.
 
-This is useful after a repair.
+The robot stands on its other legs, lifts the leg and moves its servos. This is useful after a repair.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description of the check added, which was part of HEX.HEALTH.006
 2026-12-26:: First version
 ====
 
-[id=HEX.HEALTH.009,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+[id=HEX.HEALTH.009,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.HEALTH.009: Servo that fails a check
 
-When a servo fails a check, the robot *must* put the leg down if possible, lie down slowly, and not walk until the user has confirmed the message.
+When a servo fails a check for another reason than being blocked, the robot *must* put the leg down if possible and lie down slowly.
 
-A leg that fails during a walk can make the robot fall.
+A leg that fails during a walk can make the robot fall. The specs for safety state what happens with a blocked servo.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: A blocked servo excluded, because lying down can make it worse when something is trapped. Walking again is now HEX.HEALTH.018
 2026-12-26:: First version
 ====
 
@@ -199,16 +203,17 @@ A slow or hot computer influences the movements.
 2026-12-26:: First version
 ====
 
-[id=HEX.HEALTH.015,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.HEALTH.015,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.HEALTH.015: History of statistics
 
-The robot *must* keep the statistics of the last 30 days with one value per minute, and *must* keep the totals permanently.
+The robot *must* keep the statistics of the last 30 days with one value per minute.
 
-The recent values are shown as graphs.
+These values are shown as graphs.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: The totals are now HEX.HEALTH.019
 2026-12-26:: First version
 ====
 
@@ -236,4 +241,30 @@ The list contains the screws, the cables, the play in the joints and the feet.
 [%collapsible]
 ====
 2026-12-26:: First version
+====
+
+[id=HEX.HEALTH.018,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.HEALTH.018: Walking after a failed check
+
+After a servo has failed a check, the robot *must not* walk until the user has confirmed the message.
+
+The user can then first look at the leg.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.HEALTH.009, because it also applies to a blocked servo
+====
+
+[id=HEX.HEALTH.019,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
+=== HEX.HEALTH.019: Totals of statistics
+
+The robot *must* keep the totals of its statistics permanently.
+
+Examples are the total distance and the running time of each servo.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.HEALTH.015
 ====
