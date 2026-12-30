@@ -17,16 +17,17 @@ The format of the specs is defined in xref:README.adoc[Specification].
 [#specs]
 == Specs
 
-[id=HEX.SOFT.001,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.SOFT.001,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.SOFT.001: Latest LTS version
 
-All external software *must* be the latest LTS version, or the latest stable version where there is no LTS, at most one month after its release.
+All external software *must* be the latest LTS version, or the latest stable version where there is no LTS, at most two months after its release, unless the owner holds back a large update.
 
 LTS versions receive fixes for a long period. Rust, for example, has no LTS version: only the newest stable version receives fixes.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Limit changed from one to two months, with an exception, because updates are proposed once a month and new versions first wait a week
 2026-12-26:: A maximum delay of one month added, so that the spec can be tested
 2026-12-23:: First version
 ====
@@ -103,7 +104,7 @@ The program on the robot that provides the page is in Rust.
 
 The robot *must* have four separate programs: the controller, the guard, the web program and the text program.
 
-The controller moves the robot and keeps it safe. The guard switches off the servos when the controller fails. The web program provides the web page. The programs communicate directly with each other, and do not use a toolkit such as ROS 2:
+The controller moves the robot and keeps it safe. The guard switches off the servos when the controller fails, as a second layer next to a circuit without software. The web program provides the web page. The programs communicate directly with each other, and do not use a toolkit such as ROS 2:
 
 ....
  Browser              SSH
@@ -170,16 +171,17 @@ Signals from two programs at once lead to unexpected movements. The guard only s
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.011,status=new,revision=2026-12-26,parents="HEX.ROB.003, HEX.ROB.006"]
+[id=HEX.SOFT.011,status=new,revision=2026-12-31,parents="HEX.ROB.003, HEX.ROB.006"]
 === HEX.SOFT.011: Connection of later parts
 
 Cameras, AI and other additions *must* be separate programs that use the same requests as the web program, and *must not* control the servos.
 
-An error in an addition then cannot make the robot unsafe.
+An addition that crashes then does not affect the controller.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description corrected. The requests that an addition may not use are now in HEX.SOFT.055
 2026-12-26:: First version
 ====
 
@@ -196,16 +198,17 @@ Heavy work, such as processing camera images, must not delay a movement or a sto
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.013,status=new,revision=2026-12-26,parents="HEX.ROB.001"]
+[id=HEX.SOFT.013,status=new,revision=2026-12-31,parents="HEX.ROB.001"]
 === HEX.SOFT.013: Timing of servo positions
 
-The controller *must* send new positions to all servos 50 times per second, in the same cycle. A cycle that is more than 20 milliseconds late *must* be logged as a warning.
+The controller *must* send new positions to all servos 50 times per second, in the same cycle.
 
 Irregular timing makes the movement shake.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: The warning is now HEX.SOFT.056
 2026-12-26:: First version
 ====
 
@@ -222,16 +225,17 @@ A longer delay makes steering difficult. The delay of the network is not include
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.015,status=new,revision=2026-12-26,parents="HEX.ROB.004, HEX.ROB.006"]
+[id=HEX.SOFT.015,status=new,revision=2026-12-31,parents="HEX.ROB.004, HEX.ROB.006"]
 === HEX.SOFT.015: Communication between programs
 
 The programs on the robot *must* communicate through a Unix socket.
 
-Only programs on the same computer can open this connection.
+Only programs on the same computer can open this connection. The simulator on Windows can use another local connection.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description extended with the simulator, which also works on Windows
 2026-12-26:: First version
 ====
 
@@ -341,16 +345,17 @@ Documentation that is not tested slowly becomes wrong.
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.024,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+[id=HEX.SOFT.024,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
 === HEX.SOFT.024: Connection of the web page
 
 The web page *must* use one WebSocket for control and for all live information.
 
-This connection stays open. A lost connection is therefore noticed quickly.
+This connection stays open, and also carries the sign of life of HEX.SOFT.021. A lost connection is therefore noticed quickly.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description corrected, because an open connection does not notice by itself that the other side is gone
 2026-12-26:: First version
 ====
 
@@ -367,16 +372,17 @@ Movements require the sign of life of an open connection.
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.026,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.SOFT.026,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.SOFT.026: Description of the robot
 
-All sizes, joints, limits, servo types and servo outputs of the robot *must* be in one file that the controller and the simulator both use.
+The standard values of all sizes, joints, limits, servo types and servo outputs of the robot *must* be in one file that the controller and the simulator both use.
 
 An automatic check compares the file with the CAD files. Different sizes in different places would make every position wrong.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Limited to the standard values, because the user can replace them as described in HEX.SOFT.057
 2026-12-26:: First version
 ====
 
@@ -445,16 +451,17 @@ TOML is plain text with names, values and comments.
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.032,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.SOFT.032,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.SOFT.032: Location of files
 
-Settings *must* be in `/etc/hexapod`, logs in `/var/log/hexapod`, and all other data in `/var/lib/hexapod`.
+On the robot, settings *must* be in `/etc/hexapod`, the file that describes the robot in `/usr/share/hexapod`, logs in `/var/log/hexapod`, and all other data in `/var/lib/hexapod`.
 
 These are the usual locations on Linux. The other data consists of the calibration, the statistics and the fixed movements.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Location of the file that describes the robot added, and limited to the robot because the simulator also works on Windows
 2026-12-26:: First version
 ====
 
@@ -471,42 +478,45 @@ A new version of a file is complete before it replaces the old one.
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.034,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
-=== HEX.SOFT.034: Older files
+[id=HEX.SOFT.034,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
+=== HEX.SOFT.034: Number of the file format
 
-Every file *must* contain the number of its format. The software *must* convert an older format by itself, and keep a copy of the old file.
+The files with the settings, the calibration, the description of the robot, the statistics and the fixed movements *must* contain the number of their format.
 
-An update then does not require a new calibration.
+The software then recognises a file from an older version.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Limited to the files that the software reads back, because a log only has lines in a fixed form. Converting is now HEX.SOFT.058, and the copy HEX.SOFT.059
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.035,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.SOFT.035,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.SOFT.035: Backup
 
 The user *must* be able to download the settings, calibration and fixed movements as one file, and to restore them from that file.
 
-Memory cards can fail without a warning.
+Memory cards can fail without a warning. The file that describes the robot is part of the software, and the changes of the user are in the settings.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description extended with the file that describes the robot
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.036,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.SOFT.036,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.SOFT.036: Own settings
 
-The settings file *must* only contain the values that differ from the standard values. An unknown name in the file *must* be reported as an error.
+The settings file *must* only contain the values that differ from the standard values.
 
-A spelling mistake would otherwise be ignored without a message.
+The file then shows at a glance what the user has changed.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Unknown names are now HEX.SOFT.060
 2026-12-26:: First version
 ====
 
@@ -601,16 +611,17 @@ The user follows the steps by hand, and learns how the system is built up.
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.044,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.006"]
+[id=HEX.SOFT.044,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.006"]
 === HEX.SOFT.044: Updates by the user
 
-The user *must* be able to install a new version with one button on the web page. The robot *must not* install a new version of its own software by itself.
+The user *must* be able to install a new version with one button on the web page.
 
 GitHub builds the versions.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Updating by itself is now HEX.SOFT.061
 2026-12-26:: First version
 ====
 
@@ -627,29 +638,31 @@ A version with an error then does not reach the robot.
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.046,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+[id=HEX.SOFT.046,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
 === HEX.SOFT.046: Verification of a download
 
 The robot *must* compare the checksum of a downloaded version with the published one, and refuse a file that differs.
 
-A download can be damaged or replaced.
+A file can be damaged during the download. A checksum does not protect against a file that was replaced on purpose, because the checksum can be replaced as well.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description corrected, because a checksum does not protect against a file that was replaced on purpose
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.047,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+[id=HEX.SOFT.047,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.SOFT.047: No update during use
 
-An update *must* be refused while the servos are on.
+An update, a return to the previous version and restoring a backup *must* be refused while the servos are on.
 
-The program that holds the robot upright is replaced during an update.
+The program that holds the robot upright, or its files, are replaced at that moment.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Extended to a return to the previous version and to restoring a backup, because these also replace what the controller uses
 2026-12-26:: First version
 ====
 
@@ -679,30 +692,31 @@ The web page, and with it the button for the previous version, may not be availa
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.050,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+[id=HEX.SOFT.050,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
 === HEX.SOFT.050: Security updates of the system
 
-Security updates of the operating system *must* be installed automatically, and *must not* restart the computer of the robot.
+Security updates of the operating system *must* be installed automatically, and *must not* restart the computer or a program of the robot.
 
 The user chooses the moment of a restart.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Extended to the programs of the robot, because an update can also restart a single program
 2026-12-26:: First version
 ====
 
 [id=HEX.SOFT.051,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
-=== HEX.SOFT.051: Servos after a crash of the controller
+=== HEX.SOFT.051: Servos after a failure of the controller
 
-After a crash of the controller, the servos *must* stay off until the user gives the start command.
+After the guard or the circuit for a frozen computer has switched off the servos, they *must* stay off until the user gives the start command.
 
-The guard switches off the servos when the controller crashes. The robot would otherwise move at an unexpected moment.
+A controller that hangs for a moment and then continues could otherwise make the legs jump, after the robot has sunk to the floor. The circuit therefore stays off when the pulse of the controller returns.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: First version. Separated from HEX.SOFT.009
+2026-12-31:: First version. Separated from HEX.SOFT.009, and extended to a controller that hangs and then continues
 ====
 
 [id=HEX.SOFT.052,status=new,revision=2026-12-31,parents="HEX.ROB.003, HEX.ROB.006"]
@@ -742,4 +756,121 @@ This leaves time to stop within the 3 seconds that apply to a lost connection.
 [%collapsible]
 ====
 2026-12-31:: First version. Separated from HEX.SOFT.021
+====
+
+[id=HEX.SOFT.055,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.SOFT.055: Requests that additions may not use
+
+An addition, such as an AI, *must not* be able to switch off the servos while the robot stands, to calibrate or to change settings.
+
+An error in an addition then cannot make the robot unsafe. An addition can always stop the robot.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Switching off the servos would make a standing robot fall
+====
+
+[id=HEX.SOFT.056,status=new,revision=2026-12-31,parents="HEX.ROB.001, HEX.ROB.006"]
+=== HEX.SOFT.056: Warning for a late cycle
+
+A cycle of servo positions that is more than 5 milliseconds late *must* be logged as a warning.
+
+One cycle takes 20 milliseconds. The limit of 5 milliseconds is an estimate, and is verified by measuring the delays on the robot.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SOFT.013, with 5 instead of 20 milliseconds, because a shorter delay also makes the movement shake
+====
+
+[id=HEX.SOFT.057,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
+=== HEX.SOFT.057: Own values instead of standard values
+
+When the settings file contains a value of the robot, the controller and the simulator *must* both use it instead of the standard value.
+
+A changed size then applies everywhere. The safety limits still apply.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. It was not stated which value applies when the user changes a size or a limit
+====
+
+[id=HEX.SOFT.058,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
+=== HEX.SOFT.058: Conversion of older files
+
+The software *must* convert a file with an older format by itself.
+
+An update then does not require a new calibration.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SOFT.034
+====
+
+[id=HEX.SOFT.059,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
+=== HEX.SOFT.059: Copy before a conversion
+
+Before the software converts a file, it *must* keep a copy of the old file.
+
+The old file is needed when the conversion fails or the previous version returns.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SOFT.034
+====
+
+[id=HEX.SOFT.060,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
+=== HEX.SOFT.060: Unknown name in the settings
+
+An unknown name in the settings file *must* be reported as an error.
+
+A spelling mistake would otherwise be ignored without a message.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SOFT.036
+====
+
+[id=HEX.SOFT.061,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.SOFT.061: No update by itself
+
+The robot *must not* install a new version of its own software by itself.
+
+The user decides when the behaviour of the robot can change.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SOFT.044
+====
+
+[id=HEX.SOFT.062,status=new,revision=2026-12-31,parents="HEX.ROB.003, HEX.ROB.006"]
+=== HEX.SOFT.062: Files of the previous version
+
+When the robot returns to the previous version, the settings, the calibration and its other files from just before the update *must* return as well.
+
+This applies to a return by the user and to a return after a failed update. The logs are not replaced.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. The previous version cannot read files in a newer format, and the robot would refuse to move
+====
+
+[id=HEX.SOFT.063,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
+=== HEX.SOFT.063: Warning before a return
+
+Before the user returns to the previous version, the robot *must* show that the changes made after the update are lost.
+
+An example is a new calibration of a servo.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Changes made after the update are lost
 ====
