@@ -7,4 +7,4 @@
  *     '@Spec('               finds @Spec("HEX.SEC.001")
  *     '@pytest.mark.spec('   finds @pytest.mark.spec("HEX.SEC.001", "HEX.SEC.002")
  */
-export const TEST_MARKS: string[] = [];
+export const TEST_MARKS: string[] = ['#[spec('];
