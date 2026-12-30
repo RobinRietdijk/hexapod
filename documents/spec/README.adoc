@@ -52,7 +52,7 @@ Together, the specs define what the finished robot must do. They are the source 
 | `SEC`
 
 | xref:software.adoc[Software]
-| Versions, operating system and programming language
+| Programs, communication, files, versions and updates
 | `SOFT`
 
 | xref:logging.adoc[Messages and logs]
