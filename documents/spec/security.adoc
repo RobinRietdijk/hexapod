@@ -200,16 +200,17 @@ This is needed when the robot gets another owner. The command requires a confirm
 2026-12-26:: First version
 ====
 
-[id=HEX.SEC.015,status=new,revision=2026-12-26,parents="HEX.ROB.004, HEX.ROB.003"]
-=== HEX.SEC.015: Access for others in the house
+[id=HEX.SEC.015,status=new,revision=2026-12-31,parents="HEX.ROB.004, HEX.ROB.003"]
+=== HEX.SEC.015: Emergency button for everyone
 
-Everyone in the house *must* be able to use the emergency button. Only a person with the password *must* be able to control the robot.
+Everyone in the house *must* be able to use the emergency button.
 
 The instructions state that the robot is not a toy for children to use alone.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Control of the robot is now HEX.SEC.019
 2026-12-26:: First version
 ====
 
@@ -250,4 +251,17 @@ The robot remains usable when the internet or an external service is unavailable
 [%collapsible]
 ====
 2026-12-26:: First version
+====
+
+[id=HEX.SEC.019,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.019: Control for authorised people only
+
+Only a person with the password of the web page or an authorised SSH key *must* be able to control the robot.
+
+The password gives access to the web page, and the key to the text program.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SEC.015, with the SSH key added, because the text program does not use the password
 ====
