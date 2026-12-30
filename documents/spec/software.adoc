@@ -1,5 +1,5 @@
 = Software
-:goal: the requirements for the software of the robot: the simulator and the controller
+:goal: the requirements for the software: the programs, how they communicate, their files, versions and updates
 
 [#document-overview]
 == Document Overview
@@ -98,12 +98,12 @@ The program on the robot that provides the page is in Rust.
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.007,status=new,revision=2026-12-26,parents="HEX.ROB.003, HEX.ROB.006"]
+[id=HEX.SOFT.007,status=new,revision=2026-12-31,parents="HEX.ROB.003, HEX.ROB.006"]
 === HEX.SOFT.007: Programs on the robot
 
 The robot *must* have four separate programs: the controller, the guard, the web program and the text program.
 
-The controller moves the robot and keeps it safe. The guard takes over when the controller fails. The web program provides the web page. The programs communicate directly with each other, and do not use a toolkit such as ROS 2:
+The controller moves the robot and keeps it safe. The guard switches off the servos when the controller fails. The web program provides the web page. The programs communicate directly with each other, and do not use a toolkit such as ROS 2:
 
 ....
  Browser              SSH
@@ -125,6 +125,7 @@ Web program      Text program
 .History
 [%collapsible]
 ====
+2026-12-31:: Description of the guard corrected, because it only switches off the servos
 2026-12-26:: First version
 ====
 
@@ -141,29 +142,31 @@ The web page is then available without logging in to the computer of the robot.
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.009,status=new,revision=2026-12-26,parents="HEX.ROB.003, HEX.ROB.006"]
+[id=HEX.SOFT.009,status=new,revision=2026-12-31,parents="HEX.ROB.003, HEX.ROB.006"]
 === HEX.SOFT.009: Restart after a crash
 
-A program that crashes *must* restart by itself with the servos off. After 3 crashes within 10 minutes, it *must* stay off and the robot *must* show the problem.
+A program of the robot that crashes *must* restart by itself.
 
-Endless restarts hide a problem and fill the logs.
+The robot then remains usable without logging in to its computer.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Split per demand. The servos are now HEX.SOFT.051 and HEX.SOFT.052, and repeated crashes HEX.SOFT.053
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.010,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+[id=HEX.SOFT.010,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.SOFT.010: One program controls the servos
 
-Only the controller *must* send positions to the servos. The guard *must* only take over when the controller no longer responds.
+Only the controller *must* send positions to the servos.
 
-Signals from two programs at once lead to unexpected movements.
+Signals from two programs at once lead to unexpected movements. The guard only switches the servos off.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: The guard no longer moves the servos
 2026-12-26:: First version
 ====
 
@@ -245,16 +248,17 @@ This is readable, and every programming language supports it.
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.017,status=new,revision=2026-12-26,parents="HEX.ROB.006, HEX.ROB.002"]
+[id=HEX.SOFT.017,status=new,revision=2026-12-31,parents="HEX.ROB.006, HEX.ROB.002"]
 === HEX.SOFT.017: One set of requests
 
-The web program and the text program *must* use the same requests: start, stop, lie, stand, walk, body, foot, joint, play, check, release, calibrate, settings, status and take-control.
+The web program and the text program *must* use the same requests.
 
-A function is then built once, and works in the same way everywhere. The request "release" switches off the servos.
+A function is then built once, and works in the same way everywhere.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: List of requests moved to the documentation of HEX.SOFT.023, because a list in a spec is soon incomplete
 2026-12-26:: First version
 ====
 
@@ -297,16 +301,17 @@ Every program may send a stop, also when it is not in control.
 2026-12-26:: First version
 ====
 
-[id=HEX.SOFT.021,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+[id=HEX.SOFT.021,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.SOFT.021: Sign of life
 
-The program in control *must* send a sign of life every 0.5 seconds. The robot *must* stop when it receives none for 2 seconds.
+The device of the user or the autonomous program that is in control *must* send a sign of life every 0.5 seconds.
 
-This leaves time to stop within the 3 seconds that apply to a lost connection.
+The web program and the text program do not send it on behalf of the device, because they run on the robot. Over SSH, the terminal on the device answers a question that the text program sends.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: The sign of life comes from the device of the user, because the text program runs on the robot and continues without the user. The stop is now HEX.SOFT.054
 2026-12-26:: First version
 ====
 
@@ -685,4 +690,56 @@ The user chooses the moment of a restart.
 [%collapsible]
 ====
 2026-12-26:: First version
+====
+
+[id=HEX.SOFT.051,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.SOFT.051: Servos after a crash of the controller
+
+After a crash of the controller, the servos *must* stay off until the user gives the start command.
+
+The guard switches off the servos when the controller crashes. The robot would otherwise move at an unexpected moment.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SOFT.009
+====
+
+[id=HEX.SOFT.052,status=new,revision=2026-12-31,parents="HEX.ROB.003, HEX.ROB.006"]
+=== HEX.SOFT.052: Crash of another program
+
+A crash of another program than the controller *must not* switch off the servos.
+
+The robot would fall without a reason. When the user steers through the program that crashes, the robot stops because the sign of life is missing.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. HEX.SOFT.009 switched off the servos after a crash of any program
+====
+
+[id=HEX.SOFT.053,status=new,revision=2026-12-31,parents="HEX.ROB.003, HEX.ROB.006"]
+=== HEX.SOFT.053: Repeated crashes
+
+After 3 crashes within 10 minutes, a program *must* stay off, and the robot *must* show the problem.
+
+Endless restarts hide a problem and fill the logs.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SOFT.009
+====
+
+[id=HEX.SOFT.054,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.SOFT.054: Stop without a sign of life
+
+The robot *must* stop when it receives no sign of life for 2 seconds from the device or the program that is in control.
+
+This leaves time to stop within the 3 seconds that apply to a lost connection.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SOFT.021
 ====
