@@ -45,6 +45,17 @@ Every spec needs a test or a written check before it can be *Active*.
 
 ### How tests name specs
 
+Tests in Rust name the specs with the annotation `#[spec(...)]`, above or below `#[test]`. To use it, add `spec-annotation` to the `dev-dependencies` of the
+package. It stops the build when a code is written wrongly.
+
+```rust
+#[spec("HEX.SAFE.002", "HEX.CTRL.003")]
+#[test]
+fn the_robot_stops_when_the_stop_key_is_pressed() {
+```
+
+The check skips the package `spec-annotation` itself, because its tests use codes that don't exist.
+
 This differs per project, because it depends on the language and the test tool. The chosen form is in `cicd/specs/test-marks.ts`. When that
 list is empty, or a part in another language gets its first tests, agree on it with the owner before writing them:
 
