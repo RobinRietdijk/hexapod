@@ -1,7 +1,7 @@
 """
 Hexapod leg (one of six), parametric, for 3x MG996R. Builds every printable part, checks it and exports STL.
 
-Run (bpy module, `pip install bpy`):
+Run (bpy module, `pip install -r cad/requirements.txt`):
     python3 build_leg.py <output_dir> [--no-render]
 or  blender -b -P build_leg.py -- <output_dir>
 
@@ -75,7 +75,7 @@ PLATE_I  = BRG_W + 0.6     # idler plate: bearing + retaining lip
 ARM_GAP, ARM_T, BOSS_T, FRAME_T, CLR = 1.0, 4.0, 0.5, 6.0, 0.45   # 4 mm tray: room for the idler nut
 CHAMFER  = 1.0
 
-COXA_LEN, FEMUR_LEN, TIBIA_LEN = 77.5, 95.0, 225.0
+COXA_LEN, FEMUR_LEN = 77.5, 95.0
 WEB      = (31.5, 35.5)        # short yokes: the held servo has its shaft at the outer end of its pod
 WEB_COXA = WEB                 # the coxa servo now sits in a pod in the shoulder module
 
@@ -143,11 +143,13 @@ SOLVER = "MANIFOLD" if "MANIFOLD" in _enum else "EXACT"
 
 
 def link_ob(ob):
+    """Adds an object to the scene and returns it."""
     bpy.context.scene.collection.objects.link(ob)
     return ob
 
 
 def mesh_obj(name, bm):
+    """Turns a bmesh into an object in the scene. The bmesh is freed."""
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -155,6 +157,7 @@ def mesh_obj(name, bm):
 
 
 def hull(name, pts):
+    """Returns the smallest convex shape around the points."""
     bm = bmesh.new()
     for p in pts:
         bm.verts.new(Vector(p))
@@ -168,10 +171,12 @@ def hull(name, pts):
 
 
 def box(name, x, y, z):
+    """Returns a box. Each range is a pair with the lowest and highest value."""
     return hull(name, [(a, b, c) for a in x for b in y for c in z])
 
 
 def circle(axis, c, r, a, seg=SEG, rot=0.0):
+    """Returns seg points on a circle around an axis, at position a on that axis. rot turns the points, in radians."""
     pts = []
     for i in range(seg):
         t = 2 * math.pi * i / seg + rot
@@ -191,10 +196,12 @@ def dcircle(axis, r, a, flat, seg=64):
 
 
 def cyl(name, axis, c, r, a0, a1, seg=SEG, rot=0.0):
+    """Returns a cylinder along an axis, from a0 to a1. A small seg gives a prism, such as 6 for a hexagon."""
     return hull(name, circle(axis, c, r, a0, seg, rot) + circle(axis, c, r, a1, seg, rot))
 
 
 def apply_mods(ob):
+    """Replaces the mesh of an object with the result of its modifiers."""
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
     old = ob.data
@@ -204,6 +211,7 @@ def apply_mods(ob):
 
 
 def boolean(target, tools, op):
+    """Combines the target with each tool. op is UNION, DIFFERENCE or INTERSECT. The tools are removed."""
     for t in tools:
         m = target.modifiers.new("b", "BOOLEAN")
         m.operation, m.object, m.solver = op, t, SOLVER
@@ -213,11 +221,13 @@ def boolean(target, tools, op):
 
 
 def union(name, objs):
+    """Joins all objects into the first one, which gets the name."""
     objs[0].name = name
     return boolean(objs[0], objs[1:], "UNION")
 
 
 def bevel(ob, w=CHAMFER, seg=1, angle=35):
+    """Cuts the edges that are sharper than the angle, in degrees, over a width of w."""
     m = ob.modifiers.new("bev", "BEVEL")
     m.width, m.segments, m.limit_method = w, seg, "ANGLE"
     m.angle_limit = math.radians(angle)
@@ -227,12 +237,14 @@ def bevel(ob, w=CHAMFER, seg=1, angle=35):
 
 
 def move(objs, v):
+    """Moves the mesh of one object or a list of objects by the vector v."""
     for o in (objs if isinstance(objs, list) else [objs]):
         o.data.transform(Matrix.Translation(Vector(v)))
     return objs
 
 
 def P(axis, x, a, w):
+    """Returns a point in a plane across the joint axis: x along the leg, a along the axis, w across both."""
     return (x, a, w) if axis == "Y" else (x, w, a)
 
 
@@ -252,6 +264,7 @@ LOBE_R, CAP_R, CAP_T = 15.5, 13.0, 2.5
 
 
 def yoke(axis, web, hw):
+    """Returns the loose parts of a U-bracket: two plates, the web between them, and a cap over the horn and the bearing."""
     parts = []
     for i, (a0, a1) in enumerate((A_HORN, A_IDLER)):
         pts = []
@@ -273,6 +286,7 @@ def yoke(axis, web, hw):
 
 
 def yoke_cuts(axis, web, hw):
+    """Returns the shapes to cut from a U-bracket: the horn bolts, the bearing seat and the ring in each cap."""
     c = [cyl("hc", axis, (0, 0, 0), 4.5, A_HORN[0] - 1, A_HORN[1] + CAP_T + 1)]
     for k in range(4):
         t = math.radians(45 + 90 * k)
@@ -339,6 +353,7 @@ COVER_BOSS_R = 3.6
 
 
 def build_cover():
+    """Builds the cover over a servo. The bolts of the servo tabs also hold the cover."""
     outer = capped("servo_cover", CR_X0, CR_X1, A_FRAME[1] + 0.1, COVER_TOP)
     bevel(outer)
     inner = box("ci", (CR_X0 + 1.6, CR_X1 - 1.6), (A_FRAME[1] - 1, COVER_TOP - 1.6), (-HALF_W + 2.0, HALF_W - 2.0))
@@ -359,6 +374,7 @@ def build_cover():
 
 
 def build_root(name):
+    """Builds the top of the tibia: a U-bracket that tapers to a socket for the tibia link."""
     sol = yoke("Y", WEB, HALF_W)
     # taper from the full-width web down to the tibia's own profile at the mouth
     w, zt, zb, ct, cb = T_HALF + 0.6, RAIL_TOP + 0.6, T_ZB_KNEE - 0.6, 2.6, 5.6
@@ -383,6 +399,7 @@ def build_root(name):
 
 
 def build_coxa():
+    """Builds the coxa: a U-bracket on the coxa servo, joined to the pod of the femur servo."""
     sol = yoke("Z", WEB_COXA, HALF_W)
     x_cr = COXA_LEN + CR_X0
     pts = [(WEB_COXA[0], y, z) for y in (-HALF_W, HALF_W) for z in (A_IDLER[0], A_HORN[1])]
@@ -402,6 +419,7 @@ def build_coxa():
 
 # ------------------------------------------------------------------ swept shapes (curved links, feet)
 def superellipse(a, b, n, N=48, zc=0.0):
+    """Returns N points on an ellipse with half sizes a and b. A higher n makes it more like a rectangle."""
     pts = []
     for i in range(N):
         t = 2 * math.pi * i / N
@@ -414,10 +432,12 @@ class Path:
     """straight s0, arc of radius R over angle th bending towards -Z, then straight. Plane XZ."""
 
     def __init__(self, s0, R, th):
+        """Stores the length of the straight start, the radius, and the angle in radians."""
         self.s0, self.R, self.th = s0, R, th
         self.s1 = s0 + R * th
 
     def frame(self, s):
+        """Returns the position, the direction and the upward direction at distance s."""
         if s <= self.s0 or self.th == 0:
             p, u = Vector((s, 0, 0)), 0.0
         elif s <= self.s1:
@@ -432,6 +452,7 @@ class Path:
         return p, t, n
 
     def matrix(self, s):
+        """Returns the matrix that places a shape at distance s."""
         p, t, n = self.frame(s)
         M = Matrix.Identity(4)
         for i in range(3):
@@ -443,6 +464,7 @@ class PiecePath(Path):
     """chain of ('line', length) and ('arc', radius, angle_rad) pieces, arcs bend towards -Z"""
 
     def __init__(self, pieces):
+        """Works out where each piece starts, and where the last one ends."""
         self.pieces = []
         p, u, s = Vector((0, 0, 0)), 0.0, 0.0
         for pc in pieces:
@@ -460,6 +482,7 @@ class PiecePath(Path):
         self.end = (p, u)
 
     def frame(self, s):
+        """Returns the position, the direction and the upward direction at distance s."""
         if s < 0:
             s0, L, pc, p0, u = self.pieces[0]
             p = p0 + s * Vector((math.cos(u), 0, -math.sin(u)))
@@ -501,17 +524,20 @@ def sweep(name, path, stations):
 
 
 def samples(a, b, step=1.5):
+    """Returns evenly spaced values from a to b, at most step apart."""
     n = max(2, int(math.ceil((b - a) / step)) + 1)
     return [a + (b - a) * i / (n - 1) for i in range(n)]
 
 
 def box_at(name, M, x, y, z):
+    """Returns a box that is placed with the matrix M."""
     o = box(name, x, y, z)
     o.data.transform(M)
     return o
 
 
 def cyl_y_at(name, M, r, y0, y1, seg=24, rot=0.0):
+    """Returns a cylinder along Y that is placed with the matrix M."""
     o = cyl(name, "Y", (0, 0, 0), r, y0, y1, seg, rot)
     o.data.transform(M)
     return o
@@ -530,11 +556,13 @@ PLATE_TOP = 8.5
 
 
 def _smooth(x):
+    """Goes smoothly from 0 to 1 while x goes from 0 to 1."""
     x = max(0.0, min(1.0, x))
     return x * x * (3 - 2 * x)
 
 
 def core_param(s, L):
+    """Returns the half width, top, bottom and corner sizes of the tibia link, at distance s along its length L."""
     d = min(s, L - s)
     f = _smooth((d - T_END) / T_TR)
     zb_mid = T_ZB_KNEE + (T_ZB_FOOT - T_ZB_KNEE) * max(0.0, min(1.0, s / L))
@@ -547,11 +575,13 @@ def core_param(s, L):
 
 
 def core_sec(s, L):
+    """Returns the outline of the tibia link at distance s along its length L."""
     w, zt, zb, ct, cb = core_param(s, L)
     return [(-w, zt - ct), (-w + ct, zt), (w - ct, zt), (w, zt - ct), (w, zb + cb), (w - cb, zb), (-w + cb, zb), (-w, zb + cb)][::-1]
 
 
 def plate_stations(L, side):
+    """Returns the outlines of an armour plate along the tibia link. side is 1 or -1."""
     sa, sb = T_END + T_TR, L - T_END - T_TR
     st = []
     for s in samples(sa, sb, 1.0):
@@ -568,6 +598,7 @@ def plate_stations(L, side):
 
 
 def strip_stations(L, side):
+    """Returns the outlines of the raised strip on an armour plate. side is 1 or -1."""
     sa, sb = T_END + T_TR + 14.0, L - T_END - T_TR - 14.0
     st = []
     for s in samples(sa, sb, 1.0):
@@ -582,6 +613,7 @@ def strip_stations(L, side):
 
 
 def armor_screw_s(L):
+    """Returns the two distances along the tibia link at which pins hold the armour plates."""
     sa, sb = T_END + T_TR, L - T_END - T_TR
     return (sa + 22.0, sb - 22.0)
 
@@ -594,6 +626,7 @@ PIN_HEAD_AF, PIN_HEAD_T = 6.5, 1.6
 
 
 def build_tibia_link(name, path):
+    """Builds the long part of the tibia, with its rail and the holes for bolts and armour pins."""
     L = path.length
     body = sweep(name, path, [(s, core_sec(s, L)) for s in samples(0, L, 1.0)])
     neck = sweep("neck", path, [(s, NECK_SEC) for s in samples(0.6, L - 0.6, 1.2)])
@@ -635,6 +668,7 @@ def build_pin():
 
 
 def build_armor(name, path, side):
+    """Builds one armour plate, with its strip, groove, pin holes and vents. side is 1 or -1."""
     L = path.length
     ob = sweep(name, path, plate_stations(L, side))
     strip = sweep("strip", path, strip_stations(L, side))
@@ -665,6 +699,7 @@ def build_armor(name, path, side):
 
 # ------------------------------------------------------------------ one-piece armoured femur
 def build_femur():
+    """Builds the femur: a U-bracket on the femur servo, joined to the pod of the tibia servo."""
     K = FEMUR_LEN
     sol = yoke("Y", WEB, HALF_W)
     x_pod = K + CR_X0
@@ -693,12 +728,14 @@ N_SEC = 8
 
 
 def spike_r(x):
+    """Returns the radius of the spike foot at distance x from its socket."""
     if x <= SPIKE_X0:
         return 8.0
     return 0.7 + 7.3 * ((SPIKE_TIP - x) / (SPIKE_TIP - SPIKE_X0)) ** 1.35
 
 
 def foot_outer_stations(kind):
+    """Returns the outlines of a foot along its length. kind is spike or pad."""
     st = [(0.0, superellipse(11.5, 13.5, 4, N_SEC)), (FOOT_SOCK_END - 2, superellipse(11.5, 13.5, 4, N_SEC))]
     if kind == "spike":
         st += [(FOOT_SOCK_END + 3, superellipse(10.2, 11.5, 3.2, N_SEC)),
@@ -718,6 +755,7 @@ def foot_outer_stations(kind):
 
 
 def build_foot(name, kind):
+    """Builds a foot with a socket for the tibia link. kind is spike or pad."""
     ob = sweep(name, FOOT_PATH, foot_outer_stations(kind))
     cuts = socket_cuts(0.0, -1)
     if kind == "spike":
@@ -752,16 +790,18 @@ BOARD_J4 = (15.0, 6.0)                           # header centre on the board (x
 FLANGE_T, FLANGE_HW = 3.0, CART_HW + 8.0
 DT_BASE, DT_TIP, DT_D = 5.0, 7.0, 4.0            # dovetail half-heights and depth on both sides
 SLIDE_CLR = 0.3                                  # clearance in the body slot
-BOARD_W, BOARD_H, BOARD_T = 30.0, 20.0, 1.6      # perfboard, stands upright in card guides
+BOARD_W, BOARD_H, BOARD_T = 30.0, 20.0, 1.6      # leg board, stands upright in card guides
 M_JC = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))   # pod frame -> coxa frame
 
 
 def cart_x():
+    """Returns the back of the shoulder, and the back and front of its flange, along X."""
     x1 = CR_X0                       # front face of the flange (leg side)
     return x1 - FLANGE_T - CART_L, x1 - FLANGE_T, x1
 
 
 def dovetail(name, side, grow=0.0, x=(0, 1)):
+    """Returns the dovetail on one side of the shoulder. grow makes it larger, for the slot around it."""
     y0 = side * (CART_HW - 1.0)
     y1 = side * (CART_HW + DT_D + grow)
     pts = [(xx, y, z) for xx in x for (y, z) in ((y0, -DT_BASE - grow), (y0, DT_BASE + grow), (y1, -DT_TIP - grow), (y1, DT_TIP + grow))]
@@ -769,6 +809,7 @@ def dovetail(name, side, grow=0.0, x=(0, 1)):
 
 
 def build_shoulder():
+    """Builds the shoulder: the pod of the coxa servo, the bay of the leg board, and the dovetails into the body."""
     x0, xf, x1 = cart_x()
     psol, pcuts = pod()
     for o in psol + pcuts:
@@ -852,6 +893,7 @@ M_SC = Matrix(((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, -OFF), (0, 0, 0, 1)))
 
 
 def servo(name, M):
+    """Returns a model of the MG996R and one of its horn, placed with the matrix M. They are only for checks and pictures."""
     parts = [box(name, (SV_X0, SV_X1), (-SV_HW, SV_HW), (0, SV_H)),
              box("fl", (FL_X0, FL_X1), (-SV_HW, SV_HW), (FL_Z0 + 0.05, FL_Z1)),   # tabs rest on the frame
              cyl("top", "Z", (0, 0, 0), 6.5, SV_H - 0.1, SV_H + 2.0, 48),
@@ -893,7 +935,7 @@ foot_ball = build_foot("foot_pad", "pad")
 tip_cap = build_tip_cap()
 armor_pin = build_pin()
 cover_h = build_cover()
-# quick fit-test print: one bare servo pod (servo pocket, cable slot, tab holes, cover clips)
+# quick fit-test print: one bare servo pod (servo pocket, cable slot, tab holes)
 _ps, _pc = pod()
 test_pod = union("test_servo_pod", _ps)
 boolean(test_pod, _pc, "DIFFERENCE")
@@ -908,6 +950,7 @@ PRINT_ROT = {"joint_axle": Matrix.Identity(4), "shoulder": Matrix.Identity(4), "
 
 
 def check(ob):
+    """Returns the number of edges that make a part impossible to print, and its volume in mm3."""
     bm = bmesh.new(); bm.from_mesh(ob.data)
     nm = sum(1 for e in bm.edges if not e.is_manifold)
     vol = bm.calc_volume(signed=True); bm.free()
@@ -932,6 +975,7 @@ for ob in PRINTABLE:
 
 # ------------------------------------------------------------------ rig
 def empty(name, parent=None, loc=(0, 0, 0)):
+    """Returns an invisible point that parts can turn around."""
     e = link_ob(bpy.data.objects.new(name, None))
     e.parent, e.location = parent, loc
     e.empty_display_size = 12
@@ -944,6 +988,7 @@ j_t = empty("J_tibia", j_f, (FEMUR_LEN, 0, 0))
 
 
 def attach(ob, parent, offset=(0, 0, 0)):
+    """Makes an object move along with a parent, at an offset from it."""
     ob.parent = parent
     ob.location = offset
 
@@ -974,6 +1019,7 @@ POSE_T = 80   # tibia angle for the standing render: curved tibia + spike end up
 
 
 def pose(c, f, t):
+    """Turns the three joints to the given angles, in degrees."""
     j_c.rotation_euler = (0, 0, math.radians(c))
     j_f.rotation_euler = (0, math.radians(-f), 0)
     j_t.rotation_euler = (0, math.radians(t), 0)
@@ -999,10 +1045,12 @@ def cable_route(which):
 
 
 def polylen(pts):
+    """Returns the length of a line through the points."""
     return sum((b - a).length for a, b in zip(pts, pts[1:]))
 
 
 def make_cable(name, pts, m):
+    """Returns a round cable through the points, with the material m."""
     cu = bpy.data.curves.new(name, "CURVE")
     cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", 1.5, 3
     sp = cu.splines.new("NURBS")
@@ -1015,6 +1063,7 @@ def make_cable(name, pts, m):
     return ob
 
 def bvh(ob):
+    """Returns the surface of an object in a form that finds collisions quickly."""
     dg = bpy.context.evaluated_depsgraph_get()
     bm = bmesh.new(); bm.from_object(ob, dg); bm.transform(ob.matrix_world)
     t = BVHTree.FromBMesh(bm); bm.free()
@@ -1022,6 +1071,7 @@ def bvh(ob):
 
 
 def free_range(moving, fixed, setter):
+    """Returns the angles from -150 to 150 degrees at which no moving part touches a fixed part."""
     good = []
     for a in range(-150, 151, 5):
         setter(a)
@@ -1047,6 +1097,7 @@ for i, a in enumerate(allp):
 
 
 def span(g):
+    """Returns the lowest and highest angle in a list as text."""
     return f"{min(g)}..{max(g)} ({len(g)} steps)" if g else "none"
 
 
@@ -1061,6 +1112,7 @@ open(os.path.join(OUT, "check.txt"), "w").write("\n".join(lines) + "\n")
 
 # ------------------------------------------------------------------ materials, save, render
 def mat(name, rgb, rough=0.5, metal=0.0, coat=0.0):
+    """Returns a material with a colour, roughness, metal look and coating."""
     m = bpy.data.materials.new(name); m.use_nodes = True
     b = m.node_tree.nodes.get("Principled BSDF")
     b.inputs["Base Color"].default_value = (*rgb, 1)
@@ -1082,6 +1134,7 @@ M_ALU = mat("alu", (0.6, 0.62, 0.65), 0.3, 1.0)
 
 
 def finish(ob, m):
+    """Gives an object one material, and smooth shading with sharp edges."""
     ob.data.materials.clear(); ob.data.materials.append(m)
     for p in ob.data.polygons:
         p.use_smooth = True
@@ -1129,6 +1182,7 @@ if RENDER:
     floor = cyl("floor", "Z", (0, 0, 0), 3000, -1, 0, 8); finish(floor, mat("floor", (0.22, 0.23, 0.25), 0.6))
 
     def light(name, loc, rot, energy, size):
+        """Adds a lamp with a position, a rotation in degrees, an energy and a size."""
         ld = bpy.data.lights.new(name, "AREA"); ld.energy = energy; ld.size = size
         lo = link_ob(bpy.data.objects.new(name, ld)); lo.location = loc
         lo.rotation_euler = [math.radians(r) for r in rot]
@@ -1139,6 +1193,7 @@ if RENDER:
     cam_d = bpy.data.cameras.new("cam"); cam = link_ob(bpy.data.objects.new("cam", cam_d)); scn.camera = cam
 
     def shoot(fname, loc, target, lens):
+        """Renders a picture from loc towards the target, and saves it in the output folder."""
         cam_d.lens = lens; cam.location = loc
         cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
         scn.render.filepath = os.path.join(OUT, fname)
