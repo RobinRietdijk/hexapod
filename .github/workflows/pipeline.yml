@@ -1,7 +1,9 @@
-# The main pipeline. It has no checks of its own: it only decides which child pipelines run.
+# The main pipeline. It has no checks of its own: it only decides which child pipelines run, and which rules apply.
 #
 # A child pipeline is a file named pipeline-*.yml in this folder. GitHub does not allow another folder.
-# The rules that a child pipeline follows are explained in rules.yml.
+#
+# GitHub rounds the time of every job up to a whole minute, and a private repo has a limited number of minutes. So small checks are steps of one
+# job, and a job of its own is only for work that takes minutes or needs other permissions. ubuntu-slim is the cheapest machine.
 name: Pipeline
 # The name of a run by hand says which job it is. Other runs get their usual name.
 run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} on {1}', inputs.job, github.ref_name) || '' }}
@@ -13,7 +15,7 @@ on:
   push:
     branches: [main]
   # One job by hand: on GitHub, under Actions, Pipeline, Run workflow. Choose the branch and the job there.
-  # A job in this list has the rule manual, manual_on_branch or manual_on_main, with the same name.
+  # Every name in this list is also in a rule manual, manual_on_branch or manual_on_main in a child pipeline.
   workflow_dispatch:
     inputs:
       job:
@@ -30,48 +32,46 @@ on:
           - Rust lint
           - Rust tests
           - Review by Claude
-  # Add schedule here for the first scheduled job.
+
+# A newer version of a pull request stops the run of the older one. Every other run has a group of its own, so nothing stops it.
+concurrency:
+  group: pipeline-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  # Finds out once which rules apply. The child pipelines get the result.
-  rules:
-    name: Rules
-    uses: ./.github/workflows/rules.yml
-
   # Checks whether a pull request can be merged, and main after every merge. Also runs one of its jobs by hand.
   validate:
     name: Validate
-    needs: rules
-    if: >-
-      needs.rules.outputs.on_pull_request == 'true' ||
-      needs.rules.outputs.on_main == 'true' ||
-      needs.rules.outputs.manual != '' ||
-      needs.rules.outputs.never == 'true'
     # Reviews by Claude: only that job uses the last two permissions and the token. The other checks can only read the files.
     permissions:
       contents: read
       issues: read
       pull-requests: write
     uses: ./.github/workflows/pipeline-validate.yml
+    # The rules that say when a check runs. The name says when the rule applies.
     with:
-      rules: ${{ toJSON(needs.rules.outputs) }}
+      # Every pull request.
+      on_pull_request: ${{ github.event_name == 'pull_request' }}
+      # Every merge to main.
+      on_main: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      # By hand: the job that somebody chose from the list above, such as 'Specs'. Empty when the pipeline started by itself.
+      # manual applies on every branch, manual_on_branch not on main, and manual_on_main only there.
+      manual: ${{ inputs.job || '' }}
+      manual_on_branch: ${{ github.ref != 'refs/heads/main' && inputs.job || '' }}
+      manual_on_main: ${{ github.ref == 'refs/heads/main' && inputs.job || '' }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
-  # Publishes what is built from the newest version of main.
+  # Publishes the spec document after a merge that changed it, also when another check failed.
   publish:
     name: Publish
-    needs: rules
-    if: >-
-      needs.rules.outputs.on_main == 'true' ||
-      needs.rules.outputs.never == 'true'
+    needs: validate
+    if: ${{ !cancelled() && needs.validate.outputs.new_spec_document == 'true' }}
     # A child pipeline can't get more permissions than it is given here. Only this one can write to the files of the repo.
     permissions:
       actions: read
       contents: write
     uses: ./.github/workflows/pipeline-publish.yml
-    with:
-      rules: ${{ toJSON(needs.rules.outputs) }}

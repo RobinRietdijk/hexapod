@@ -1,40 +1,27 @@
-# The child pipeline that publishes what is built from main. The main pipeline, pipeline.yml, starts it.
+# The child pipeline that publishes the spec document. The main pipeline, pipeline.yml, starts it after a merge that changed that document.
+# pipeline-validate.yml builds the document. Only this job may write to the repo, and it runs nothing of the repo itself.
 name: Publish
 
 on:
   workflow_call:
-    inputs:
-      rules:
-        description: The rules that apply, from rules.yml.
-        type: string
-        required: true
 
 permissions:
   contents: read
 
 jobs:
-  # Builds the web page and the PDF with all specs.
-  build-spec-document:
-    name: Spec document
-    if: >-
-      fromJSON(inputs.rules).on_main == 'true' ||
-      fromJSON(inputs.rules).never == 'true'
-    uses: ./.github/workflows/build-spec-document.yml
-
   # Puts both files on the release 'Latest spec', which the READMEs link to.
   release-spec-document:
     name: Release the spec document
-    needs: build-spec-document
-    if: >-
-      fromJSON(inputs.rules).on_main == 'true' ||
-      fromJSON(inputs.rules).never == 'true'
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
       actions: read
       contents: write
-    # Two merges shortly after each other don't publish at the same time.
-    concurrency: release-spec-document
+    # Two merges shortly after each other don't publish at the same time. All of them wait for their turn: without 'max', a newer one that waits
+    # could be dropped for an older one.
+    concurrency:
+      group: release-spec-document
+      queue: max
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -54,6 +41,6 @@ jobs:
           else
             # The spec document must not become the latest release of the product.
             gh release create spec-latest --latest=false --target "$GITHUB_SHA" --title "Latest spec" \
-              --notes "The specification, built from the newest text on main. GitHub replaces these files after every merge."
+              --notes "The specification, built from the newest text on main. GitHub replaces these files after every merge that changes them."
           fi
           gh release upload spec-latest spec/* --clobber

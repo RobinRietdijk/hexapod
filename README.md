@@ -32,7 +32,7 @@ Cargo.*, rust-*.toml        the packages, checks and versions of the Rust code
 .baseline.json              the version of the baseline that this repo has, for the skill update-from-baseline
 .claude/settings.json       turns on the hook that stops a push to main
 .github/                    the templates for issues and pull requests
-.github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
+.github/workflows/          the pipeline: pipeline.yml starts everything, pipeline-validate.yml has the checks
 cicd/                       the scripts that check the specs, with their commands and versions
 cicd/LICENSE-baseline       the license of the parts that come from the baseline, not of this project
 cicd/hooks/                 the hook itself, and what it doesn't stop
