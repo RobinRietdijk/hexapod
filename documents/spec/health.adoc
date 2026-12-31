@@ -43,16 +43,17 @@ A part that cannot be measured is unknown, and is never shown as healthy.
 2026-12-26:: First version
 ====
 
-[id=HEX.HEALTH.003,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.HEALTH.003,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.HEALTH.003: Report per part
 
-Each part *must* report its health every second. A part that is silent for 3 seconds *must* be shown as failed.
+Each part that should be running *must* report its health every second. A part that is silent for 3 seconds *must* be shown as failed.
 
 Parts of the same program also report separately. A part that hangs is then noticed while the rest continues.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Limited to parts that should be running, because the text program is only on while it is used
 2026-12-26:: First version
 ====
 
@@ -85,14 +86,14 @@ A result from an hour ago says less than a result from the last step.
 [id=HEX.HEALTH.006,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.HEALTH.006: Servo without a recent check
 
-When a servo has not been checked for 10 minutes, its state *must* become unknown.
+When a servo that is healthy or has a warning has not been checked for 10 minutes, its state *must* become unknown.
 
 Every movement checks the servos that move. The user can also start a check, as described in HEX.HEALTH.008.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: Stretching a leg by itself removed, because every movement already checks the servos and the user may be close to the robot
+2026-12-31:: Stretching a leg by itself removed, because every movement already checks the servos and the user may be close to the robot. Limited to a healthy servo or a servo with a warning, because a failure would otherwise disappear
 2026-12-26:: First version
 ====
 
@@ -115,12 +116,12 @@ A robot that lies down with its servos off does not start to move for a check. I
 
 The user *must* be able to start a check of one leg, or of all legs one after the other.
 
-The robot stands on its other legs, lifts the leg and moves its servos. This is useful after a repair.
+The robot moves the servos of the leg while it stands on its other legs or lies down. After a repair, a check while lying down is safer.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: Description of the check added, which was part of HEX.HEALTH.006
+2026-12-31:: Description of the check added, which was part of HEX.HEALTH.006. Description extended with a check while the robot lies down
 2026-12-26:: First version
 ====
 
@@ -138,29 +139,31 @@ A leg that fails during a walk can make the robot fall. The specs for safety sta
 2026-12-26:: First version
 ====
 
-[id=HEX.HEALTH.010,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.006"]
+[id=HEX.HEALTH.010,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.006"]
 === HEX.HEALTH.010: Restart of a failed program
 
-The user *must* be able to restart a failed program from the web page. The servos *must* be off, and *must* stay off until the start command is given.
+The user *must* be able to restart a failed program from the web page and from the text program.
 
 A restart does not require knowledge of the operating system.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Text program added, because the web program itself can fail. The servos are now HEX.HEALTH.022 and HEX.HEALTH.023
 2026-12-26:: First version
 ====
 
-[id=HEX.HEALTH.011,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+[id=HEX.HEALTH.011,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.HEALTH.011: Signal for a problem
 
-The robot *must* show a problem with a light on its body and on the web page.
+The robot *must* show a part with a warning or a failure with a light on its body and on the web page.
 
-The robot does not send messages to a phone or an e-mail address.
+A part with an unknown state does not switch on the light. The robot does not send messages to a phone or an e-mail address.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Stated what counts as a problem, because every servo becomes unknown after a rest
 2026-12-26:: First version
 ====
 
@@ -230,16 +233,17 @@ The numbers of an old servo do not apply to a new one.
 2026-12-26:: First version
 ====
 
-[id=HEX.HEALTH.017,status=new,revision=2026-12-26,parents="HEX.ROB.003, HEX.ROB.006"]
+[id=HEX.HEALTH.017,status=new,revision=2026-12-31,parents="HEX.ROB.003, HEX.ROB.006"]
 === HEX.HEALTH.017: Reminder of maintenance
 
-After a set number of walking hours, the robot *must* show a reminder of maintenance that lists what to check.
+After a set number of walking hours since the last maintenance, the robot *must* show a reminder that lists what to check, until the user confirms that the maintenance is done.
 
 The list contains the screws, the cables, the play in the joints and the feet.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Stated when the reminder starts and ends
 2026-12-26:: First version
 ====
 
@@ -259,12 +263,64 @@ The user can then first look at the leg.
 [id=HEX.HEALTH.019,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.HEALTH.019: Totals of statistics
 
-The robot *must* keep the totals of its statistics permanently.
+The robot *must* keep the totals of its statistics permanently, except after a reset as described in HEX.HEALTH.016.
 
 Examples are the total distance and the running time of each servo.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: First version. Separated from HEX.HEALTH.015
+2026-12-31:: First version. Separated from HEX.HEALTH.015. Exception for a replaced servo added
+====
+
+[id=HEX.HEALTH.020,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
+=== HEX.HEALTH.020: Parts behind a failed program
+
+A part that can only be measured by a program that has failed *must* be shown as unknown.
+
+When the controller fails, the servos may still be healthy.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. The real cause would be hidden when all servos are shown as failed
+====
+
+[id=HEX.HEALTH.021,status=new,revision=2026-12-31,parents="HEX.ROB.003, HEX.ROB.006"]
+=== HEX.HEALTH.021: Failed servo stays failed
+
+A failed servo *must* be shown as failed until it passes a new check or the user reports that it has been replaced.
+
+The user may only look at the robot after some time.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.HEALTH.006
+====
+
+[id=HEX.HEALTH.022,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.HEALTH.022: No restart of a program during use
+
+Restarting a program *must* be refused while the servos are on.
+
+A robot that stands could otherwise fall.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.HEALTH.010, and stated as a condition
+====
+
+[id=HEX.HEALTH.023,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.HEALTH.023: Servos after restarting a program
+
+After the user restarts a program, the servos *must* stay off until the user gives the start command.
+
+The robot would otherwise move at an unexpected moment.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.HEALTH.010
 ====
