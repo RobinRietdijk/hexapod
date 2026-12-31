@@ -29,6 +29,10 @@ This document contains all specifications (specs) of the hexapod. Together, the 
 | Control by the user
 | `CTRL`
 
+| xref:health.adoc[Health and statistics]
+| State of the parts, statistics and maintenance
+| `HEALTH`
+
 | xref:simulator.adoc[Simulator]
 | Simulation of the robot
 | `SIM`
