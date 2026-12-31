@@ -47,14 +47,14 @@ No movement may exist on the real robot only. Trying a movement in the simulator
 [id=HEX.SIM.003,status=new,revision=2026-12-31,parents="HEX.ROB.005"]
 === HEX.SIM.003: Same movement as the real robot
 
-For the same command and the same sensor values, the simulator and the robot *must* calculate the same positions at the same moments.
+For the same command, start position, settings, calibration and sensor values, the simulator and the robot *must* calculate the same positions at the same moments.
 
 A test in the simulator is only meaningful when the real robot behaves in the same way.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: Sensor values added, because the robot corrects its walk with them
+2026-12-31:: Sensor values added, because the robot corrects its walk with them. Start position, settings and calibration added, because these also change the positions
 2026-12-26:: Limited to the calculated positions, because the real movement also depends on the floor and the servos
 2026-12-23:: First version
 ====
@@ -72,16 +72,17 @@ The robot does not need the simulator to walk. The simulator works while the rob
 2026-12-26:: First version
 ====
 
-[id=HEX.SIM.005,status=new,revision=2026-12-26,parents="HEX.ROB.005, HEX.ROB.006"]
+[id=HEX.SIM.005,status=new,revision=2026-12-31,parents="HEX.ROB.005, HEX.ROB.006"]
 === HEX.SIM.005: Same controller
 
-The simulator *must* use the same controller as the robot, without changes, with a simulated servo board instead of the real one.
+The simulator *must* use the same controller as the robot, without changes, with simulated hardware and a simulated clock.
 
-Two versions would slowly become different, and the simulator would then prove nothing.
+Two versions would slowly become different, and the simulator would then prove nothing. The simulated hardware includes the servo boards, the battery, the sensors and the guard. The simulated clock is needed to pause and to slow down.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Extended from the servo board to all hardware and the clock, because the controller needs these too
 2026-12-26:: First version
 ====
 
@@ -125,16 +126,17 @@ A calculation of positions alone does not show that a robot falls over.
 2026-12-26:: First version
 ====
 
-[id=HEX.SIM.009,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+[id=HEX.SIM.009,status=new,revision=2026-12-31,parents="HEX.ROB.005"]
 === HEX.SIM.009: Agreement with reality
 
-After 2 metres of walking with the same commands, the real robot *must* end within 20 cm of the position in the simulator.
+After 2 metres of walking with the same commands and the same start position on a flat floor, the simulated robot *must* end within 20 cm of the position of the real robot.
 
-This number is an estimate, until it can be measured on the first robot that walks.
+When they differ more, the simulator is corrected. The correction with sensors is switched on for both. This number is an estimate, until it can be measured on the first robot that walks.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Turned around, because the simulator has to follow reality, and conditions added
 2026-12-26:: First version
 ====
 
@@ -151,16 +153,17 @@ Contact between parts is then visible.
 2026-12-26:: First version
 ====
 
-[id=HEX.SIM.011,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+[id=HEX.SIM.011,status=new,revision=2026-12-31,parents="HEX.ROB.005"]
 === HEX.SIM.011: View from all sides
 
-The user *must* be able to turn and zoom the view, and to return to the normal view with one key.
+The user *must* be able to turn and zoom the view, and to return to the normal view with one action.
 
-A foot can be hidden behind the body.
+A foot can be hidden behind the body. The action is a button or a key.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Changed from one key to one action, because a phone has no keys
 2026-12-26:: First version
 ====
 
@@ -177,16 +180,17 @@ All lines at once make the view unclear.
 2026-12-26:: First version
 ====
 
-[id=HEX.SIM.013,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+[id=HEX.SIM.013,status=new,revision=2026-12-31,parents="HEX.ROB.005"]
 === HEX.SIM.013: Joint close to its limit
 
-The simulator *must* show which joint is close to its limit, and which limit it is.
+The simulator *must* show which joint is less than 5° away from its safe limit, and which limit it is.
 
-The joint changes colour, and a message names the limit.
+The joint changes colour, and a message names the limit. The 5° are an estimate, and are adjusted when the view is used.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Distance added, so that it can be tested
 2026-12-26:: First version
 ====
 
@@ -216,29 +220,31 @@ Autonomous walking can then be tried without a risk to the house.
 2026-12-26:: First version
 ====
 
-[id=HEX.SIM.016,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
-=== HEX.SIM.016: Use of the calibration
+[id=HEX.SIM.016,status=new,revision=2026-12-31,parents="HEX.ROB.005"]
+=== HEX.SIM.016: Use of the files of the robot
 
-The simulator *must* be able to load the calibration of the real robot, and *must* also work without it.
+The simulator *must* be able to load the backup file of the real robot, with its settings, calibration and fixed movements.
 
-A problem with a calibration can then be repeated in the simulator.
+A problem with the robot can then be repeated in the simulator.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Extended from the calibration to the backup file, because settings and fixed movements also determine a movement. Working without the file is now HEX.SIM.022
 2026-12-26:: First version
 ====
 
-[id=HEX.SIM.017,status=new,revision=2026-12-26,parents="HEX.ROB.005"]
+[id=HEX.SIM.017,status=new,revision=2026-12-31,parents="HEX.ROB.005"]
 === HEX.SIM.017: Smooth view
 
-The simulator *must* show at least 30 pictures per second on the computer of the user.
+The simulator *must* show at least 30 pictures per second with new positions on the computer of the user.
 
 A lower number makes fast movements difficult to follow.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Stated that each picture has new positions
 2026-12-26:: First version
 ====
 
@@ -279,4 +285,69 @@ The way in which the programs connect and the locations of the files can differ 
 [%collapsible]
 ====
 2026-12-31:: First version. The connection between the programs was only described for Linux
+====
+
+[id=HEX.SIM.021,status=new,revision=2026-12-31,parents="HEX.ROB.005"]
+=== HEX.SIM.021: Physics in the view
+
+The 3D view of the simulator *must* show the positions that follow from the simulated physics.
+
+The user then sees it when the robot slips or falls.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Calculated positions do not show that a robot slips or falls
+====
+
+[id=HEX.SIM.022,status=new,revision=2026-12-31,parents="HEX.ROB.005"]
+=== HEX.SIM.022: Standard calibration
+
+The simulator *must* have a standard calibration of its own.
+
+The simulator then also works without the files of the real robot.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SIM.016
+====
+
+[id=HEX.SIM.023,status=new,revision=2026-12-31,parents="HEX.ROB.005, HEX.ROB.001"]
+=== HEX.SIM.023: Floors in the simulator
+
+The simulator *must* have slippery floors, thin rugs and edges of 1 cm.
+
+These are the places where the robot is most likely to slip or trip.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. The simulated house only had walls and obstacles
+====
+
+[id=HEX.SIM.024,status=new,revision=2026-12-31,parents="HEX.ROB.005, HEX.ROB.006"]
+=== HEX.SIM.024: Simulation without a screen
+
+The simulator *must* be able to carry out a series of commands without a screen, and report the result.
+
+A complete walk can then be tested automatically for every new version.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. The automatic test of a new version needs a walk in the simulator
+====
+
+[id=HEX.SIM.025,status=new,revision=2026-12-31,parents="HEX.ROB.005, HEX.ROB.006"]
+=== HEX.SIM.025: Same result each time
+
+The same series of commands, with the same settings, *must* give the same result in the simulator each time.
+
+A difference then always has a cause in the software.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. An automatic test could otherwise fail by chance
 ====
