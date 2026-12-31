@@ -42,8 +42,9 @@ Nothing has been built or purchased for these features.
 - **Budget:** a few hundred in total. Available parts are used first. Every purchase requires a proposal that states the item,
   the reason and the price. The owner decides.
 - **Servos:** the MG996R remains in use for the time being. The design must suit this servo.
-- **Software:** the simulator and the controller are in Rust. The CAD and board scripts are in Python. All other
-  scripts, such as those for the documents and the pipeline, are in TypeScript.
+- **Software:** the simulator and the programs on the robot are in Rust, and communicate without a toolkit such as ROS 2. The
+  part of the web page that runs in the browser is in TypeScript. The CAD and board scripts are in Python. All other scripts,
+  such as those for the documents and the pipeline, are in TypeScript.
 - **Way of working:** the documents, checks, rules and pipeline come from the
   [baseline](https://github.com/RobinRietdijk/baseline), which is leading. Only what concerns the robot itself is decided here.
 - **Design:** all aspects of the current leg and leg board are open to change.
