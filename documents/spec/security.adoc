@@ -1,5 +1,5 @@
 = Security
-:goal: how the robot must be protected against access by unauthorised people
+:goal: how the robot must be protected against access by unauthorised people, and how it is connected to the network
 
 [#document-overview]
 == Document Overview
@@ -17,16 +17,17 @@ The format of the specs is defined in xref:README.adoc[Specification].
 [#specs]
 == Specs
 
-[id=HEX.SEC.001,status=new,revision=2026-12-23,parents="HEX.ROB.004"]
+[id=HEX.SEC.001,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
 === HEX.SEC.001: Home network only
 
-The robot *must* only be controllable over SSH on the home network, and *must not* be reachable from the internet.
+The robot *must* only accept connections from the home network.
 
-No person outside the home network may move the robot.
+The robot checks this itself, and does not depend on the settings of the router.
 
 .History
 [%collapsible]
 ====
+2026-12-26:: Changed from SSH to every connection, because the robot now also has a web page
 2026-12-23:: First version
 ====
 
@@ -41,4 +42,338 @@ A password can be guessed. A key is a file that is stored on the device of the u
 [%collapsible]
 ====
 2026-12-23:: First version
+====
+
+[id=HEX.SEC.003,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.003: No access from a guest network
+
+Devices on a guest network *must not* be able to connect to the robot.
+
+Guests use this network with devices that are not known. When the router gives guests addresses in the same range as the home network, only the router can separate them. The instructions therefore state which settings of the router are needed.
+
+.History
+[%collapsible]
+====
+2026-12-31:: Description extended with the router, because the robot cannot always recognise a guest
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.004,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.004: Password for the web page
+
+The web page *must* require a password that the user chooses during the installation.
+
+Everyone who uses the home network could otherwise control the robot.
+
+.History
+[%collapsible]
+====
+2026-12-31:: Staying logged in is now HEX.SEC.020, and the length HEX.SEC.021
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.005,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.005: Limit on wrong passwords
+
+After 5 wrong passwords in a row, the robot *must* wait 1 minute before it accepts another attempt.
+
+This makes guessing impractical. It does not affect devices that are already logged in.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.006,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.006: Encrypted connection
+
+The connection between the web page and the robot *must* be encrypted.
+
+Other devices on the network could otherwise read the password.
+
+.History
+[%collapsible]
+====
+2026-12-31:: The certificate is now HEX.SEC.022, because a browser does not always remember an accepted warning
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.007,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.007: List of devices
+
+The user *must* be able to see which devices are logged in, and to remove each of them.
+
+After losing a phone, the user also chooses a new password and removes the SSH key of the phone.
+
+.History
+[%collapsible]
+====
+2026-12-31:: Description corrected, because a lost phone can still know the password. Ending the connection is now HEX.SEC.023
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.008,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.008: Forgotten password
+
+A new password *must* only be possible through SSH.
+
+SSH requires a key. The web page therefore has no way around the password.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.009,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.009: Separate SSH keys
+
+Each device that uses SSH *must* have its own key.
+
+One key can then be removed without affecting the other devices.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.010,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.010: Open services
+
+Only the web page, SSH and the service for the name of the robot *must* be reachable over the network.
+
+Every other service is a possible way in.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.011,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.011: Limited rights
+
+The programs of the robot *must not* run with administrator rights, except a separate helper that only installs updates and shuts down or restarts the computer.
+
+An error in a program then cannot change the operating system.
+
+.History
+[%collapsible]
+====
+2026-12-31:: Exception added for the tasks that need these rights
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.012,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.012: No secrets in the repository
+
+Passwords, keys and details of the Wi-Fi network *must not* be in the repository.
+
+The repository is public.
+
+.History
+[%collapsible]
+====
+2026-12-31:: The check is now HEX.SEC.025
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.013,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+=== HEX.SEC.013: No data about use
+
+The software *must not* send data about its use to others.
+
+The robot is meant for one house, and nobody else needs this data.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.014,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.014: Erasing all data
+
+The user *must* be able to erase all data of the user, including every copy, with one command.
+
+This is needed when the robot gets another owner. The data includes settings, calibrations, statistics, fixed movements, logs, maps, recordings, passwords, keys, the logged-in devices and the details of the Wi-Fi network.
+
+.History
+[%collapsible]
+====
+2026-12-31:: Extended to all data and its copies. What follows is now HEX.SEC.026, and the confirmation HEX.SEC.027
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.015,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.SEC.015: Emergency button for everyone
+
+Everyone in the house *must* be able to use the emergency button.
+
+The instructions state that the robot is not a toy for children to use alone.
+
+.History
+[%collapsible]
+====
+2026-12-31:: Control of the robot is now HEX.SEC.019. The overarching spec corrected, because this is about safety
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.016,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.SEC.016: Wi-Fi
+
+The robot *must* connect to the home network through Wi-Fi.
+
+A cable would limit the distance that the robot can walk.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.017,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+=== HEX.SEC.017: Fixed name
+
+The robot *must* be reachable under the name `hexapod.local`.
+
+An address with numbers can change, and is difficult to remember.
+
+.History
+[%collapsible]
+====
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.018,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
+=== HEX.SEC.018: Independence from the internet
+
+All functions of the robot and its web page *must* work without an internet connection, except downloading updates and an AI that runs outside the robot.
+
+The robot remains usable when the internet or an external service is unavailable. Walking and safety never depend on such an AI.
+
+.History
+[%collapsible]
+====
+2026-12-31:: Exception for an AI added, because it may run on another computer
+2026-12-26:: First version
+====
+
+[id=HEX.SEC.019,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.019: Control for authorised people only
+
+Only a person with the password of the web page or an authorised SSH key *must* be able to control the robot, except with spoken commands.
+
+The password gives access to the web page, and the key to the text program. A spoken command can only come from someone who is close to the robot.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SEC.015, with the SSH key added, because the text program does not use the password. Exception for spoken commands added, because everyone may give them
+====
+
+[id=HEX.SEC.020,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.004"]
+=== HEX.SEC.020: Staying logged in
+
+A device *must* stay logged in until the user removes it or chooses a new password.
+
+A stop is then not delayed by a password.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SEC.004
+====
+
+[id=HEX.SEC.021,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.021: Length of the password
+
+The robot *must* refuse a password of fewer than 10 characters.
+
+With 5 attempts per minute, a code of 4 digits can be found within two days.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. The limit on wrong passwords does not protect a very short password
+====
+
+[id=HEX.SEC.022,status=new,revision=2026-12-31,parents="HEX.ROB.004, HEX.ROB.002"]
+=== HEX.SEC.022: Certificate of the robot
+
+After the user has installed the certificate of the robot on a device, the browser *must not* show a warning about the connection.
+
+The robot makes its own certificate, which is installed once on each device. A warning would otherwise return regularly, and could appear instead of the stop button. This is tested on a real phone before the web page is built.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SEC.006
+====
+
+[id=HEX.SEC.023,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.023: Connection of a removed device
+
+When the user removes a device, its open connection *must* end at once.
+
+The device could otherwise continue to control the robot until it disconnects.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SEC.007
+====
+
+[id=HEX.SEC.024,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.024: New password
+
+A new password *must* log out all devices.
+
+This is needed when somebody else knows the old password.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. A person with the old password could otherwise stay logged in
+====
+
+[id=HEX.SEC.025,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.025: Check for secrets
+
+An automatic check *must* verify that the repository contains no keys and no passwords in a known form.
+
+A check cannot recognise the name of a Wi-Fi network.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SEC.012, and limited to what a check can recognise
+====
+
+[id=HEX.SEC.026,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.026: Robot after erasing
+
+After all data has been erased, the web page *must* refuse everyone until the robot has been installed again.
+
+The new owner follows the installation instructions, and chooses a password there.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. The first visitor could otherwise choose a new password
+====
+
+[id=HEX.SEC.027,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
+=== HEX.SEC.027: Confirmation before erasing
+
+Erasing all data *must* require a confirmation.
+
+The data cannot be restored without a backup.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.SEC.014
 ====
