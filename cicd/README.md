@@ -10,20 +10,20 @@ because GitHub only looks there.
 - `hooks/`: the [hook that stops a push to `main`](hooks/README.md). Git starts it on your own computer.
 - `reviews/`: the instructions for the [reviews by Claude](reviews/README.md), which are optional.
 
-The pipeline also checks the format of the [Rust code](../crates/README.md), looks for mistakes in it and runs its tests. These jobs start when the Rust
+The pipeline also checks the format of the [Rust code](../crates/README.md), looks for mistakes in it and runs its tests. These checks run when the Rust
 code changes, and need no script in this folder.
 
 ## Start a job by hand
 
 On GitHub, open *Actions*, *Pipeline*, *Run workflow*. Choose the branch under *Use workflow from* and the job from the list. It runs
 once, on the newest version of that branch. GitHub refuses a branch that is older than this list: bring it up to date with `main` first.
-*All checks* runs all jobs of *Validate* except the review.
+*All checks* runs all checks of *Validate* except the review.
 
 A run by hand shows up under *Validate* on the pull request of that branch, next to the checks that started by themselves. It has the
 job *Started by hand* instead of *Result*. So it never counts for the required check `Validate / Result`, and can't block a merge or
 hide a check that failed. To repeat a check that counts, open its run and choose *Re-run jobs*.
 
-The rule of a job says where it may run by hand:
+All checks are steps of one job, so a run by hand skips the other steps. The rule of a check says where it may run by hand:
 
 | Rule | Where | Used by |
 | --- | --- | --- |
@@ -31,15 +31,28 @@ The rule of a job says where it may run by hand:
 | `manual_on_branch` | every branch except `main` | the review by Claude |
 | `manual_on_main` | only `main` | the message that `main` can't be reviewed |
 
-GitHub shows the same list for every branch. A job that is chosen where it may not run fails, and says why.
+GitHub shows the same list for every branch. A choice that may not run on that branch fails, and says why.
 
-To add a job to the list, put its name under `options` in [`pipeline.yml`](../.github/workflows/pipeline.yml), and add one of these rules
-with that name to the job. The top of [`rules.yml`](../.github/workflows/rules.yml) shows how. Labels never start a job.
+To add a check to the list, put its name under `options` in [`pipeline.yml`](../.github/workflows/pipeline.yml), and add one of these rules
+with that name to its step in [`pipeline-validate.yml`](../.github/workflows/pipeline-validate.yml). Labels never start a job.
+
+## Minutes of GitHub
+
+A public repo uses GitHub Actions for free. A private one has a limited amount each month, and GitHub
+[rounds every job up to a whole minute](https://docs.github.com/en/billing/reference/actions-runner-pricing). So the pipeline saves where it can:
+
+- All checks are steps of one job, on the cheapest machine, `ubuntu-slim`. A failed step doesn't stop the other checks.
+  This machine is the exception to the rule that every version is pinned: GitHub offers it without a version, and decides when it gets a newer Ubuntu.
+- The scripts and the Rust code are only checked, and the spec document is only built, when a file that they use has changed. This also counts after a
+  merge to `main`.
+- A new push to a pull request stops the checks of the version before it.
+
+Keep small checks in that job. Only give a check a job of its own when it takes minutes, or needs more than `ubuntu-slim` has.
 
 ## Update the versions
 
-[Renovate](https://docs.renovatebot.com) looks for new versions of the packages, also those of Python, the actions, Node.js, pnpm, Rust, the computers
-of GitHub and Claude Code for the reviews. It opens the pull requests, and the owner merges them. The settings are in [`renovate.json5`](../renovate.json5).
+[Renovate](https://docs.renovatebot.com) looks for new versions of the packages, also those of Python, the actions, Node.js, pnpm, Rust, the computer
+for the reviews and Claude Code on it. It opens the pull requests, and the owner merges them. The settings are in [`renovate.json5`](../renovate.json5).
 
 | Kind of update | When |
 | --- | --- |

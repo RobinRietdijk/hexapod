@@ -32,9 +32,10 @@ The button for the right kind of merge is *Create a merge commit*.
 
 ## Checks
 
-The pipeline runs the checks on every pull request, also those for large files. After every merge to `main`, it checks the specs and the scripts again,
-because two pull requests can each pass and be wrong together. Repair a failure there in a new pull request. To run one on any other branch, start its job
-[by hand](../../../cicd/README.md#start-a-job-by-hand).
+The pipeline runs the checks on every pull request, also those for large files. After every merge to `main`, it checks the specs again, and the
+scripts when a file that they use has changed, because two pull requests can each pass and be wrong together. Repair a failure there in a
+new pull request. When only a download failed, open the run and choose *Re-run jobs*: a later merge doesn't repeat it, and starting *Spec document* by
+hand doesn't publish. To run a check on any other branch, start it [by hand](../../../cicd/README.md#start-a-job-by-hand).
 
 ## The spec document
 
@@ -42,5 +43,5 @@ GitHub builds the web page and the PDF:
 
 - **On every pull request:** when the specs change, both files are attached to the run of the pipeline, under *Artifacts*. A failed build
   is a failed check.
-- **After every merge to `main`:** they replace the files on the release *Latest spec*, which the READMEs link to. Its tag `spec-latest` is not a
-  version. GitHub moves it by itself, so never move it by hand.
+- **After a merge to `main` that changes the specs or the build:** they replace the files on the release *Latest spec*, which the READMEs
+  link to. Its tag `spec-latest` is not a version. GitHub moves it by itself, so never move it by hand.

@@ -60,5 +60,13 @@
       depNameTemplate: '@anthropic-ai/claude-code',
       datasourceTemplate: 'npm',
     },
+    {
+      description: 'The version of rustup, which installs Rust in the pipeline',
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.github/workflows/pipeline-validate\\.yml$/'],
+      matchStrings: ['RUSTUP_VERSION: (?<currentValue>\\S+)'],
+      depNameTemplate: 'rust-lang/rustup',
+      datasourceTemplate: 'github-tags',
+    },
   ],
 }

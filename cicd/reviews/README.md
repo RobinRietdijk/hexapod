@@ -49,11 +49,11 @@ fails or is still running never blocks a merge.
 The reviews are optional. Do these steps in one commit, because the pipeline doesn't start when it refers to a file that is gone:
 
 1. Delete `.github/workflows/claude-review.yml`, `.claude/skills/claude-reviews/` and this folder.
-2. In `.github/workflows/pipeline-validate.yml`, delete the jobs `review` and `review-on-main`, and the part `secrets` at the top.
+2. In `.github/workflows/pipeline-validate.yml`, delete the job `review`, the step *No review on main*, and the part `secrets` at the top.
 3. In `.github/workflows/pipeline.yml`, delete the parts `permissions` and `secrets` of the job `validate`, with their comment.
 4. In the same file, delete `Review by Claude` from the list of jobs.
 5. In `renovate.json5`, delete the part `customManagers`, unless it has other versions than the one of Claude Code.
 6. Delete every mention that this command still finds:
-   `git grep -n -i -e claude-review -e cicd/reviews -e "by claude" -e "claude code for" -e "version of claude code" -e "for the reviews" -e "except the review" -e "be reviewed" -e review-on-main -e CLAUDE_MODEL -e CLAUDE_CODE_OAUTH_TOKEN`
+   `git grep -n -i -e claude-review -e cicd/reviews -e "by claude" -e "claude code for" -e "version of claude code" -e "for the reviews" -e "except the review" -e "be reviewed" -e "review on main" -e CLAUDE_MODEL -e CLAUDE_CODE_OAUTH_TOKEN`
 
 Then delete the secret on GitHub, if it exists.

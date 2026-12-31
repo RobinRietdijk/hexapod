@@ -1,199 +1,306 @@
-# The child pipeline with all checks of a pull request. The main pipeline, pipeline.yml, starts it, also for one job by hand.
-# The checks of the specs and the scripts also run after every merge to main. Two pull requests can each pass, and be wrong together, such as
+# The child pipeline with all checks of a pull request. The main pipeline, pipeline.yml, starts it, also for one check by hand.
+# The checks of the specs and the scripts also run after a merge to main. Two pull requests can each pass, and be wrong together, such as
 # when both add a spec with the same code.
-# Every job does one task, so that each one can have its own rules and can be run again on its own.
+#
+# All checks are steps of one job, because GitHub rounds the time of every job up to a whole minute. Together they take two or three on this machine.
+# - Every check has its own rules: it runs when at least one of them applies. The rules are the inputs below, and the step with the id
+#   'changes' says which files changed.
+# - The last rule of a check is always 'never'. It shows that the check does not run when no other rule applies.
+# - Every check starts with '!cancelled()', so that it also runs when an earlier one failed. One run then shows all problems.
+#
+# The job uses ubuntu-slim: a machine with one processor, for a third of the price of the normal one. It stops after 15 minutes and can't start containers.
+# A check that takes longer or needs more, such as a large test of the product, gets a job of its own here, on a normal machine. It uses the same
+# rules. Add it to the needs of the job 'result', which then fails with it.
 name: Validate
 
 on:
   workflow_call:
     inputs:
-      rules:
-        description: The rules that apply, from rules.yml.
+      on_pull_request:
+        description: Every pull request.
+        type: boolean
+        default: false
+      on_main:
+        description: Every merge to main.
+        type: boolean
+        default: false
+      # The rule for a check by hand says where it may run. The list in pipeline.yml is the same for every branch, so a check that may not run
+      # everywhere also needs a step that fails and says why, such as 'No review on main'. Labels never start a check.
+      manual:
+        description: The job that somebody chose by hand, on main or on any other branch. Empty when the pipeline started by itself.
         type: string
-        required: true
+        default: ''
+      manual_on_branch:
+        description: The job that somebody chose on a branch other than main. Empty on main.
+        type: string
+        default: ''
+      manual_on_main:
+        description: The job that somebody chose on main. Empty on every other branch.
+        type: string
+        default: ''
+      never:
+        description: Never applies.
+        type: boolean
+        default: false
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
         description: The token for the reviews by Claude. Only that job uses it.
         required: false
+    outputs:
+      new_spec_document:
+        description: Whether a merge to main made a new spec document, which must be published.
+        value: ${{ jobs.result.outputs.new_spec_document }}
 
 # The checks can only read the files. A job that needs more asks for it itself.
 permissions:
   contents: read
 
+env:
+  # The program that installs Rust. The version of Rust itself is in rust-toolchain.toml.
+  RUSTUP_VERSION: 1.29.4
+
+  # The files that belong to each kind of change, one pattern per line.
+
+  # The specs, and everything that is used to build their document.
+  SPEC_CHANGES: |-
+    documents/spec/
+    cicd/spec-document/
+    cicd/package.json
+    cicd/pnpm-lock.yaml
+    cicd/pnpm-workspace.yaml
+    .github/workflows/
+  # The scripts of the pipeline and of the spec document, and everything that is used to test them, such as the texts that they read.
+  SCRIPT_CHANGES: |-
+    cicd/
+    *.adoc
+    *.md
+    .claude/
+    .github/
+    .gitattributes
+    .gitignore
+    LICENSE
+    renovate.json5
+  # The Rust code, and everything that is used to build and check it.
+  RUST_CHANGES: |-
+    crates/
+    Cargo.toml
+    Cargo.lock
+    rust-toolchain.toml
+    .github/workflows/
+
 jobs:
-  # Checks the structure of the pages with specs, and whether every active spec has a test or written check.
-  # It runs on every pull request, because a change in any file can remove a test.
-  specs:
-    name: Specs
-    if: >-
-      fromJSON(inputs.rules).on_pull_request == 'true' ||
-      fromJSON(inputs.rules).on_main == 'true' ||
-      fromJSON(inputs.rules).manual == 'All checks' ||
-      fromJSON(inputs.rules).manual == 'Specs' ||
-      fromJSON(inputs.rules).never == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
+  # All checks, and the result of the other jobs with checks.
+  # The ruleset of the repo requires only this job, by its name 'Validate / Result'.
+  # A run by hand only does a part of the checks, so this job then has another name. With the same name, it would replace the required
+  # check on the pull request, and could hide a failure. Don't skip the job in a run by hand: GitHub doesn't work out
+  # the name of a skipped job, and shows the expression instead.
+  result:
+    name: ${{ inputs.manual == '' && 'Result' || 'Started by hand' }}
+    # When another job failed or was cancelled, this job must fail too. GitHub sees a skipped job as passed.
+    if: ${{ !cancelled() || contains(toJSON(needs), '"cancelled"') }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    outputs:
+      new_spec_document: ${{ inputs.on_main && steps.attach-spec-document.outcome == 'success' }}
     steps:
+      # A review by Claude has a job of its own, so this job then has nothing to prepare.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.manual != 'Review by Claude'
+        with:
+          # The version before a merge shows what changed. GitHub also merges a pull request with main to test it.
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Look for each kind of change
+        id: changes
+        if: inputs.on_pull_request || inputs.on_main
+        env:
+          # The version of main before the merge. Empty for a pull request.
+          MAIN_BEFORE: ${{ github.event.before }}
+        run: |
+          # Several merges at once, or the first version of main: the version before it isn't here, so everything counts as changed.
+          if [ -n "$MAIN_BEFORE" ] && [ "$(git rev-parse --verify --quiet HEAD^1)" != "$MAIN_BEFORE" ]; then
+            echo "Everything counts as changed."
+            printf '%s=true\n' specs scripts rust >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Prints the changed files that match the patterns, and saves whether there are any.
+          find_changes() {
+            local output_name=$1 patterns changed_files
+            mapfile -t patterns <<< "$2"
+            changed_files=$(git diff --name-only HEAD^1 HEAD -- "${patterns[@]}")
+            printf '%s:\n%s\n\n' "$output_name" "${changed_files:-No changes}"
+            if [ -n "$changed_files" ]; then
+              echo "$output_name=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$output_name=false" >> "$GITHUB_OUTPUT"
+            fi
+          }
+          find_changes specs "$SPEC_CHANGES"
+          find_changes scripts "$SCRIPT_CHANGES"
+          find_changes rust "$RUST_CHANGES"
+      # The images in the specs and the logo can be in Git LFS. Only the script tests and the spec document need them, and downloads from Git LFS are limited too.
+      - name: Get the files in Git LFS
+        if: >-
+          steps.changes.outputs.specs == 'true' ||
+          steps.changes.outputs.scripts == 'true' ||
+          contains(fromJSON('["All checks", "Spec document", "Script tests"]'), inputs.manual)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-        with:
-          # The version of pnpm is in this file.
-          package_json_file: cicd/package.json
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26.15.1
-      - run: pnpm -C cicd install --frozen-lockfile
-      - name: Check the specs
-        run: pnpm -C cicd check-specs
-
-  # Builds the web page and the PDF with all specs. They are attached to the run, under Artifacts.
-  spec-document:
-    name: Spec document
-    if: >-
-      fromJSON(inputs.rules).spec_change_on_pull_request == 'true' ||
-      fromJSON(inputs.rules).manual == 'All checks' ||
-      fromJSON(inputs.rules).manual == 'Spec document' ||
-      fromJSON(inputs.rules).never == 'true'
-    uses: ./.github/workflows/build-spec-document.yml
-
-  # Tests the scripts in cicd/, such as the one that checks the specs, and the build of the spec document.
-  script-tests:
-    name: Script tests
-    if: >-
-      fromJSON(inputs.rules).script_change_on_pull_request == 'true' ||
-      fromJSON(inputs.rules).on_main == 'true' ||
-      fromJSON(inputs.rules).manual == 'All checks' ||
-      fromJSON(inputs.rules).manual == 'Script tests' ||
-      fromJSON(inputs.rules).never == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # The tests of the spec document use the logo, which can be in Git LFS.
           lfs: true
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        if: inputs.manual != 'Review by Claude'
         with:
           # The version of pnpm is in this file.
           package_json_file: cicd/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: inputs.manual != 'Review by Claude'
         with:
           node-version: 26.15.1
       - run: pnpm -C cicd install --frozen-lockfile
-      - name: Run the tests
-        run: pnpm -C cicd test
+        if: inputs.manual != 'Review by Claude'
 
-  # Checks that large and binary files are in Git LFS.
-  large-files:
-    name: Large files
-    if: >-
-      fromJSON(inputs.rules).on_pull_request == 'true' ||
-      fromJSON(inputs.rules).manual == 'All checks' ||
-      fromJSON(inputs.rules).manual == 'Large files' ||
-      fromJSON(inputs.rules).never == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Look for files of the types in .gitattributes that are not in Git LFS
-        run: git lfs fsck --pointers HEAD
-      - name: Look for other files of more than 5 MB
+      # Checks that large and binary files are in Git LFS.
+      - name: Large files
+        if: >-
+          !cancelled() && (
+            inputs.on_pull_request ||
+            inputs.manual == 'All checks' ||
+            inputs.manual == 'Large files' ||
+            inputs.never
+          )
         run: |
+          failed=false
+          echo "Files of the types in .gitattributes that are not in Git LFS:"
+          git lfs fsck --pointers HEAD || failed=true
+          echo "Other files of more than 5 MB:"
           large_files=$(git ls-tree -r --long HEAD | awk '$4 > 5000000')
           if [ -n "$large_files" ]; then
             echo "$large_files"
-            echo "Put these files in Git LFS, as described in .claude/skills/git/SKILL.md."
+            failed=true
+          fi
+          if [ "$failed" = true ]; then
+            echo "::error::Put the files above in Git LFS, as described in .claude/skills/git/SKILL.md."
             exit 1
           fi
 
-  # Checks the format of the Rust code with rustfmt.
-  rust-format:
-    name: Rust format
-    if: >-
-      fromJSON(inputs.rules).rust_change_on_pull_request == 'true' ||
-      fromJSON(inputs.rules).manual == 'All checks' ||
-      fromJSON(inputs.rules).manual == 'Rust format' ||
-      fromJSON(inputs.rules).never == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Checks the structure of the pages with specs, and whether every active spec has a test or written check.
+      # It runs on every pull request and merge, because a change in any file can remove a test.
+      - name: Specs
+        if: >-
+          !cancelled() && (
+            inputs.on_pull_request ||
+            inputs.on_main ||
+            inputs.manual == 'All checks' ||
+            inputs.manual == 'Specs' ||
+            inputs.never
+          )
+        run: pnpm -C cicd check-specs
+
+      # Tests the scripts in cicd/, such as the one that checks the specs, and the build of the spec document.
+      - name: Script tests
+        if: >-
+          !cancelled() && (
+            steps.changes.outputs.scripts == 'true' ||
+            inputs.manual == 'All checks' ||
+            inputs.manual == 'Script tests' ||
+            inputs.never
+          )
+        run: pnpm -C cicd test
+
+      # Builds the web page and the PDF with all specs, with the browser that makes the PDF. After a merge, pipeline-publish.yml publishes them.
+      - name: Spec document
+        id: spec-document
+        if: >-
+          !cancelled() && (
+            steps.changes.outputs.specs == 'true' ||
+            inputs.manual == 'All checks' ||
+            inputs.manual == 'Spec document' ||
+            inputs.never
+          )
+        run: |
+          pnpm -C cicd exec playwright install --with-deps --only-shell chromium
+          pnpm -C cicd build-spec
+      # Both files are attached to the run, under Artifacts.
+      - name: Attach the spec document
+        id: attach-spec-document
+        if: ${{ !cancelled() && steps.spec-document.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          persist-credentials: false
-      - name: Install the version of Rust from rust-toolchain.toml
-        run: rustup toolchain install
-      - name: Check the format
+          name: specification
+          path: out/spec/
+          if-no-files-found: error
+
+      # Installs rustup, because ubuntu-slim has no Rust. It installs the version of Rust from rust-toolchain.toml.
+      - name: Get Rust
+        if: >-
+          !cancelled() && (
+            steps.changes.outputs.rust == 'true' ||
+            contains(fromJSON('["All checks", "Rust format", "Rust lint", "Rust tests"]'), inputs.manual)
+          )
+        run: |
+          curl -fsSL --output "$RUNNER_TEMP/rustup-init" \
+            "https://static.rust-lang.org/rustup/archive/$RUSTUP_VERSION/x86_64-unknown-linux-gnu/rustup-init"
+          chmod +x "$RUNNER_TEMP/rustup-init"
+          "$RUNNER_TEMP/rustup-init" -y --no-modify-path --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" toolchain install
+
+      # Checks the format of the Rust code with rustfmt.
+      - name: Rust format
+        if: >-
+          !cancelled() && (
+            steps.changes.outputs.rust == 'true' ||
+            inputs.manual == 'All checks' ||
+            inputs.manual == 'Rust format' ||
+            inputs.never
+          )
         run: cargo fmt --all --check
 
-  # Looks for mistakes in the Rust code with Clippy.
-  rust-lint:
-    name: Rust lint
-    if: >-
-      fromJSON(inputs.rules).rust_change_on_pull_request == 'true' ||
-      fromJSON(inputs.rules).manual == 'All checks' ||
-      fromJSON(inputs.rules).manual == 'Rust lint' ||
-      fromJSON(inputs.rules).never == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the version of Rust from rust-toolchain.toml
-        run: rustup toolchain install
-      - name: Run Clippy
+      # Looks for mistakes in the Rust code with Clippy.
+      - name: Rust lint
+        if: >-
+          !cancelled() && (
+            steps.changes.outputs.rust == 'true' ||
+            inputs.manual == 'All checks' ||
+            inputs.manual == 'Rust lint' ||
+            inputs.never
+          )
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-  # Runs all tests of the Rust code.
-  rust-tests:
-    name: Rust tests
-    if: >-
-      fromJSON(inputs.rules).rust_change_on_pull_request == 'true' ||
-      fromJSON(inputs.rules).manual == 'All checks' ||
-      fromJSON(inputs.rules).manual == 'Rust tests' ||
-      fromJSON(inputs.rules).never == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the version of Rust from rust-toolchain.toml
-        run: rustup toolchain install
-      - name: Run the tests
+      # Runs all tests of the Rust code.
+      - name: Rust tests
+        if: >-
+          !cancelled() && (
+            steps.changes.outputs.rust == 'true' ||
+            inputs.manual == 'All checks' ||
+            inputs.manual == 'Rust tests' ||
+            inputs.never
+          )
         run: cargo test --workspace --locked
 
-  # Combines all jobs above into one result.
-  # The ruleset of the repo requires only this job, because it combines the checks above.
-  # Add every new job to its needs.
-  # A run by hand only does a part of the checks, so this job then has another name. With the same name, it would replace the required
-  # check 'Validate / Result' on the pull request, and could hide a failure. Don't skip the job in a run by hand: GitHub doesn't work out
-  # the name of a skipped job, and shows the expression instead.
-  result:
-    name: ${{ fromJSON(inputs.rules).manual == '' && 'Result' || 'Started by hand' }}
-    needs: [specs, spec-document, script-tests, large-files, rust-format, rust-lint, rust-tests]
-    if: always()
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - name: Fail when a job failed or was cancelled
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+      # Says why there is no review when somebody chooses it on main. Without this step, that run would look successful.
+      - name: No review on main
+        if: >-
+          !cancelled() && (
+            inputs.manual_on_main == 'Review by Claude' ||
+            inputs.never
+          )
         run: |
-          echo "At least one check failed or was cancelled. Open that job to see why."
+          echo "::error::Claude reviews a pull request, and main has none. Choose the branch of a pull request under 'Use workflow from'."
+          exit 1
+
+      - name: Fail when another job failed or was cancelled
+        if: contains(toJSON(needs), '"failure"') || contains(toJSON(needs), '"cancelled"')
+        run: |
+          echo "::error::At least one other job failed or was cancelled. Open that job to see why."
           exit 1
 
   # Reviews by Claude: advice about a pull request, only by hand and not on main.
   # It is not in the needs of the job 'result', so it never blocks a merge.
   review:
     name: Review
-    if: >-
-      fromJSON(inputs.rules).manual_on_branch == 'Review by Claude' ||
-      fromJSON(inputs.rules).never == 'true'
+    if: inputs.manual_on_branch == 'Review by Claude' || inputs.never
     # Only the newest review of a branch continues, because reviews use the limits of the subscription.
     concurrency:
       group: review-${{ github.ref_name }}
@@ -205,17 +312,3 @@ jobs:
     uses: ./.github/workflows/claude-review.yml
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-
-  # Says why there is no review when somebody chooses it on main. Without this job, that run would look successful.
-  review-on-main:
-    name: No review on main
-    if: >-
-      fromJSON(inputs.rules).manual_on_main == 'Review by Claude' ||
-      fromJSON(inputs.rules).never == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - name: Say why there is no review
-        run: |
-          echo "::error::Claude reviews a pull request, and main has none. Choose the branch of a pull request under 'Use workflow from'."
-          exit 1
