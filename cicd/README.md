@@ -38,8 +38,8 @@ with that name to the job. The top of [`rules.yml`](../.github/workflows/rules.y
 
 ## Update the versions
 
-[Renovate](https://docs.renovatebot.com) looks for new versions of the packages, the actions, Node.js, pnpm, the computers of GitHub and Claude
-Code for the reviews. It opens the pull requests, and the owner merges them. The settings are in [`renovate.json5`](../renovate.json5).
+[Renovate](https://docs.renovatebot.com) looks for new versions of the packages, also those of Python, the actions, Node.js, pnpm, Rust, the computers
+of GitHub and Claude Code for the reviews. It opens the pull requests, and the owner merges them. The settings are in [`renovate.json5`](../renovate.json5).
 
 | Kind of update | When |
 | --- | --- |

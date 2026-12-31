@@ -4,12 +4,14 @@ from gerbonara import GerberFile, ExcellonFile
 from gerbonara.utils import MM
 d = sys.argv[1]; name = sys.argv[2] if len(sys.argv) > 2 else "hexleg_leg_board_v2"
 def png(path, color, drill=False, W=1500, bg="none"):
+    """Returns a picture of one layer in the given colour. drill reads a drill file instead of a Gerber file."""
     f = (ExcellonFile if drill else GerberFile).open(f"{d}/{name}.{path}")
     bounds = ((-1, -1), (31, 21))
     svg = f.to_svg(fg=color, bg=bg, margin=0, force_bounds=bounds, arg_unit=MM)
     data = cairosvg.svg2png(bytestring=str(svg).encode(), output_width=W)
     return Image.open(io.BytesIO(data)).convert("RGBA")
 def compose(layers, out, mirror=False):
+    """Puts pictures of layers on top of each other and saves the result. mirror shows it from the back."""
     base = None
     for args in layers:
         im = png(*args)

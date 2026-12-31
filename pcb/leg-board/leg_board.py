@@ -28,11 +28,14 @@ MASK_EXP = 0.05
 # ---------------------------------------------------------------- parts
 pads = []     # dict(net, x, y, shape, size, drill, layers)
 def tht(net, x, y, d_pad, drill, square=False):
+    """Adds a pad with a drilled hole, on both layers."""
     pads.append(dict(net=net, x=x, y=y, shape="rect" if square else "circle", size=(d_pad, d_pad), drill=drill, layers=("F", "B")))
 def smd(net, x, y, w, h):
+    """Adds a pad without a hole, on the top layer."""
     pads.append(dict(net=net, x=x, y=y, shape="rect", size=(w, h), drill=None, layers=("F",)))
 vias = []
 def via(net, x, y):
+    """Adds a small plated hole that connects both layers."""
     vias.append(dict(net=net, x=x, y=y, d=0.8, drill=0.4))
 
 # J4: Molex Mini-Fit Jr 5566-06A vertical header, 2 x 3, pitch 4.2, holes 1.4 (no pegs)
@@ -64,6 +67,7 @@ via("GND", 23.0, 9.0)
 # ---------------------------------------------------------------- traces
 traces = []   # dict(net, layer, w, pts)
 def tr(net, layer, w, *pts):
+    """Adds a trace of width w through the points. The layer is F for the top or B for the bottom."""
     traces.append(dict(net=net, layer=layer, w=w, pts=list(pts)))
 # +6V on top
 tr("+6V", "F", 1.5, (J4_COLS[0], J4_ROWS[0]), (J4_COLS[0], 14.5))
@@ -81,12 +85,14 @@ tr("SIG3", "B", 0.5, (J4_COLS[2], J4_ROWS[1]), (23.5, J4_ROWS[1]), (GROUP_X[2] +
 
 # ---------------------------------------------------------------- geometry helpers
 def pad_geom(p, grow=0.0):
+    """Returns the shape of a pad, made larger by grow on every side."""
     w, h = p["size"]
     if p["shape"] == "circle":
         return Point(p["x"], p["y"]).buffer(w / 2 + grow, 32)
     return sbox(p["x"] - w / 2 - grow, p["y"] - h / 2 - grow, p["x"] + w / 2 + grow, p["y"] + h / 2 + grow)
 
 def trace_geom(t, grow=0.0):
+    """Returns the shape of a trace, made larger by grow on every side."""
     return LineString(t["pts"]).buffer(t["w"] / 2 + grow, 16)
 
 def copper(layer, grow=0.0):
@@ -108,6 +114,7 @@ else:
 
 # ---------------------------------------------------------------- design rule checks
 def drc():
+    """Returns the places where copper is too close to other copper or to the edge of the board."""
     problems = []
     for layer in ("F", "B"):
         items = copper(layer)
@@ -130,6 +137,7 @@ def drc():
 
 # connectivity: every net must be one connected piece once both layers are joined through drilled holes
 def connectivity():
+    """Returns the number of loose pieces of every net. Each must be 1."""
     import itertools
     nets = sorted({p["net"] for p in pads} | {t["net"] for t in traces})
     report = {}
@@ -146,6 +154,7 @@ def connectivity():
         # union-find over shapes
         parent = list(range(len(shapes)))
         def f(a):
+            """Returns the first shape of the group that a shape belongs to."""
             while parent[a] != a:
                 parent[a] = parent[parent[a]]; a = parent[a]
             return a
@@ -159,28 +168,35 @@ def connectivity():
 
 # ---------------------------------------------------------------- gerber writer
 def fmt(v):
+    """Returns a length in mm as the whole number that a Gerber file needs."""
     return "%d" % round(v * 1e6)
 
 class Gerber:
+    """Collects the shapes of one layer, and writes them to a Gerber file."""
     def __init__(self, fname, func):
+        """Opens the file. func says what the layer is for."""
         self.f = open(os.path.join(OUT, fname), "w")
         self.ap = {}
         self.body = []
         self.func = func
     def aperture(self, kind, *dims):
+        """Returns the number of a drawing tool with this shape and size, and adds it when it is new."""
         key = (kind,) + tuple(round(d, 4) for d in dims)
         if key not in self.ap:
             self.ap[key] = 10 + len(self.ap)
         return self.ap[key]
     def flash(self, kind, x, y, *dims):
+        """Draws one shape at a point, such as a pad."""
         self.body.append("D%d*" % self.aperture(kind, *dims))
         self.body.append("X%sY%sD03*" % (fmt(x), fmt(y)))
     def line(self, pts, w):
+        """Draws a line of width w through the points."""
         self.body.append("D%d*" % self.aperture("C", w))
         self.body.append("X%sY%sD02*" % (fmt(pts[0][0]), fmt(pts[0][1])))
         for x, y in pts[1:]:
             self.body.append("X%sY%sD01*" % (fmt(x), fmt(y)))
     def region(self, ring, clear=False):
+        """Fills the area inside a ring, or clears it."""
         self.body.append("%LPC*%" if clear else "%LPD*%")
         self.body.append("G36*")
         pts = list(ring.coords)
@@ -191,10 +207,12 @@ class Gerber:
         if clear:
             self.body.append("%LPD*%")
     def polygon(self, poly):
+        """Fills a polygon, and clears the holes in it."""
         self.region(poly.exterior)
         for hole in poly.interiors:
             self.region(hole, clear=True)
     def close(self):
+        """Writes everything to the file and closes it."""
         w = self.f.write
         w("%%TF.FileFunction,%s*%%\n" % self.func)
         w("%FSLAX46Y46*%\n%MOMM*%\n%LPD*%\nG01*\n")
@@ -209,6 +227,7 @@ class Gerber:
         self.f.close()
 
 def flash_pad(g, p, grow=0.0):
+    """Draws a pad on a layer, made larger by grow on every side."""
     w, h = p["size"]
     if p["shape"] == "circle":
         g.flash("C", p["x"], p["y"], w + 2 * grow)
@@ -216,6 +235,7 @@ def flash_pad(g, p, grow=0.0):
         g.flash("R", p["x"], p["y"], w + 2 * grow, h + 2 * grow)
 
 def text_polys(s, x, y, size, mirror=False, anchor="center"):
+    """Returns the shapes of a text around x, y. mirror makes it readable from the back of the board."""
     tp = TextPath((0, 0), s, size=size, prop=FontProperties(family="DejaVu Sans", weight="bold"))
     polys = [Polygon(p) for p in tp.to_polygons() if len(p) > 2]
     # even-odd: outer shapes minus holes
@@ -234,6 +254,7 @@ def text_polys(s, x, y, size, mirror=False, anchor="center"):
 
 # ---------------------------------------------------------------- write layers
 def write_all():
+    """Writes the Gerber files, the drill file and the parts list."""
     # copper
     for layer, ext, func in (("F", "GTL", "Copper,L1,Top"), ("B", "GBL", "Copper,L2,Bot")):
         g = Gerber("%s.%s" % (NAME, ext), func)
