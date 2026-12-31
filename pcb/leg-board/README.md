@@ -26,6 +26,20 @@ The leg script assumes a header height of 12.8 mm (`MF_H`). The board size and h
 - `BOM.csv` is the parts list.
 - `gerbers/hexleg_leg_board_v2_gerbers.zip` is the file to upload to a board maker.
 
+## Building the files
+
+Run this from the main folder of the repository. The scripts write to the folder in which they are started, so this uses `out/`, which Git ignores:
+
+```bash
+pip install -r pcb/leg-board/requirements.txt
+mkdir -p out/leg-board && cd out/leg-board
+python3 ../../pcb/leg-board/leg_board.py
+python3 ../../pcb/leg-board/verify.py gerbers_v2
+```
+
+The first script writes the Gerbers, a ZIP of them, and the parts list as `hexleg_leg_board_v2_BOM.csv`. It also prints the problems with the design rules
+and connections. The second one draws the board from both sides. It needs the Cairo library on the computer.
+
 ## Order settings (PCBWay)
 
 | Option | Value |

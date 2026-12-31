@@ -20,13 +20,15 @@
 
 ## Order
 
-1. Press the nuts into their pockets: tab nuts on the long end from inside the servo pocket, the shaft-end nut from the outer face after the servo is in.
+1. Press the tab nuts for the long end of the servo into their pockets, from inside the servo pocket.
 2. Put the servo in its pod with the cable at the bottom, route the cable down the drop channel, out at the open corner, and into the duct.
-3. Bolt the servo tabs (3 bolts per servo; the 4th hole is taken by the cable exit).
-4. Centre the servo before fitting the horn (drive it to 1500 µs), then fit the horn.
-5. Press the 608 into the bracket, set the bracket over the pod, press the axle pin in from outside until the flange clamps the inner ring.
-6. Bolt the bracket to the horn.
-7. Leave a free loop of about 30 mm in each cable at each joint.
-8. Fit the servo covers.
-9. Mount the leg board in the shoulder card guides, plug the 3 servos in.
-10. To mount the leg, slide the shoulder into a matching slot (`body_slot_test.stl` is one) and lock it with the 2 M3 bolts.
+3. Push the shaft-end nut into its pocket from the outer face.
+4. Put the servo cover over the servo, with the shaft through its opening. This must be done before the horn is on, because the horn is wider than
+   the opening.
+5. Bolt the cover and the servo tabs to the pod with the same 3 bolts (the 4th hole is taken by the cable exit).
+6. Centre the servo before fitting the horn (drive it to 1500 µs), then fit the horn.
+7. Press the 608 into the bracket, set the bracket over the pod, press the axle pin in from outside until the flange clamps the inner ring.
+8. Bolt the bracket to the horn.
+9. Leave a free loop of about 30 mm in each cable at each joint.
+10. Mount the leg board in the shoulder card guides, plug the 3 servos in.
+11. To mount the leg, slide the shoulder into a matching slot (`body_slot_test.stl` is one) and lock it with the 2 M3 bolts.
