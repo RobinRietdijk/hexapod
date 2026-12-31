@@ -40,11 +40,11 @@ Together, the specs define what the finished robot must do. They are the source 
 | `SAFE`
 
 | xref:security.adoc[Security]
-| Protection against unauthorised access
+| Protection against unauthorised access, and the connection to the network
 | `SEC`
 
 | xref:software.adoc[Software]
-| Programs, communication, files, versions and updates
+| Programs, communication, files, operating system, programming languages, versions and updates
 | `SOFT`
 
 | xref:logging.adoc[Messages and logs]
@@ -86,7 +86,7 @@ Dropped:: No longer applicable. The spec remains in the document, so that its co
 | A title of a few words, in the heading next to the code.
 
 | Spec
-| One demand, with *must* or *must not*. The text is testable and states what is required, not how it is built. How it is built is only part of a spec when several parts of the robot depend on it: which programs exist, how they communicate, the format of their files and the interface to the hardware. The text is on one line, with an empty line below it. When it ends with a colon, the list below it is part of the demand.
+| One demand, with *must* or *must not*. The text is testable and states what is required, not how it is built. How it is built is part of a spec when several parts of the robot depend on it: which programs exist, how they communicate, the format of their files and the interface to the hardware. A choice that the owner makes for the whole project, such as the programming language or a material, can also be a spec. The text is on one line, with an empty line below it. When it ends with a colon, the list below it is part of the demand.
 
 | Description
 | The reason for the spec, the meaning of its terms and, where useful, an example. It can link to another spec, as shown in the template. It has no headings: a sub-chapter belongs above the first spec of its chapter.
