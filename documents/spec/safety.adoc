@@ -146,16 +146,17 @@ The logs and the health of the parts then remain available, which helps to find 
 2026-12-26:: First version
 ====
 
-[id=HEX.SAFE.010,status=new,revision=2026-12-26,parents="HEX.SAFE.004"]
+[id=HEX.SAFE.010,status=new,revision=2026-12-31,parents="HEX.SAFE.004"]
 === HEX.SAFE.010: No movement after releasing the emergency button
 
-After the emergency button is switched back, the robot *must not* move until it receives a new command.
+After the emergency button is switched back, the robot *must not* move until it receives the start command.
 
-A separate confirmation is not needed: a new command is enough.
+The robot first asks to put the legs in the lying position, as described in HEX.SAFE.027. A separate confirmation is not needed.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: The start command named, because the servos have lost their position
 2026-12-26:: First version
 ====
 
@@ -189,28 +190,28 @@ Servos that hold a position get hot. HEX.SAFE.040 states when the robot does not
 [id=HEX.SAFE.013,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.SAFE.013: Stop while lying down
 
-When the user gives a stop command while the robot lies down, the robot *must* hold its position until the user gives a new command.
+When the user gives a stop command while the robot moves to the lying position, the robot *must* hold its position until the user gives a new command.
 
 The stop shows that lying down is not safe at that moment, for example because a hand is under the robot. This is more important than protecting the servos against heat or the battery against running empty.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: Extended from lying down after a stop to lying down for any reason, also at the request of the user, because a hand can be under the robot in each case
+2026-12-31:: Extended from lying down after a stop to lying down for any reason, also at the request of the user, because a hand can be under the robot in each case. Limited to the movement of lying down, because a robot on the floor can switch off its servos
 2026-12-26:: First version
 ====
 
 [id=HEX.SAFE.014,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.SAFE.014: No movement after a stop command
 
-After a stop command, the robot *must not* move until the user gives a new command, except as described in HEX.SAFE.012, HEX.SAFE.052 and HEX.SAFE.055.
+After a stop command, the robot *must not* move until the user gives a new command, except to release a blocked servo, or to lie down when another spec asks for it.
 
-A program that walks by itself also waits until a person gives a new command. The movement that was stopped is not continued, not even after a new command.
+The robot lies down after 2 minutes, or earlier when the servos get too hot, the battery is nearly empty or the user connects the charging cable. A program that walks by itself also waits until a person gives a new command. The movement that was stopped is not continued, not even after a new command.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: Limited to a stop command, with an exception for a blocked servo, and ended only by a person. The rule for an automatic stop is now HEX.SAFE.047, and the rule for a joystick HEX.SAFE.048
+2026-12-31:: Limited to a stop command, with an exception for a blocked servo, and ended only by a person. The rule for an automatic stop is now HEX.SAFE.047, and the rule for a joystick HEX.SAFE.048. Every reason to lie down allowed, because the robot could fall with an empty battery
 2026-12-26:: First version
 ====
 
@@ -336,14 +337,14 @@ The servos need this time to cool down. The rest for the MG996R is 6 minutes. Th
 [id=HEX.SAFE.024,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.SAFE.024: Checks before the servos are switched on
 
-The robot *must not* switch on its servos when a servo board does not respond, the calibration or a setting is invalid, the battery is too low or the guard is not running.
+The robot *must not* switch on its servos when a servo board does not respond, a setting is invalid, the calibration is invalid (except to calibrate), the battery is too low, the guard is not running or the circuit of HEX.SAFE.051 has failed its test.
 
 The guard is the program that switches off the servos when the controller, the program that moves the robot, fails.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: Description of the guard corrected, because it only switches off the servos
+2026-12-31:: Description of the guard corrected, because it only switches off the servos. The circuit of HEX.SAFE.051 added, and an exception for the calibration itself
 2026-12-26:: First version
 ====
 
@@ -453,16 +454,17 @@ A circuit in the computer, the watchdog, detects this without the help of the so
 2026-12-26:: First version
 ====
 
-[id=HEX.SAFE.033,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+[id=HEX.SAFE.033,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.SAFE.033: Failure of an essential part
 
 When a servo board, the guard, the battery or the tilt sensor fails, the robot *must* stop.
 
-The robot cannot move safely without these parts. The failure of another part only leads to a warning.
+The robot cannot move safely without these parts. The failure of another part only leads to a warning, unless another spec states otherwise.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description corrected, because other specs also describe a failure
 2026-12-26:: First version
 ====
 
@@ -508,14 +510,14 @@ Moving legs can hurt the person who catches or lifts the robot.
 [id=HEX.SAFE.037,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.SAFE.037: Getting up after a fall
 
-After a fall, the robot *must* hold still for 10 seconds and give a warning, and then try once to get up slowly.
+After a fall without a blocked servo, the robot *must* hold still for 10 seconds and give a warning, and then try once to get up slowly.
 
 When this fails, the robot switches off its servos and asks for help. It does not try after a stop command, or while someone holds it.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: Stated that only a stop command prevents it, because the fall itself also leads to an automatic stop
+2026-12-31:: Stated that only a stop command prevents it, because the fall itself also leads to an automatic stop. A blocked servo excluded, because getting up can hurt a person who is trapped
 2026-12-26:: First version
 ====
 
@@ -553,6 +555,14 @@ When several problems occur at once, the robot *must* choose the first reaction 
 * Releasing a blocked servo, as described in HEX.SAFE.052, HEX.SAFE.053 and HEX.SAFE.055.
 * Keeping its legs still while it is held in the air, as described in HEX.SAFE.036 and HEX.SAFE.056.
 * Holding still, as described in HEX.SAFE.013 and HEX.SAFE.054.
+* Stopping a movement, and pulling back or putting down a foot as described in HEX.SAFE.043 and HEX.SAFE.044.
+* Lying down.
+* Getting up after a fall, as described in HEX.SAFE.037.
+* Continuing.
+
+* Releasing a blocked servo, as described in HEX.SAFE.052, HEX.SAFE.053 and HEX.SAFE.055.
+* Keeping its legs still while it is held in the air, as described in HEX.SAFE.036 and HEX.SAFE.056.
+* Holding still, as described in HEX.SAFE.013 and HEX.SAFE.054.
 * Stopping.
 * Lying down.
 * Continuing.
@@ -562,7 +572,7 @@ A fixed order makes the reaction predictable. Example: a robot that holds still 
 .History
 [%collapsible]
 ====
-2026-12-31:: Written as a complete order, with a blocked servo, a robot that is held in the air and holding still at the top
+2026-12-31:: Written as a complete order, with a blocked servo, a robot that is held in the air and holding still at the top. Getting up after a fall and the reactions of a foot added
 2026-12-26:: First version
 ====
 
@@ -605,16 +615,17 @@ This prevents a fall from stairs, also while the user steers.
 2026-12-26:: First version
 ====
 
-[id=HEX.SAFE.044,status=new,revision=2026-12-26,parents="HEX.ROB.003"]
+[id=HEX.SAFE.044,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
 === HEX.SAFE.044: Leg against an obstacle
 
-When a leg hits an obstacle, the robot *must* stop that step, put the foot down where possible and give a warning.
+When a leg hits an obstacle, the robot *must* put the foot down where possible, stop walking and give a warning.
 
-Pushing on would damage the leg or the obstacle.
+Pushing on would damage the leg or the obstacle. This is an automatic stop, so the robot waits for a new command.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Stated that the robot stops walking
 2026-12-26:: First version
 ====
 
@@ -779,10 +790,62 @@ The robot does not lie down while it is held. The start command is needed before
 
 The user *must* only be able to skip the rest of HEX.SAFE.023 once, for the extra time that is set for the type of servo.
 
-The extra time for the MG996R is 2 minutes. This is an estimate, and is verified together with the limit of HEX.SAFE.022. The user can skip a rest again after the servos have had a complete rest.
+The extra time for the MG996R is 2 minutes. This is an estimate, and is verified together with the limit of HEX.SAFE.022. The user can skip a rest again after the counted time has been back at zero.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: First version. The time that a confirmation gives was not stated
+2026-12-31:: First version. The time that a confirmation gives was not stated. Stated when a rest is complete, because the extra time also has to be removed
+====
+
+[id=HEX.SAFE.058,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.SAFE.058: Test of the circuit for a frozen computer
+
+At every start, the robot *must* test whether the circuit of HEX.SAFE.051 switches off the signals to the servos.
+
+The controller leaves out the pulse for a moment, before the servos are switched on.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. A broken circuit would otherwise only be noticed when the computer freezes
+====
+
+[id=HEX.SAFE.059,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.SAFE.059: Failure of the guard or the battery
+
+After a failure of the guard or the battery, the robot *must* only lie down and switch off its servos, until the part works again.
+
+A new command does not end this. The specs for the servo boards and the tilt sensor are HEX.SAFE.034 and HEX.SAFE.046.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. The robot could otherwise walk on without these parts
+====
+
+[id=HEX.SAFE.060,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.SAFE.060: Time to notice a problem
+
+The robot *must* notice a blocked servo, a fall and lifting within 0.5 seconds.
+
+Something or someone may be trapped. The time is an estimate, and is verified by measuring it on the robot.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Only a stop command had a maximum time
+====
+
+[id=HEX.SAFE.061,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.SAFE.061: Time to react to a problem
+
+Within 0.5 seconds after the robot has noticed a blocked servo, a fall or lifting, it *must* have stopped its legs or have moved the blocked servo back.
+
+Together with HEX.SAFE.060, this takes at most 1 second. The time is an estimate, and is verified by measuring it on the robot.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Only a stop command had a maximum time
 ====
