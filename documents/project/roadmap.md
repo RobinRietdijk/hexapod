@@ -25,10 +25,11 @@ learning to work with AI and gaining a basic understanding of Rust.
 
 ## 4. Now
 
-- **One working leg**, moved by software developed in this project: [issue 9](https://github.com/RobinRietdijk/hexapod/issues/9)
+- **Detailed specs of the finished robot**, before other work continues: [issue 41](https://github.com/RobinRietdijk/hexapod/issues/41)
 
 ## 5. Next
 
+- **One working leg**, moved by software developed in this project: [issue 9](https://github.com/RobinRietdijk/hexapod/issues/9)
 - **A robot that walks**, controlled from a computer or phone: [issue 10](https://github.com/RobinRietdijk/hexapod/issues/10)
 
 ## 6. Later
