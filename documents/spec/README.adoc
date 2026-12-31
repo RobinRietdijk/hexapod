@@ -25,6 +25,10 @@ This document contains all specifications (specs) of the hexapod. Together, the 
 | Movement of the robot and its legs
 | `MOVE`
 
+| xref:hardware.adoc[Hardware]
+| Servos, calibration, power, body and legs
+| `HW`
+
 | xref:control.adoc[Control]
 | Control by the user
 | `CTRL`
