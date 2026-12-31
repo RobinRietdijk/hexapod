@@ -43,16 +43,17 @@ Example: "Femur servo: 140° asked, the maximum is 125°. The leg did not move. 
 2026-12-23:: First version
 ====
 
-[id=HEX.LOG.003,status=new,revision=2026-12-23,parents="HEX.ROB.006"]
+[id=HEX.LOG.003,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.LOG.003: Units
 
-Lengths *must* be in millimetres, angles in degrees and times in seconds, always with the unit shown.
+Lengths *must* be in millimetres, angles in degrees and durations in seconds, always with the unit shown.
 
 A number without a unit is easily misread.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Times limited to durations, because the time of day has another form
 2026-12-23:: First version
 ====
 
@@ -69,69 +70,74 @@ The logs remain available after the connection with the user is closed.
 2026-12-23:: First version
 ====
 
-[id=HEX.LOG.005,status=new,revision=2026-12-23,parents="HEX.ROB.006"]
+[id=HEX.LOG.005,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.LOG.005: Limited log size
 
 The oldest logs *must* be deleted automatically, so that the logs never use more than 100 MB.
 
-This prevents the memory card from filling up.
+This prevents the memory card from filling up. The 100 MB include the logs with debug messages.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description extended, because a part is now reserved in HEX.LOG.022
 2026-12-23:: First version
 ====
 
-[id=HEX.LOG.006,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.LOG.006,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.LOG.006: Date and time in logs
 
-Every line in a log *must* show the local date, the time in milliseconds and the time difference with UTC.
+Every line in a log *must* show the local date, the time of day with milliseconds and the time difference with UTC.
 
 The time difference prevents confusion when the clock changes between summer and winter time.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Wording corrected from the time in milliseconds
 2026-12-26:: The precision and the time difference added, so that lines from several programs can be compared
 2026-12-23:: First version
 ====
 
-[id=HEX.LOG.007,status=new,revision=2026-12-26,parents="HEX.ROB.006, HEX.ROB.003"]
+[id=HEX.LOG.007,status=new,revision=2026-12-31,parents="HEX.ROB.006, HEX.ROB.003"]
 === HEX.LOG.007: Reason of a refusal
 
-Every refusal *must* state what was asked, which limit it exceeds and what is allowed.
+Every refusal *must* state what was asked, the reason and what the user can do.
 
-The user can then correct the command without guessing.
+The user can then correct the command without guessing. Not every refusal has a limit, for example when an update is refused while the servos are on.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Extended to refusals without a limit. The limit itself is now HEX.LOG.023
 2026-12-26:: First version
 ====
 
-[id=HEX.LOG.008,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.LOG.008,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.LOG.008: Kinds of messages
 
 Every message *must* be of one kind: debug, information, warning or error.
 
-An error means that something was not done or was stopped.
+Debug messages contain details for finding a fault. Information is about normal events, such as a stop by the user. A warning is about a refusal or something that needs attention. An error means that something has failed.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: All kinds explained, with the place of a refusal and a stop
 2026-12-26:: First version
 ====
 
-[id=HEX.LOG.009,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.LOG.009,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.LOG.009: Format of a line
 
-Every message *must* be one line of plain text with the date and time, the kind, the part of the software and the text, in that order. The newest message *must* be the last line of the file.
+Every message *must* be one line of plain text with the date and time, the kind, the code of an error, the part of the software and the text, in that order. The newest message *must* be the last line of the file.
 
-Example: `2026-12-26 10:15:02.123 +01:00 WARN controller::battery Battery is at 18%`. The file can be followed live in every program that shows text.
+Examples: `2026-12-26 10:15:02.123 +01:00 WARN controller::battery Battery is at 18%. Charge the robot soon.` and `2026-12-26 10:15:02.123 +01:00 ERROR E012 controller::servo Femur servo of the front left leg does not respond. Check its plug.` The marks of HEX.LOG.020 and HEX.LOG.021 are at the start of the text. A line break in a message is written as a visible sign. The file can be followed live in every program that shows text.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Place for the code of an error added, and the example corrected
 2026-12-26:: First version
 ====
 
@@ -148,42 +154,45 @@ Example: `controller.log`, `controller.error.log` and `controller.debug.log`.
 2026-12-26:: First version
 ====
 
-[id=HEX.LOG.011,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.LOG.011,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.LOG.011: Content of the logs
 
 The logs *must* contain every command, every start and stop with its reason, every refusal, warning and error, and the version of the software.
 
-This is the minimum to find out afterwards what happened.
+This is the minimum to find out afterwards what happened. Of steering with a joystick, only the start, the end and clear changes are logged.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description extended with steering, which gives many small changes
 2026-12-26:: First version
 ====
 
-[id=HEX.LOG.012,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.LOG.012,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.LOG.012: Logging of every servo position
 
 The positions that are sent to the servos *must* only be logged after the user switches this on, and this *must* be off again after a restart.
 
-With 18 servos, this gives 900 lines per second in the debug log.
+All positions of one moment are in one line. This gives 50 lines per second in the debug log.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description changed to one line for all servos
 2026-12-26:: First version
 ====
 
-[id=HEX.LOG.013,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.LOG.013,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.LOG.013: Logs after a crash
 
-Every message *must* be written to the file at once. After a crash, the last messages and the reason of the crash *must* be in the logs.
+Every message *must* be handed to the operating system at once, so that it is not lost when the program crashes.
 
-The last lines before a crash are the most important ones.
+The last lines before a crash are the most important ones. After a power cut or a frozen computer, the last seconds can be missing.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Limited to a crash of a program. The reason is now HEX.LOG.024, and the speed HEX.LOG.025
 2026-12-26:: First version
 ====
 
@@ -239,29 +248,31 @@ A problem often involves more than one program.
 2026-12-26:: First version
 ====
 
-[id=HEX.LOG.018,status=new,revision=2026-12-26,parents="HEX.ROB.006"]
+[id=HEX.LOG.018,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
 === HEX.LOG.018: One file for help
 
 The user *must* be able to download one file with the logs, the version, the settings and the calibration.
 
-This file contains what another person or an AI needs to find a problem.
+This file contains what another person or an AI needs to find a problem. It contains no private data, as described in HEX.LOG.019.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description extended with private data
 2026-12-26:: First version
 ====
 
-[id=HEX.LOG.019,status=new,revision=2026-12-26,parents="HEX.ROB.004"]
+[id=HEX.LOG.019,status=new,revision=2026-12-31,parents="HEX.ROB.004"]
 === HEX.LOG.019: No private data in logs
 
-Logs *must not* contain passwords, keys, network names or addresses.
+The logs and the file of HEX.LOG.018 *must not* contain passwords, keys, network names or network addresses.
 
-Logs are shared to solve problems.
+They are shared to solve problems.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Extended to the file for help, and addresses limited to network addresses
 2026-12-26:: First version
 ====
 
@@ -289,4 +300,56 @@ A problem in the simulator can then be examined in the same way.
 [%collapsible]
 ====
 2026-12-26:: First version
+====
+
+[id=HEX.LOG.022,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
+=== HEX.LOG.022: Room for normal logs
+
+Of the 100 MB of HEX.LOG.005, at least 50 MB *must* be reserved for the logs without debug messages.
+
+Debug messages then only push out other debug messages.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Debug messages could otherwise push out the errors
+====
+
+[id=HEX.LOG.023,status=new,revision=2026-12-31,parents="HEX.ROB.006, HEX.ROB.003"]
+=== HEX.LOG.023: Limit in a refusal
+
+When a command is refused because of a limit, the refusal *must* also state the limit and what is allowed.
+
+Example: "140° asked, the maximum is 125°."
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.LOG.007
+====
+
+[id=HEX.LOG.024,status=new,revision=2026-12-31,parents="HEX.ROB.006"]
+=== HEX.LOG.024: Reason of a crash
+
+After a crash of a program, the reason *must* be in the logs.
+
+When the program cannot write the reason itself, the operating system or the next start of the program records it.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.LOG.013
+====
+
+[id=HEX.LOG.025,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.LOG.025: No delay by logging
+
+Writing a log *must not* delay a movement or a stop.
+
+Writing to a memory card is sometimes slow.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. A slow memory card could otherwise delay the servos
 ====
