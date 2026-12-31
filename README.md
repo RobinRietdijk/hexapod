@@ -28,7 +28,7 @@ stl/tests/                  fit-test prints
 pcb/leg-board/              the leg board: generator, Gerbers, parts list, previews
 crates/                     the Rust code of the robot
 Cargo.*, rust-*.toml        the packages, checks and versions of the Rust code
-.claude/skills/             how Claude works in this repo: specs, docs, git and code
+.claude/skills/             how Claude works in this repo: specs, docs, git, code, claude-reviews and update-from-baseline
 .baseline.json              the version of the baseline that this repo has, for the skill update-from-baseline
 .claude/settings.json       turns on the hook that stops a push to main
 .github/                    the templates for issues and pull requests

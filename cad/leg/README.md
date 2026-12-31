@@ -32,7 +32,7 @@ Orientation used everywhere: shaft on top, cable at the bottom.
 - M3 nuts: 5.5 across flats, **2.5 thick (measured)**. Nut pockets are 5.8 AF and 2.8 deep.
 - No screwing into PLA and no heat-set inserts. Everything is M3 bolt + captured nut.
 - No snap-fits. Covers are screwed on.
-- Pins (armour plate pins) are full printed pins with a head, pressed in. Hex pins in hex holes.
+- Pins (armour plate pins) are full printed pins with a head, pressed in. The head is hexagonal, and the pin and its hole are round.
 - 608 axle sleeve: 8.15 on a nominal 8.00 bore (`AXLE_FIT=0.15`).
   `stl/tests/bearing_fit_test_608.stl` has pins from 8.00 to 8.30 to find the best value for a printer.
 
@@ -52,7 +52,10 @@ Orientation used everywhere: shaft on top, cable at the bottom.
 
 ## Segments
 
-- Coxa 77.5, femur 95, tibia 225 to the tip (`COXA_LEN`, `FEMUR_LEN`, `TIBIA_LEN`).
+- Coxa 77.5 and femur 95, from joint to joint (`COXA_LEN`, `FEMUR_LEN`).
+- Tibia, in a straight line from the joint to the end of the foot: 265 with the spike, 267 with the TPU cap on it, and 234 with the pad.
+  The script has no parameter for this. It follows from the shape of the link and the foot. The tibia bends down: with the joint at 0°,
+  the tip of the spike is 260 out from the joint and 50 below it.
 - Femur ("inner leg") is one solid, bulky piece.
 - Tibia ("outer leg") is one piece with a 16° elbow and a slight curve, a mini Picatinny-style rail on top,
   bolt-on armour plates on the sides (held by printed press-fit pins) and swappable feet: spike, pad, and a TPU tip cap.
@@ -87,10 +90,12 @@ Orientation used everywhere: shaft on top, cable at the bottom.
 Run this from the main folder of the repository:
 
 ```bash
-pip install bpy          # Blender as a Python module (tested with 5.3)
+pip install -r cad/requirements.txt   # Blender as a Python module. This version needs Python 3.13
 python3 cad/leg/build_leg.py out --no-render
 ```
 
 It writes the STLs and a `check.txt` with: non-manifold edge count per part, print sizes, free range of every joint
 (clearance sweep), parts touching at rest, and the cable lengths. Leave out `--no-render` to also render the leg in Cycles
 (slow on CPU).
+
+`cad/tests/bearing_fit_test.py` makes the STL with the test pins for the bearing, in the folder where it is started.
