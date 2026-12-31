@@ -17,16 +17,17 @@ The format of the specs is defined in xref:README.adoc[Specification].
 [#specs]
 == Specs
 
-[id=HEX.CTRL.001,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+[id=HEX.CTRL.001,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
 === HEX.CTRL.001: Web page of the robot
 
 The user *must* be able to control the robot through a web page that the robot itself provides on the home network.
 
-Nothing has to be installed on the computer or the phone. The page is only available while the robot is on.
+No app is needed on the computer or the phone. Only the certificate of the robot is installed once on each device, for the encrypted connection. The page is only available while the robot is on.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Description corrected, because a certificate is installed for the encrypted connection
 2026-12-26:: Changed from a text program to a web page. The text program is now HEX.CTRL.006
 2026-12-23:: First version
 ====
@@ -45,43 +46,46 @@ This is the width of a small phone.
 2026-12-23:: First version
 ====
 
-[id=HEX.CTRL.003,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+[id=HEX.CTRL.003,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.003"]
 === HEX.CTRL.003: Stop button
 
-While the robot moves, one tap on the stop button or one press of the space bar *must* stop it.
+At any moment, one tap on the stop button or one press of the space bar *must* give a stop command.
 
-An emergency leaves no time for a second action. In the text program, the space bar has the same function.
+An emergency leaves no time for a second action. A robot that holds still can start to move by itself, for example to get up after a fall. In the text program, the space bar has the same function.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Extended to every moment, because a stop also matters while the robot holds still
 2026-12-26:: The web page added. One action is enough in both ways of control
 2026-12-23:: First version
 ====
 
-[id=HEX.CTRL.004,status=new,revision=2026-12-23,parents="HEX.ROB.002"]
+[id=HEX.CTRL.004,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
 === HEX.CTRL.004: List of commands
 
-The program *must* be able to list its commands, with an example of each.
+The text program *must* be able to list all its commands.
 
 The user does not need to memorise commands or consult a manual.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Limited to the text program. The example is part of the help of HEX.CTRL.035
 2026-12-23:: First version
 ====
 
-[id=HEX.CTRL.005,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+[id=HEX.CTRL.005,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.003"]
 === HEX.CTRL.005: Visible stop button
 
 The stop button *must* be visible at all times on every part of the web page, without scrolling.
 
-An emergency leaves no time to look for a button. The text program always shows that the space bar is the stop key.
+An emergency leaves no time to look for a button.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: The text program is now HEX.CTRL.041
 2026-12-26:: Changed from the stop key in the text program to the stop button on the web page
 2026-12-23:: First version
 ====
@@ -138,30 +142,31 @@ This information determines whether it is safe to give a command.
 2026-12-26:: First version
 ====
 
-[id=HEX.CTRL.010,status=new,revision=2026-12-26,parents="HEX.ROB.002"]
+[id=HEX.CTRL.010,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
 === HEX.CTRL.010: Steering on the web page
 
-The user *must* be able to steer with a joystick on the screen or with the arrow keys. The robot *must* walk only while the joystick or a key is held.
+The web page *must* have two joysticks on the screen: the left one to walk in every direction, and the right one to turn.
 
-Releasing the control is the most natural way to end a walk.
+Using both at once makes the robot walk in a curve.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Second joystick added, because one joystick cannot both turn and walk sideways. The keys are now HEX.CTRL.042, and releasing the control HEX.CTRL.043
 2026-12-26:: First version
 ====
 
 [id=HEX.CTRL.011,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
 === HEX.CTRL.011: Steering in the text program
 
-In the text program, each press of an arrow key *must* change the direction, and the robot *must* continue until the direction changes, the user ends the walk or the robot stops.
+In the text program, each press of an arrow key while the robot walks *must* change the direction, and the robot *must* continue until the direction changes, the user ends the walk or the robot stops.
 
-A terminal does not report that a key is released. Holding a key can therefore not be used. The commands `stand` and `lie` end a walk normally.
+A terminal does not report that a key is released. Holding a key can therefore not be used. A walk starts with a command, such as `walk-forward`. The commands `stand` and `lie` end a walk normally.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: The normal end of a walk added, next to a stop
+2026-12-31:: The normal end of a walk added, next to a stop. Limited to a robot that walks, because the arrow-up key repeats commands while it stands still
 2026-12-26:: First version
 ====
 
@@ -309,16 +314,17 @@ The answer is available before the command is given.
 2026-12-26:: First version
 ====
 
-[id=HEX.CTRL.023,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+[id=HEX.CTRL.023,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.003"]
 === HEX.CTRL.023: Question about an unlikely number
 
-When a number is out of range because of an extra zero, the robot *must* ask whether the number without that zero was meant, and *must not* move before the user confirms.
+When a number ends in a zero and is only within range without that zero, the robot *must* ask whether the number without that zero was meant, and *must not* move before the user confirms.
 
 An example is 2000 instead of 200. All other numbers that are out of range are refused.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Rule made exact, so that it can be tested
 2026-12-26:: First version
 ====
 
@@ -462,7 +468,7 @@ The space bar is the stop key, and has no other function in the text program.
 .History
 [%collapsible]
 ====
-2026-12-31:: The commands of one letter are now HEX.CTRL.038
+2026-12-31:: The commands of one letter are now HEX.CTRL.038. The direction of a movement is now HEX.CTRL.046
 2026-12-26:: First version
 ====
 
@@ -479,16 +485,17 @@ A list with all details would not fit on a small screen.
 2026-12-26:: First version
 ====
 
-[id=HEX.CTRL.036,status=new,revision=2026-12-26,parents="HEX.ROB.002, HEX.ROB.003"]
+[id=HEX.CTRL.036,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.003"]
 === HEX.CTRL.036: Unknown command
 
-After an unknown command, the robot *must not* move, and the text program *must* suggest the command that is most similar.
+An unknown command *must not* start or change a movement, and the text program *must* suggest the command that is most similar.
 
 Carrying out a guess would be unexpected.
 
 .History
 [%collapsible]
 ====
+2026-12-31:: Stated that a typing mistake does not end a walk
 2026-12-26:: First version
 ====
 
@@ -509,14 +516,14 @@ This works in the same way in a normal terminal. While the robot walks, the arro
 [id=HEX.CTRL.038,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
 === HEX.CTRL.038: Commands of one letter
 
-The most used text commands *must* also have a version of one letter.
+The text commands to start, stand, lie down and show the help *must* also have a version of one letter.
 
-The list of commands shows which commands have one.
+The list of commands shows these letters.
 
 .History
 [%collapsible]
 ====
-2026-12-31:: First version. Separated from HEX.CTRL.034
+2026-12-31:: First version. Separated from HEX.CTRL.034. The commands named, so that it can be tested
 ====
 
 [id=HEX.CTRL.039,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
@@ -543,4 +550,95 @@ A phone often starts a line with a capital letter by itself.
 [%collapsible]
 ====
 2026-12-31:: First version. Separated from HEX.CTRL.037
+====
+
+[id=HEX.CTRL.041,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.041: Visible stop key in the text program
+
+The text program *must* always show that the space bar is the stop key.
+
+An emergency leaves no time to look for the right key.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.CTRL.005
+====
+
+[id=HEX.CTRL.042,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
+=== HEX.CTRL.042: Steering with the keyboard
+
+On the web page and in the text program, the up and down arrow keys *must* make the robot walk forward and backward, the left and right arrow keys *must* make it turn, and Shift with the left or right arrow key *must* make it walk sideways.
+
+The same keys then work everywhere.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Four arrow keys alone cannot both turn and walk sideways
+====
+
+[id=HEX.CTRL.043,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.043: Releasing the control
+
+A walk that is steered with a joystick or the keys on the web page *must* end when the user releases the control.
+
+Releasing the control is the most natural way to end a walk. The robot finishes its step first. A walk over a set distance does not depend on it.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Separated from HEX.CTRL.010, and limited to a walk that is steered this way
+====
+
+[id=HEX.CTRL.044,status=new,revision=2026-12-31,parents="HEX.ROB.002, HEX.ROB.003"]
+=== HEX.CTRL.044: Stop button on a game controller
+
+A game controller *must* have a button that gives a stop command.
+
+The user would otherwise have to let go of the game controller first.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. The user holds a game controller with both hands
+====
+
+[id=HEX.CTRL.045,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.CTRL.045: Loss of a game controller
+
+A walk that is steered with a game controller *must* end when the user releases the stick or when the web page loses the game controller.
+
+The robot would otherwise continue without anyone who steers it.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. The connection with the web page remains when the battery of a game controller is empty
+====
+
+[id=HEX.CTRL.046,status=new,revision=2026-12-31,parents="HEX.ROB.002"]
+=== HEX.CTRL.046: Directions as words
+
+In a text command, the direction of a movement *must* be a word instead of a minus sign, such as `foot-front-left-back-50`.
+
+The hyphen already separates the words of a command.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. Negative numbers would be hard to read next to the hyphens
+====
+
+[id=HEX.CTRL.047,status=new,revision=2026-12-31,parents="HEX.ROB.003"]
+=== HEX.CTRL.047: Space bar on the web page
+
+On the web page, the space bar *must* only give a stop command, except while the user types in a text field.
+
+A stop could otherwise repeat the last command, such as standing up.
+
+.History
+[%collapsible]
+====
+2026-12-31:: First version. In a browser, the space bar also presses the button that was used last
 ====
